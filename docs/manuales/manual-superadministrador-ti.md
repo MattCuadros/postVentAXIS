@@ -6,7 +6,7 @@ Versión 1.0 · Diciembre 2026 · Desarrollos Constructivos AXIS · Uso interno
 
 # 1. Resumen
 
-PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autenticación y base de datos en Supabase. Hoy funciona en **etapa de pruebas**: el personal de Axis ingresa con Google Workspace y el directorio de usuarios vive en Supabase. Requerimientos, obras, unidades y equipos todavía se guardan en el navegador de cada persona. Su paso a Supabase es la fase 1 del backlog, que está en curso.
+PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autenticación y base de datos en Supabase. Las personas ingresan con Google; el directorio de usuarios, las obras, unidades, equipos, requerimientos, historial, fotos y documentos **reales** viven en Supabase y se comparten entre todos según su perfil. Los datos de ejemplo (y lo hecho desde la pantalla de pruebas) quedan solo en el navegador y no suman en estadísticas.
 
 | Elemento | Valor |
 |---|---|
@@ -39,7 +39,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 ## Aplicación
 
 - **Rutas por perfil:** (propietario), (encargado), (adminobra) y (admin) son grupos de rutas. src/proxy.ts decide el acceso: sin sesión todo va a /login; cada perfil solo entra a su sección.
-- **Capa de datos:** src/data/store.ts es un reducer puro con todo el estado; src/data/api.ts expone las operaciones (crear requerimiento, transiciones, importar documento, altas). src/data/persistence.ts guarda el estado en localStorage con migraciones versionadas (versión 10).
+- **Capa de datos:** src/data/store.ts es un reducer puro con todo el estado; src/data/api.ts expone las operaciones (crear requerimiento, transiciones, importar documento, altas). Cada escritura sobre datos reales se envía primero a Supabase (sync_entities, que valida permisos) y luego se relee (load_state, filtrado por RLS); el código está en src/data/remote.ts. src/data/persistence.ts guarda en localStorage solo los datos de ejemplo.
 - **Reglas de negocio:** máquina de estados en src/lib/ticket-status.ts; acceso a unidades y firma de conformidad en src/lib/unit-access.ts; tipos de obra en src/lib/project-types.ts; estadísticas en src/lib/zone-stats.ts (la pantalla, el Excel y el PDF usan los mismos cálculos).
 - **Datos de ejemplo:** todo lo que viene de src/mocks/data.ts se marca "Ejemplo" y no suma en estadísticas (src/lib/example-data.ts).
 
@@ -82,7 +82,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0010_cambio_telefono | app_settings y update_my_phone() (cambio de teléfono sin código mientras la verificación no esté configurada). |
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
-| 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Aplicada en la base; la app aún no la usa (fase 1). |
+| 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Es la base de la fase 1, que la app ya usa. |
 
 Los archivos de 0005 y 0006 están en supabase/migrations. Cualquier cambio de esquema debe quedar como migración en el repositorio y aplicarse con la herramienta de migraciones de Supabase.
 
@@ -155,7 +155,7 @@ El plan gratuito pausa el proyecto tras días sin uso. Mientras esté pausado, e
 
 ## Salir de la etapa de pruebas
 
-Requiere la fase 1 terminada. Configurar NEXT_PUBLIC_MODO_PRUEBAS=false en Vercel y volver a desplegar.
+Con la fase 1 lista, basta con configurar NEXT_PUBLIC_MODO_PRUEBAS=false en Vercel y volver a desplegar.
 
 ## Revisar la configuración de Auth en Supabase
 
@@ -165,7 +165,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 
 | # | Ítem | Estado | Prioridad |
 |---|---|---|---|
-| 1 | Fase 1: datos reales en Supabase (requerimientos, obras, unidades, equipos, historial, fotos y documentos compartidos entre usuarios). Base lista (0006); falta conectar la app (carga, escritura y archivos) y probar con sesiones reales. | En curso | Alta |
+| 1 | Fase 1: datos reales en Supabase (requerimientos, obras, unidades, equipos, historial, fotos y documentos compartidos entre usuarios). | Lista (diciembre 2026) | Alta |
 | 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el encargado zonal, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
 | 3 | Fase 3: el superadministrador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
 | 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |

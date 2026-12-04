@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDataApi } from "@/data/api";
 import { availableTransitions, type Transition } from "@/lib/ticket-status";
 import type { Role, Ticket } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const commentSchema = z.string().trim().min(10, "Cuéntanos el motivo (mínimo 10 caracteres).");
 
@@ -44,8 +45,8 @@ export function TransitionActions({ ticket, role, userId, onDone, commentCopy }:
       setCommentFor(null);
       setComment("");
       onDone?.(transition);
-    } catch {
-      setError("No pudimos registrar la acción. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos registrar la acción. Intenta nuevamente.");
     } finally {
       setPending(null);
     }

@@ -14,7 +14,7 @@ import { computeProjectInsights, ticketsOfProjects, type CrewPerformance } from 
 import { ownerLabel } from "@/lib/project-types";
 import { ExampleToggle } from "@/components/ui/example-badge";
 import { useIncludeExamples } from "@/data/use-include-examples";
-import { ticketsForStats } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 const PERIODS: Period[] = ["TODO", "TRIMESTRE", "MES"];
 const oneDecimal = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -29,6 +29,7 @@ function days(value: number | null): string {
  * entregadas) por categoría, ubicación y equipo. Sin datos personales ni acceso a los tickets.
  */
 export function ProjectInsightsView() {
+  const { ticketsForStats } = useExampleData();
   const { user } = useSession();
   const api = useDataApi();
   const { data: tickets } = useQuery(api.getTickets);
@@ -50,9 +51,9 @@ export function ProjectInsightsView() {
   const insights = useMemo(() => {
     if (!tickets || !units || !categories || !crews || !history || !user) return undefined;
     const scope = projectFilter ? [projectFilter] : user.projectIds;
-    const scoped = ticketsOfProjects(ticketsForStats(tickets, units, includeExamples), units, scope, period);
+    const scoped = ticketsOfProjects(ticketsForStats(tickets, includeExamples), units, scope, period);
     return computeProjectInsights({ tickets: scoped, units, categories, crews, history });
-  }, [tickets, units, categories, crews, history, user, projectFilter, period, includeExamples]);
+  }, [ticketsForStats, tickets, units, categories, crews, history, user, projectFilter, period, includeExamples]);
 
   const subtitle = myProjects.length === 0
     ? "No tienes obras asignadas. Pide al administrador que te asigne tus obras."

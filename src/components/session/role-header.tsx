@@ -30,7 +30,7 @@ function initials(name: string): string {
 export function RoleHeader() {
   const router = useRouter();
   const { user, setUser } = useSession();
-  const { state, resetData, storageError } = useDataContext();
+  const { state, resetData, storageError, refreshRemote } = useDataContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -107,6 +107,8 @@ export function RoleHeader() {
   async function handleLogout() {
     setMenuOpen(false);
     await signOutGoogle();
+    // Sin sesión real, los datos reales dejan de estar en memoria.
+    await refreshRemote();
     setUser(null);
     router.replace("/login");
   }

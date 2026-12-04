@@ -15,7 +15,8 @@ test("el superadministrador da de alta un encargado con correo de Google Workspa
   await page.getByRole("dialog").getByText("Postventa Centro", { exact: true }).click();
   await page.getByRole("button", { name: "Crear usuario" }).click();
   await expect(page.getByText(/Prueba Workspace creado como encargado/i)).toBeVisible();
-  await expect(page.getByRole("row", { name: /Prueba Workspace prueba\.workspace@axisdc\.cl .* Encargado Postventa Centro/ })).toBeVisible();
+  // Desde la pantalla de pruebas el alta queda solo en este navegador: es de ejemplo.
+  await expect(page.getByRole("row", { name: /Prueba Workspace Ejemplo prueba\.workspace@axisdc\.cl .* Encargado Postventa Centro/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Nuevo usuario" }).click();
   await page.getByLabel("Nombre completo").fill("Duplicado");

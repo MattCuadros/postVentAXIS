@@ -1,3 +1,4 @@
+import { emptyRemoteIndex, REMOTE_COLLECTIONS, remoteIndexOf, type RemoteIndex, type RemoteSnapshot } from "@/data/remote";
 import { actorCapacityFor, canManageResponsibles } from "@/lib/unit-access";
 import { canTransition, MAIN_FLOW } from "@/lib/ticket-status";
 import {
@@ -35,6 +36,8 @@ export interface DataState {
   crews: WorkCrew[];
   tickets: Ticket[];
   statusHistory: TicketStatusHistory[];
+  /** Ids de lo que vino de Supabase (datos reales). No se guarda en el navegador. */
+  remote?: RemoteIndex;
 }
 
 /** Fecha YYYY-MM-DD (hora local) a `days` días de hoy. */
@@ -119,7 +122,9 @@ export type DataAction =
   | { type: "UPSERT_USER"; user: User }
   | { type: "UPDATE_USER"; userId: string; changes: Partial<Omit<User, "id">> }
   /** Reemplaza todo el estado (datos leídos del almacenamiento local o restablecidos). */
-  | { type: "REPLACE_STATE"; state: DataState };
+  | { type: "REPLACE_STATE"; state: DataState }
+  /** Datos reales leídos de Supabase: reemplazan a los reales anteriores, sin tocar los de ejemplo. */
+  | { type: "MERGE_REMOTE"; snapshot: RemoteSnapshot | null };
 
 /** Ticket resultante de una transición; lo usan el reducer y `api.ts` para devolver la entidad resuelta. */
 export function applyTransition(ticket: Ticket, to: TicketStatus, changedAt: string, changes: TicketChanges = {}): Ticket {
@@ -329,6 +334,52 @@ export function reducer(state: DataState, action: DataAction): DataState {
         users: state.users.map((user) => (user.id === action.userId ? { ...user, ...action.changes, id: user.id } : user)),
       };
     case "REPLACE_STATE":
-      return action.state;
+      // Lo local se reemplaza (otra pestaña o "Restablecer"); los datos reales ya leídos se conservan.
+      return state.remote ? mergeRemote({ ...action.state, remote: undefined }, remoteSnapshotOf(state)) : action.state;
+    case "MERGE_REMOTE":
+      return mergeRemote(state, action.snapshot);
   }
+}
+
+/**
+ * Quita los datos reales anteriores y agrega los recién leídos (o ninguno, si `snapshot` es null:
+ * se cerró la sesión). Zonas y categorías se suman por id. Lo de ejemplo queda intacto.
+ */
+export function mergeRemote(state: DataState, snapshot: RemoteSnapshot | null): DataState {
+  const previous = state.remote ?? emptyRemoteIndex();
+  const next: DataState = { ...state, remote: snapshot ? remoteIndexOf(snapshot) : undefined };
+  for (const key of REMOTE_COLLECTIONS) {
+    const incoming = (snapshot?.[key] ?? []) as { id: string }[];
+    const drop = new Set([...previous[key], ...incoming.map((item) => item.id)]);
+    (next as unknown as Record<string, { id: string }[]>)[key] = [...(state[key] as { id: string }[]).filter((item) => !drop.has(item.id)), ...incoming];
+  }
+  if (snapshot) {
+    const zoneIds = new Set(state.zones.map((zone) => zone.id));
+    const categoryIds = new Set(state.categories.map((category) => category.id));
+    next.zones = [...state.zones, ...snapshot.zones.filter((zone) => !zoneIds.has(zone.id))];
+    next.categories = [...state.categories, ...snapshot.categories.filter((category) => !categoryIds.has(category.id))];
+  }
+  return next;
+}
+
+/** Los datos reales que hay hoy en el estado, como si se acabaran de leer. */
+export function remoteSnapshotOf(state: DataState): RemoteSnapshot | null {
+  if (!state.remote) return null;
+  const snapshot = { zones: state.zones, categories: state.categories } as RemoteSnapshot;
+  for (const key of REMOTE_COLLECTIONS) {
+    const ids = new Set(state.remote[key]);
+    (snapshot as unknown as Record<string, { id: string }[]>)[key] = (state[key] as { id: string }[]).filter((item) => ids.has(item.id));
+  }
+  return snapshot;
+}
+
+/** Solo lo de ejemplo: lo que se guarda en este navegador (lo real vive en Supabase). */
+export function localPart(state: DataState): DataState {
+  if (!state.remote) return state;
+  const local = { ...state, remote: undefined };
+  for (const key of REMOTE_COLLECTIONS) {
+    const ids = new Set(state.remote[key]);
+    (local as unknown as Record<string, { id: string }[]>)[key] = (state[key] as { id: string }[]).filter((item) => !ids.has(item.id));
+  }
+  return local;
 }

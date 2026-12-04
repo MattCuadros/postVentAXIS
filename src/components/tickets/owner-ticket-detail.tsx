@@ -18,7 +18,7 @@ import { OWNER_STATUS_LABEL, type Transition } from "@/lib/ticket-status";
 import { canSignForUnit, capacityOf, hasAccessToUnit } from "@/lib/unit-access";
 import type { Ticket } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
-import { isExampleTicket } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 const DONE_MESSAGE: Partial<Record<Ticket["status"], string>> = {
   CERRADO: "¡Gracias! Registramos tu conformidad y cerramos el requerimiento.",
@@ -38,6 +38,7 @@ interface OwnerTicketDetailProps {
 }
 
 export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailProps) {
+  const { isExampleTicket } = useExampleData();
   const { user } = useSession();
   const api = useDataApi();
   const [notice, setNotice] = useState<string | null>(
@@ -90,7 +91,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
           <ChevronLeftIcon />
         </Link>
         <p className="font-bold text-ink">{ticket.folio}</p>
-        {isExampleTicket(ticket, units) && <ExampleBadge />}
+        {isExampleTicket(ticket) && <ExampleBadge />}
       </header>
 
       {notice && (

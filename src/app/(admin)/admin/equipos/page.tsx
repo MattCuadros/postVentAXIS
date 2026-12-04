@@ -13,6 +13,7 @@ import { useQuery } from "@/data/use-query";
 import { crewSchema, fieldErrors } from "@/lib/schemas";
 import { isClosed } from "@/lib/ticket-status";
 import type { Ticket, WorkCrew, WorkCrewType } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const CREW_TYPE_LABEL: Record<WorkCrewType, string> = {
   INTERNO: "Cuadrilla interna",
@@ -177,6 +178,8 @@ function CrewForm({
     try {
       const crew = await api.createCrew(result.data);
       onCreated(crew);
+    } catch (error) {
+      setErrors({ name: remoteSyncMessage(error) ?? "No pudimos crear el equipo. Inténtalo nuevamente." });
     } finally {
       setSaving(false);
     }

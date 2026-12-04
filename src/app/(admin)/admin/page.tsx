@@ -15,12 +15,13 @@ import { computeIndicators, PERIOD_LABEL, type CountRow, type Period } from "@/l
 import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import { ExampleToggle } from "@/components/ui/example-badge";
 import { useIncludeExamples } from "@/data/use-include-examples";
-import { ticketsForStats } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 const PERIODS: Period[] = ["MES", "TRIMESTRE", "TODO"];
 const oneDecimal = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
 export default function IndicadoresPage() {
+  const { ticketsForStats } = useExampleData();
   const api = useDataApi();
   const { data: tickets } = useQuery(api.getTickets);
   const { data: history } = useQuery(api.getStatusHistory);
@@ -40,8 +41,8 @@ export default function IndicadoresPage() {
     if (!tickets || !history || !units || !projects || !zones || !categories) return undefined;
     const projectIds = new Set(projects.filter((project) => !projectType || project.type === projectType).map((project) => project.id));
     const unitIds = new Set(units.filter((unit) => projectIds.has(unit.projectId)).map((unit) => unit.id));
-    return computeIndicators(period, { tickets: ticketsForStats(tickets, units, includeExamples).filter((ticket) => unitIds.has(ticket.unitId)), history, units, projects, zones, categories });
-  }, [period, projectType, includeExamples, tickets, history, units, projects, zones, categories]);
+    return computeIndicators(period, { tickets: ticketsForStats(tickets, includeExamples).filter((ticket) => unitIds.has(ticket.unitId)), history, units, projects, zones, categories });
+  }, [ticketsForStats, period, projectType, includeExamples, tickets, history, units, projects, zones, categories]);
 
   const periodCaption = period === "MES"
     ? new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" }).format(new Date())

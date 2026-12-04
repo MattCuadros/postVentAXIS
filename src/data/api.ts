@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
-import { applyTransition } from "@/data/store";
-import { syncUserToDirectory } from "@/data/google-auth";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { isRemoteSession, planSync, pushSync } from "@/data/remote";
+import { applyTransition, reducer, type DataAction } from "@/data/store";
 import { useDataContext } from "@/data/store-context";
 import { delay } from "@/lib/delay";
 import { findTicketByRefs, planImport, type ImportPlan, type ImportRowData } from "@/lib/document-import/plan";
@@ -68,20 +68,27 @@ function simulatedLatency(): Promise<void> {
   return delay(150 + Math.floor(Math.random() * 151));
 }
 
-/** Con sesión de Google, el alta o cambio de un usuario debe quedar también en el directorio. */
-async function assertDirectorySync(user: User): Promise<void> {
-  const result = await syncUserToDirectory(user);
-  if (!result.ok) throw new DirectorySyncError(result.reason);
-}
-
-export class DirectorySyncError extends Error {
-  constructor(readonly reason: "CORREO_DUPLICADO" | "SIN_PERMISO" | "ERROR") {
-    super(`Directory sync failed: ${reason}`);
-  }
-}
-
 export function useDataApi() {
-  const { state, dispatch } = useDataContext();
+  const { state, dispatch, refreshRemote } = useDataContext();
+  // Estado más reciente: dos escrituras seguidas no deben calcularse sobre una versión vieja.
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
+
+  /**
+   * Aplica un cambio. Si toca datos reales (y hay sesión real), primero lo guarda en Supabase
+   * —que valida permisos— y luego relee lo real; si el servidor lo rechaza, no se aplica nada.
+   */
+  const commit = useCallback(async (action: DataAction): Promise<void> => {
+    const prev = latest.current;
+    const next = reducer(prev, action);
+    const pending = isRemoteSession(prev) ? planSync(prev, next) : null;
+    if (pending) await pushSync(pending);
+    dispatch(action);
+    latest.current = reducer(latest.current, action);
+    if (pending) await refreshRemote();
+  }, [dispatch, refreshRemote]);
 
   const getTickets = useCallback(async (): Promise<Ticket[]> => {
     await simulatedLatency();
@@ -148,9 +155,9 @@ export function useDataApi() {
       updatedAt: now,
     };
 
-    dispatch({ type: "CREATE_TICKET", ticket, historyId: crypto.randomUUID() });
+    await commit({ type: "CREATE_TICKET", ticket, historyId: crypto.randomUUID() });
     return ticket;
-  }, [dispatch, state.projects, state.tickets, state.units, state.zones]);
+  }, [commit, state.projects, state.tickets, state.units, state.zones]);
 
   const markSpecialCase = useCallback(async (ticketId: string, markedById: string, reason: string): Promise<Ticket> => {
     await simulatedLatency();
@@ -159,9 +166,9 @@ export function useDataApi() {
     const ticket = state.tickets.find((item) => item.id === ticketId);
     if (!ticket) throw new Error(`Ticket not found: ${ticketId}`);
     const markedAt = new Date().toISOString();
-    dispatch({ type: "MARK_SPECIAL_CASE", ticketId, markedById, reason: cleanReason, markedAt, historyId: crypto.randomUUID() });
+    await commit({ type: "MARK_SPECIAL_CASE", ticketId, markedById, reason: cleanReason, markedAt, historyId: crypto.randomUUID() });
     return { ...ticket, specialCase: { reason: cleanReason, markedById, markedAt }, updatedAt: markedAt };
-  }, [dispatch, state.tickets]);
+  }, [commit, state.tickets]);
 
   /** Agenda o reagenda la visita inspectiva de un ticket EN_REVISION, sin cambiar su estado. */
   const scheduleVisit = useCallback(async (
@@ -175,7 +182,7 @@ export function useDataApi() {
     const ticket = state.tickets.find((item) => item.id === ticketId);
     if (!ticket) throw new Error(`Ticket not found: ${ticketId}`);
     const changedAt = new Date().toISOString();
-    dispatch({
+    await commit({
       type: "SCHEDULE_VISIT",
       ticketId,
       visitDate,
@@ -186,7 +193,7 @@ export function useDataApi() {
       historyId: crypto.randomUUID(),
     });
     return { ...ticket, visitDate, visitTime, updatedAt: changedAt };
-  }, [dispatch, state.tickets]);
+  }, [commit, state.tickets]);
 
   const transitionTicket = useCallback(async (
     ticketId: string,
@@ -202,7 +209,7 @@ export function useDataApi() {
     }
 
     const changedAt = new Date().toISOString();
-    dispatch({
+    await commit({
       type: "TRANSITION_TICKET",
       ticketId,
       to,
@@ -214,7 +221,7 @@ export function useDataApi() {
     });
 
     return applyTransition(existingTicket, to, changedAt, changes);
-  }, [dispatch, state.tickets]);
+  }, [commit, state.tickets]);
 
   /** Registra los requerimientos de un documento cargado (crea o avanza tickets). Un solo dispatch. */
   const importDocument = useCallback(async (input: ImportDocumentInput): Promise<ImportResult[]> => {
@@ -364,9 +371,9 @@ export function useDataApi() {
     }
 
     const units = [...changedUnitIds].map((id) => unitsById.get(id)!);
-    dispatch({ type: "IMPORT_DOCUMENT", users: newUsers, units, tickets, history });
+    await commit({ type: "IMPORT_DOCUMENT", users: newUsers, units, tickets, history });
     return results;
-  }, [dispatch, state.projects, state.tickets, state.units, state.users, state.zones]);
+  }, [commit, state.projects, state.tickets, state.units, state.users, state.zones]);
 
   /** Unidades donde la persona es titular o responsable. */
   const getUnitsForUser = useCallback(async (userId: string): Promise<Unit[]> => {
@@ -395,10 +402,10 @@ export function useDataApi() {
         createdAt: new Date().toISOString(),
         createdById: actingUserId,
       };
-      dispatch({ type: "CREATE_RESPONSIBLE", responsible, actingUserId });
+      await commit({ type: "CREATE_RESPONSIBLE", responsible, actingUserId });
       return responsible;
     },
-    [dispatch],
+    [commit],
   );
 
   const updateResponsible = useCallback(
@@ -408,15 +415,15 @@ export function useDataApi() {
       actingUserId: string,
     ): Promise<void> => {
       await simulatedLatency();
-      dispatch({ type: "UPDATE_RESPONSIBLE", responsibleId, changes, actingUserId });
+      await commit({ type: "UPDATE_RESPONSIBLE", responsibleId, changes, actingUserId });
     },
-    [dispatch],
+    [commit],
   );
 
   const deleteResponsible = useCallback(async (responsibleId: string, actingUserId: string): Promise<void> => {
     await simulatedLatency();
-    dispatch({ type: "DELETE_RESPONSIBLE", responsibleId, actingUserId });
-  }, [dispatch]);
+    await commit({ type: "DELETE_RESPONSIBLE", responsibleId, actingUserId });
+  }, [commit]);
 
   const getUnits = useCallback(async (): Promise<Unit[]> => {
     await simulatedLatency();
@@ -457,18 +464,18 @@ export function useDataApi() {
     await simulatedLatency();
     if (state.projects.some((project) => project.code === input.code)) throw new Error("Project code already exists");
     const project: Project = { ...input, id: crypto.randomUUID() };
-    dispatch({ type: "CREATE_PROJECT", project });
+    await commit({ type: "CREATE_PROJECT", project });
     return project;
-  }, [dispatch, state.projects]);
+  }, [commit, state.projects]);
 
   const createUnit = useCallback(async (input: CreateUnitInput): Promise<Unit> => {
     await simulatedLatency();
     const project = state.projects.find((item) => item.id === input.projectId);
     if (!project || !allowedUnitTypes(project.type).includes(input.type)) throw new Error("Unit type is not allowed for this project");
     const unit: Unit = { ...input, id: crypto.randomUUID() };
-    dispatch({ type: "CREATE_UNIT", unit });
+    await commit({ type: "CREATE_UNIT", unit });
     return unit;
-  }, [dispatch, state.projects]);
+  }, [commit, state.projects]);
 
   const updateUnit = useCallback(async (unitId: string, changes: UpdateUnitInput): Promise<Unit> => {
     await simulatedLatency();
@@ -480,24 +487,23 @@ export function useDataApi() {
     if (project && !allowedUnitTypes(project.type).includes(changes.type ?? existingUnit.type)) throw new Error("Unit type is not allowed for this project");
 
     const unit: Unit = { ...existingUnit, ...changes, id: existingUnit.id };
-    dispatch({ type: "UPDATE_UNIT", unitId, changes });
+    await commit({ type: "UPDATE_UNIT", unitId, changes });
     return unit;
-  }, [dispatch, state.projects, state.units]);
+  }, [commit, state.projects, state.units]);
 
   const createCrew = useCallback(async (input: CreateCrewInput): Promise<WorkCrew> => {
     await simulatedLatency();
     const crew: WorkCrew = { ...input, id: crypto.randomUUID() };
-    dispatch({ type: "CREATE_CREW", crew });
+    await commit({ type: "CREATE_CREW", crew });
     return crew;
-  }, [dispatch]);
+  }, [commit]);
 
   const createUser = useCallback(async (input: CreateUserInput): Promise<User> => {
     await simulatedLatency();
     const user: User = { ...input, id: crypto.randomUUID() };
-    await assertDirectorySync(user);
-    dispatch({ type: "CREATE_USER", user });
+    await commit({ type: "CREATE_USER", user });
     return user;
-  }, [dispatch]);
+  }, [commit]);
 
   const updateUser = useCallback(async (userId: string, changes: UpdateUserInput): Promise<User> => {
     await simulatedLatency();
@@ -507,10 +513,9 @@ export function useDataApi() {
     }
 
     const user: User = { ...existingUser, ...changes, id: existingUser.id };
-    await assertDirectorySync(user);
-    dispatch({ type: "UPDATE_USER", userId, changes });
+    await commit({ type: "UPDATE_USER", userId, changes });
     return user;
-  }, [dispatch, state.users]);
+  }, [commit, state.users]);
 
   return useMemo(() => ({
     getTickets,

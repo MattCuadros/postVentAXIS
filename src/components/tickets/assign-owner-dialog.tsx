@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { useDataApi } from "@/data/api";
 import { useQuery } from "@/data/use-query";
 import type { Unit } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 interface AssignOwnerDialogProps {
   open: boolean;
@@ -56,6 +57,8 @@ export function AssignOwnerDialog({ open, unit, personLabel, onClose, onAssigned
         const owner = owners.find((item) => item.id === ownerId);
         reset();
         onAssigned(owner?.name ?? "Propietario asignado");
+      } catch (error) {
+        setError(remoteSyncMessage(error) ?? "No pudimos asignarlo. Inténtalo nuevamente.");
       } finally {
         setSaving(false);
       }
@@ -79,6 +82,8 @@ export function AssignOwnerDialog({ open, unit, personLabel, onClose, onAssigned
       await api.updateUnit(unit.id, { ownerId: created.id });
       reset();
       onAssigned(created.name);
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos registrarlo. Inténtalo nuevamente.");
     } finally {
       setSaving(false);
     }

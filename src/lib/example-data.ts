@@ -1,30 +1,27 @@
-import { projects, tickets, users } from "@/mocks/data";
-import type { Ticket, Unit } from "@/types/domain";
+import type { RemoteIndex } from "@/data/remote";
+import type { Ticket } from "@/types/domain";
 
 /**
- * Datos de ejemplo: todo lo que viene de la semilla (`src/mocks/data.ts`). Se muestran con el
- * distintivo "Ejemplo" y no suman en indicadores ni estadísticas, que cuentan solo casos reales.
+ * Datos de ejemplo: todo lo que no viene de Supabase (la semilla de `src/mocks/data.ts` y lo creado
+ * desde la pantalla de pruebas, que queda solo en este navegador). Se muestran con el distintivo
+ * "Ejemplo" y no suman en indicadores ni estadísticas, que cuentan solo los casos reales.
  */
-const EXAMPLE_PROJECT_IDS = new Set(projects.map((project) => project.id));
-const EXAMPLE_USER_IDS = new Set(users.map((user) => user.id));
-const EXAMPLE_TICKET_IDS = new Set(tickets.map((ticket) => ticket.id));
-
-export function isExampleProject(projectId: string): boolean {
-  return EXAMPLE_PROJECT_IDS.has(projectId);
+export interface ExampleChecks {
+  isExampleTicket: (ticket: Ticket) => boolean;
+  isExampleProject: (projectId: string) => boolean;
+  isExampleUser: (userId: string) => boolean;
+  /** Requerimientos que cuentan en las estadísticas: los reales, salvo que se pida incluir los de ejemplo. */
+  ticketsForStats: (all: Ticket[], includeExamples: boolean) => Ticket[];
 }
 
-export function isExampleUser(userId: string): boolean {
-  return EXAMPLE_USER_IDS.has(userId);
-}
-
-/** Un requerimiento es de ejemplo si viene de la semilla o pertenece a una obra de ejemplo. */
-export function isExampleTicket(ticket: Ticket, units: Unit[]): boolean {
-  if (EXAMPLE_TICKET_IDS.has(ticket.id)) return true;
-  const unit = units.find((item) => item.id === ticket.unitId);
-  return unit !== undefined && EXAMPLE_PROJECT_IDS.has(unit.projectId);
-}
-
-/** Requerimientos que cuentan en las estadísticas: los reales, salvo que se pida incluir los de ejemplo. */
-export function ticketsForStats(all: Ticket[], units: Unit[], includeExamples: boolean): Ticket[] {
-  return includeExamples ? all : all.filter((ticket) => !isExampleTicket(ticket, units));
+export function exampleChecks(remote: RemoteIndex | undefined): ExampleChecks {
+  const tickets = new Set(remote?.tickets ?? []);
+  const projects = new Set(remote?.projects ?? []);
+  const users = new Set(remote?.users ?? []);
+  return {
+    isExampleTicket: (ticket) => !tickets.has(ticket.id),
+    isExampleProject: (projectId) => !projects.has(projectId),
+    isExampleUser: (userId) => !users.has(userId),
+    ticketsForStats: (all, includeExamples) => (includeExamples ? all : all.filter((ticket) => tickets.has(ticket.id))),
+  };
 }
