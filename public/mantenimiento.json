@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Datos reales compartidos en Supabase",
-      "inicio": "2026-12-05T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-04T15:08:40.739Z",
+    "completadoEn": "2026-12-04T15:51:26.770Z",
     "novedades": [
-      "Telefono y codigo por correo en la solicitud de acceso, Mi perfil, Google con cualquier dominio"
+      "Datos reales compartidos en Supabase"
     ]
   }
 }
