@@ -60,7 +60,7 @@ Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
 
 # 3. Datos de ejemplo y casos reales
 
-Los registros que vienen de ejemplo muestran el distintivo **EJEMPLO**. Sirven para aprender a usar la aplicación y **no suman** en indicadores ni estadísticas, que cuentan solo los casos reales.
+Lo que ingresas habiendo entrado con Google se guarda en el servidor y lo ven, según su perfil, las demás personas: son los **casos reales**. Los registros de ejemplo, y lo que se haga desde la pantalla de pruebas, muestran el distintivo **EJEMPLO**, quedan solo en tu navegador y **no suman** en indicadores ni estadísticas.
 
 En los tableros de estadísticas, la casilla **Incluir datos de ejemplo** permite sumarlos para una demostración. Queda desmarcada por defecto.
 
@@ -190,7 +190,7 @@ Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no sol
 
 # 8. Preguntas frecuentes
 
-**No veo un requerimiento que ingresé en otro computador.** Durante la etapa de pruebas, lo registrado desde la pantalla de pruebas queda solo en ese navegador.
+**No veo un requerimiento que ingresé en otro computador.** Si lo ingresaste desde la pantalla de pruebas, quedó solo en ese navegador. Lo ingresado habiendo entrado con Google se ve desde cualquier equipo.
 
 **¿Por qué las estadísticas están en cero?** Porque cuentan solo casos reales. Marca **Incluir datos de ejemplo** si quieres ver los de ejemplo.
 

@@ -1,6 +1,6 @@
 # PostventAXIS
 
-Sistema de postventa/garantías inmobiliarias para Axis Desarrollos Constructivos. Frontend en Next.js sobre datos mock en memoria (sin backend en esta etapa).
+Sistema de postventa/garantías inmobiliarias para Axis Desarrollos Constructivos. Frontend en Next.js; los **datos reales** viven en Supabase y los **de ejemplo** (semilla y pantalla de pruebas) solo en el navegador.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Sistema de postventa/garantías inmobiliarias para Axis Desarrollos Constructivo
 - Sin librerías de UI de terceros (sin Radix, sin shadcn, etc.): los primitivos (`Dialog`, `Tabs`, `Select`, etc.) se construyen a mano en `src/components/ui/` con Tailwind + elementos nativos del navegador (ej. `<dialog>`).
 - Excepción: el calendario del encargado usa FullCalendar 6.1 (`@fullcalendar/*`), con estilos propios en `src/components/tickets/staff-calendar.css` (tokens de marca).
 - Validación de formularios: `zod`. Gráficos (solo en `/admin`): `recharts`. Excel (`xlsx`, cargado bajo demanda): importadores de planillas y exportaciones (requerimientos del admin, estadísticas del encargado).
-- Sin Prisma, sin backend real: todo el estado vive en `src/data/` (store en memoria).
+- Sin Prisma. El estado de la app vive en `src/data/` (store en memoria); lo real se lee y escribe en Supabase (ver "Datos reales en Supabase").
 
 ## Marca Axis
 
@@ -37,12 +37,21 @@ Store en memoria por `Context + useReducer`, sembrado desde `src/mocks/data.ts`:
 - `api.ts` — funciones async (`getTickets`, `getTicket`, `createTicket`, `transitionTicket`, etc.) que envuelven `dispatch` con una latencia simulada corta (`src/lib/delay.ts`) y devuelven la entidad ya resuelta (el `id`/`folio` se genera antes de despachar, no se re-lee del estado tras el dispatch).
 - `session-context.tsx` — usuario actual simulado, persistido en cookie `pv_user_id` para que `src/proxy.ts` (el "middleware" de Next 16) pueda leerla server-side.
 
+## Datos reales en Supabase (fase 1, migraciones 0006 y 0007)
+
+- **Lectura:** `load_state()` (security invoker: la filtran las políticas RLS por perfil) devuelve todo lo que la persona puede ver. `DataProvider` lo lee al abrir la app y al volver a la pestaña (máx. 1 vez por minuto) y lo mezcla con `MERGE_REMOTE`; `DataState.remote` guarda los ids de lo real. Con sesión real, la app espera esa primera lectura antes de mostrarse.
+- **Escritura:** toda escritura de `api.ts` pasa por `commit(action)`: calcula el estado siguiente con el mismo reducer, `planSync` (`src/data/remote.ts`) arma lo que cambió en datos reales y `pushSync` lo envía a `sync_entities(p)` (security definer: valida perfil y zona y escribe todo en una transacción); recién entonces se aplica localmente y se relee lo real. Si el servidor rechaza, no se aplica nada y `remoteSyncMessage` da el motivo.
+- **Qué es real:** lo que vino de Supabase, o lo nuevo creado con sesión real (Google) sobre algo real (obra nueva → unidades → requerimientos → historial). Lo creado desde la pantalla de pruebas o sobre datos de ejemplo queda solo en el navegador. Un registro real no puede apuntar a uno de ejemplo (`REFERENCIA_EJEMPLO`).
+- **Archivos:** fotos, videos y PDF de requerimientos reales se suben al bucket privado `postventa` de Supabase Storage (`media/<id>`, `documentos/<id>`) y quedan como `sb:<ruta>`; se muestran con URL firmada de 1 hora. Lee quien subió o quien puede ver el requerimiento.
+- `persistence.ts` guarda en `localStorage` solo lo de ejemplo (`localPart`); lo real nunca se guarda en el navegador.
+- Pruebas: `tests/unit/remote-sync.test.ts` (qué se envía y qué se rechaza). Recorrido con sesiones reales (superadministrador, encargado de la zona y de otra zona, propietario) verificado a mano contra Supabase.
+
 ## Sesión y roles
 
 - `/login` es la landing: ingreso con correo y contraseña (`zod` `loginSchema`; errores bajo cada campo; mensajes genéricos). Sin backend todavía: `src/data/auth.ts` (`signInWithPassword`) es el único punto de integración y hoy responde `NO_DISPONIBLE`; con backend ahí va la llamada al servidor y la sesión pasa a ser una cookie firmada (hoy son las cookies simuladas `pv_user_id`/`pv_role`). Regla: la contraseña nunca se guarda, registra ni viaja fuera de ese adaptador; no crear claves de demo.
 - **Ingreso con Google Workspace** (personal Axis): botón "Continuar con Google" en `/login`, visible solo si el proveedor Google está habilitado en Supabase Auth (`isGoogleLoginAvailable`, `src/data/google-auth.ts`). Flujo PKCE de Supabase: Google → `GET /auth/callback` (cambia el código por la sesión y llama a `link_google_user()`) → `/auth/listo` (trae `session_profile()`, lo deja en los datos locales con `UPSERT_USER` y abre la sesión). La regla de quién entra vive en la base de datos (`link_google_user`, migraciones 0005 y 0011): identidad de Google con correo verificado (**cualquier dominio**, desde la 0011) y usuario activo en `public.users` (el directorio). `auth_allowed_domains` quedó sin uso. Motivos de rechazo → `/login?error=…` (`src/lib/google-auth.ts`).
 - Proyecto Supabase `postVentaXIS`; URL y clave publicable (públicas) en `src/lib/supabase/config.ts`. Nunca poner la service role en el repo ni en `NEXT_PUBLIC_`. Apagar el ingreso con Google: `NEXT_PUBLIC_GOOGLE_LOGIN=false`. Un proyecto gratuito de Supabase se pausa por inactividad: si se pausa, el botón desaparece y el resto de la app sigue igual.
-- Con sesión de Google, las altas y cambios de usuarios del superadministrador se guardan también en el directorio (`admin_upsert_user`, solo ADMIN; `syncUserToDirectory`); con la sesión de pruebas no se sincroniza nada. Fuera del modo pruebas el proxy ya no confía en `pv_user_id`/`pv_role`: los deriva de la sesión de Supabase (`verifiedSession` en `src/proxy.ts`).
+- Con sesión de Google, las altas y cambios de usuarios se guardan en el directorio por `sync_entities` como el resto de los datos reales (el superadministrador da cualquier perfil; el encargado solo registra propietarios); con la sesión de pruebas no se sincroniza nada. Fuera del modo pruebas el proxy ya no confía en `pv_user_id`/`pv_role`: los deriva de la sesión de Supabase (`verifiedSession` en `src/proxy.ts`).
 - **Solicitudes de acceso** (migraciones 0008, 0009 y 0011): si alguien entra con Google y no está en el directorio, `/auth/callback` lo lleva a `/solicitud` (con la sesión de Google abierta), donde deja su **teléfono** (`src/lib/phone.ts`, formato `+56 9 1234 5678`). Con la verificación configurada, recibe un **código de 6 dígitos en su correo** (`POST /api/verification/start` y `/confirm`, `src/lib/verification.ts`; códigos con hash en `verification_codes`, 10 minutos, 5 intentos, 5 códigos por hora; solo el servidor con `SUPABASE_SERVICE_ROLE_KEY` los lee); al confirmarlo la solicitud queda verificada. Sin verificación configurada, `POST /api/access/request` la guarda sin código. En ambos casos se avisa por correo a `ACCESS_NOTIFY_EMAILS` (por defecto mcuadros@axisdc.cl; como máximo una vez al día por persona) y se cierra la sesión de Google. En `/admin/usuarios`, `AccessRequests` lista las pendientes (`list_access_requests`, solo ADMIN): "Dar de alta" abre el formulario con nombre y correo y, al crear el usuario, `POST /api/access/approve` cierra la solicitud (`resolve_access_request`, exige ADMIN y que el correo ya esté activo en el directorio) y le envía a la persona el aviso de que ya puede ingresar. Correos en `src/lib/mailer.ts` (formato Axis), con la misma cuenta SMTP del informe (`REPORT_SMTP_*`); sin SMTP no se envía nada y la interfaz lo dice.
 - **Mi perfil** (`/perfil`, enlace en el menú del encabezado, para todos los perfiles): muestra los datos y permite cambiar el teléfono. Con sesión real y verificación configurada, el cambio se confirma con un código al correo (propósito `TELEFONO`); sin ella, `update_my_phone()` lo guarda directo. Cuando `/api/verification/config` detecta la verificación configurada, marca `app_settings.phone_verification_required` y `update_my_phone()` deja de aceptar cambios sin código. En la pantalla de pruebas el cambio es solo local.
 - `/pruebas`: selector de usuarios de ejemplo (propietario, encargado, administrador de obra o superadministrador) → guarda la cookie de sesión → home del rol. Solo existe en **modo pruebas** (`src/lib/app-mode.ts`, `isTestMode()`): activo salvo que `NEXT_PUBLIC_MODO_PRUEBAS` valga exactamente `false`. Para salir de la etapa de pruebas: configurar `NEXT_PUBLIC_MODO_PRUEBAS=false` en Vercel y volver a desplegar; entonces el botón desaparece de `/login` y `/pruebas` redirige a `/login`.
@@ -127,7 +136,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Datos de ejemplo
 
-- Todo lo que viene de la semilla (`src/mocks/data.ts`) es dato de ejemplo: `src/lib/example-data.ts` (`isExampleTicket`, `isExampleProject`, `isExampleUser`). Un requerimiento nuevo sobre una obra de ejemplo también lo es.
+- Es de ejemplo todo lo que **no vino de Supabase**: la semilla (`src/mocks/data.ts`) y lo creado desde la pantalla de pruebas. `exampleChecks(state.remote)` en `src/lib/example-data.ts`, usado con el hook `useExampleData()` (`isExampleTicket`, `isExampleProject`, `isExampleUser`, `ticketsForStats`).
 - Se muestran con `ExampleBadge` ("Ejemplo") en bandejas, detalle del requerimiento, obras y usuarios, y **no suman** en indicadores ni estadísticas (`ticketsForStats`): superadministrador (`/admin`, `/admin/estadisticas`), encargado y administrador de obra. La casilla "Incluir datos de ejemplo" (`useIncludeExamples`, preferencia del navegador, apagada por defecto) los suma para demostraciones y es lo que usan las pruebas e2e.
 
 ## Ubicación de la obra

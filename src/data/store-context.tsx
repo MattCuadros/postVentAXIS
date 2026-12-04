@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useSyncExternalStore, type Dispatch, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, useSyncExternalStore, type Dispatch, type ReactNode } from "react";
 import { clearState, getStorageError, loadState, saveState, STORAGE_KEY, subscribeStorageError } from "@/data/persistence";
 import { hasGoogleSession } from "@/data/google-auth";
 import { loadRemoteSnapshot } from "@/data/remote";
@@ -29,6 +29,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     typeof window === "undefined" ? createSeedState() : (loadState() ?? createSeedState()),
   );
   const storageError = useSyncExternalStore(subscribeStorageError, getStorageError, () => null);
+  // Con sesión real, la primera lectura de Supabase debe terminar antes de mostrar la app: sin
+  // ella, la persona en sesión (que vive en Supabase) aún no está y se la mandaría al ingreso.
+  const [firstRemoteLoad, setFirstRemoteLoad] = useState<"pendiente" | "lista">("pendiente");
 
   useEffect(() => {
     if (mounted) saveState(state);
@@ -63,7 +66,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       last = Date.now();
       void refreshRemote();
     };
-    load();
+    void refreshRemote().finally(() => setFirstRemoteLoad("lista"));
+    last = Date.now();
     const onVisible = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
@@ -78,7 +82,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // Hasta montar no se conocen los datos guardados: no se renderiza nada para evitar
   // mostrar (y parpadear) los datos de ejemplo antes de los reales.
-  return <DataContext.Provider value={value}>{mounted ? children : null}</DataContext.Provider>;
+  const ready = mounted && (firstRemoteLoad === "lista" || !hasGoogleSession());
+  return <DataContext.Provider value={value}>{ready ? children : null}</DataContext.Provider>;
 }
 
 export function useDataContext(): DataContextValue {
