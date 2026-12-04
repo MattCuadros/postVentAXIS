@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Manuales de usuario y de superadministrador TI",
-      "inicio": "2026-12-05T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-11-17T19:34:58.099Z",
+    "completadoEn": "2026-12-04T14:52:21.090Z",
     "novedades": [
-      "Datos de ejemplo con distintivo y fuera de las estadisticas"
+      "Solicitudes de acceso con aviso por correo y manuales"
     ]
   }
 }
