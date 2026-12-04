@@ -17,13 +17,15 @@ interface PhoneVerificationProps {
   onDone: (phone: string, verified: boolean) => void;
   /** Sin sesión real (pantalla de pruebas): se guarda sin código. */
   skipVerification?: boolean;
+  /** Solo con código: si la verificación no está disponible, no se ofrece el formulario. */
+  requireVerification?: boolean;
 }
 
 /**
  * Teléfono + código enviado al correo. Con la verificación configurada, el teléfono se confirma con
  * un código de 6 dígitos que llega al correo de la sesión; si no, se guarda directamente.
  */
-export function PhoneVerification({ purpose, initialPhone = "", submitLabel, onUnverified, onDone, skipVerification = false }: PhoneVerificationProps) {
+export function PhoneVerification({ purpose, initialPhone = "", submitLabel, onUnverified, onDone, skipVerification = false, requireVerification = false }: PhoneVerificationProps) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [phone, setPhone] = useState(initialPhone);
   const [code, setCode] = useState("");
@@ -82,6 +84,13 @@ export function PhoneVerification({ purpose, initialPhone = "", submitLabel, onU
   }
 
   if (enabled === null) return <p role="status" className="text-sm text-ink-secondary">Cargando…</p>;
+  if (requireVerification && !enabled) {
+    return (
+      <Notice tone="info">
+        Por seguridad, el teléfono solo se cambia con un código enviado a tu correo registrado. Esta opción estará disponible cuando se active el envío de correos de PostventAXIS.
+      </Notice>
+    );
+  }
 
   if (sentTo) {
     return (

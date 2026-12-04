@@ -58,5 +58,6 @@ export function readProfile(data: unknown): User | null {
     zoneIds: strings(row.zone_ids),
     projectIds: strings(row.project_ids),
     active: row.active === true,
+    avatarUrl: typeof row.avatar_url === "string" ? row.avatar_url : null,
   };
 }

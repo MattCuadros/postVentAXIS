@@ -47,6 +47,8 @@ export interface User {
   /** Solo ADMIN_OBRA: obras que administra (en construcción o ya entregadas). */
   projectIds: string[];
   active: boolean;
+  /** Foto de perfil: "sb:avatars/…" en Supabase Storage, o data URL en la pantalla de pruebas. */
+  avatarUrl?: string | null;
 }
 
 export interface Project {
