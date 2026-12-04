@@ -15,7 +15,7 @@ import { isGoogleLoginAvailable, signInWithGoogle } from "@/data/google-auth";
 import { useSession } from "@/data/session-context";
 import { useDataContext } from "@/data/store-context";
 import { isTestMode } from "@/lib/app-mode";
-import { googleLoginErrorMessage, parseGoogleLoginError, type GoogleLoginError, WORKSPACE_DOMAIN } from "@/lib/google-auth";
+import { googleLoginErrorMessage, parseGoogleLoginError, type GoogleLoginError } from "@/lib/google-auth";
 import { ROLE_HOME } from "@/lib/role-home";
 import { fieldErrors, loginSchema } from "@/lib/schemas";
 
@@ -125,7 +125,7 @@ export default function LoginPage() {
                 <GoogleMark />
                 {googleBusy ? "Abriendo Google…" : "Continuar con Google"}
               </Button>
-              <p className="mt-2 text-center text-xs text-ink-secondary">Para personal de Axis, con su cuenta @{WORKSPACE_DOMAIN}.</p>
+              <p className="mt-2 text-center text-xs text-ink-secondary">Con tu cuenta de Google. Si aún no tienes acceso, podrás solicitarlo.</p>
               <div className="my-5 flex items-center gap-3 text-sm text-ink-secondary" aria-hidden>
                 <span className="h-px flex-1 bg-line-soft" />
                 o

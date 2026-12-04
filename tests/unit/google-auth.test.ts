@@ -26,7 +26,7 @@ describe("ingreso con Google: respuestas de la base de datos", () => {
     expect(parseGoogleLoginError(null)).toBeNull();
     expect(parseGoogleLoginError("NO_REGISTRADO")).toBe("NO_REGISTRADO");
     expect(parseGoogleLoginError("<script>")).toBe("ERROR");
-    expect(googleLoginErrorMessage("DOMINIO")).toContain("@axisdc.cl");
+    expect(googleLoginErrorMessage("DOMINIO")).toContain("cuenta de Google");
     expect(googleLoginErrorMessage("NO_REGISTRADO")).toContain("superadministrador");
   });
 });

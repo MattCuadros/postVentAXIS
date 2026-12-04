@@ -234,7 +234,7 @@ export default function UsuariosPage() {
       <Dialog open={dialog === "create"} title={requestToApprove ? "Dar de alta" : "Nuevo usuario"} onClose={() => { setDialog(null); setRequestToApprove(null); }}>
         {dialog === "create" && (
           <UserForm
-            initial={requestToApprove ? { name: requestToApprove.name ?? "", email: requestToApprove.email } : undefined}
+            initial={requestToApprove ? { name: requestToApprove.name ?? "", email: requestToApprove.email, phone: requestToApprove.phone ?? "" } : undefined}
             onCancel={() => { setDialog(null); setRequestToApprove(null); }}
             onSaved={async (user) => {
               const fromRequest = requestToApprove;
@@ -307,7 +307,7 @@ interface UserFormProps {
   /** Usuario a editar; sin él, el formulario crea uno nuevo. */
   user?: User;
   /** Nombre y correo precargados (alta desde una solicitud de acceso). */
-  initial?: { name: string; email: string };
+  initial?: { name: string; email: string; phone: string };
   currentUserId?: string;
   ownerUnitCount?: number;
   onSaved: (user: User) => void;
@@ -321,7 +321,7 @@ function UserForm({ user, initial, currentUserId, ownerUnitCount = 0, onSaved, o
   const [values, setValues] = useState(() =>
     user
       ? { name: user.name, email: user.email, phone: user.phone, role: user.role, zoneIds: user.zoneIds, projectIds: user.projectIds }
-      : { name: initial?.name ?? "", email: initial?.email ?? "", phone: "", role: (initial ? "ENCARGADO" : "PROPIETARIO") as Role, zoneIds: [] as string[], projectIds: [] as string[] },
+      : { name: initial?.name ?? "", email: initial?.email ?? "", phone: initial?.phone ?? "", role: (initial ? "ENCARGADO" : "PROPIETARIO") as Role, zoneIds: [] as string[], projectIds: [] as string[] },
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);

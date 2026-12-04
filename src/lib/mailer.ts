@@ -62,13 +62,14 @@ export async function sendMail(message: MailMessage): Promise<boolean> {
   }
 }
 
-export function accessRequestMail(name: string | null, email: string, origin: string): MailMessage {
+export function accessRequestMail(name: string | null, email: string, origin: string, phone?: { number: string; verified: boolean }): MailMessage {
   const who = name ? `${name} (${email})` : email;
   return {
     to: accessNotifyEmails(),
     subject: `Nueva solicitud de acceso a PostventAXIS: ${email}`,
     paragraphs: [
       `${who} intentó ingresar a PostventAXIS con su cuenta de Google y quiere conectarse.`,
+      ...(phone ? [`Teléfono: ${phone.number}${phone.verified ? " (correo y teléfono confirmados con código)" : " (sin verificar)"}.`] : []),
       "Para habilitarlo, entra a Usuarios, revisa la solicitud y asígnale su perfil (encargado zonal, administrador de obra, superadministrador o propietario).",
     ],
     link: { label: "Revisar solicitudes", href: `${origin}/admin/usuarios` },
