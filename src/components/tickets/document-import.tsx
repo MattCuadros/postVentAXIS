@@ -20,6 +20,7 @@ import { extractDocument, isImageFile, isPdfFile, previewFirstPage, type Extract
 import { detectDocumentType, parseDocument } from "@/lib/document-import/parsers";
 import { DOCUMENT_LABEL, type ParsedDocument } from "@/lib/document-import/types";
 import type { DocumentKind } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const KINDS = Object.keys(DOCUMENT_LABEL) as DocumentKind[];
@@ -190,8 +191,8 @@ export function DocumentImport() {
         })),
       });
       setStep({ name: "done", results });
-    } catch {
-      setError("No pudimos registrar los requerimientos. Revisa los datos e intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos registrar los requerimientos. Revisa los datos e intenta nuevamente.");
     } finally {
       setSaving(false);
     }

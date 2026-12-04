@@ -1,4 +1,4 @@
-import type { DataState } from "@/data/store";
+import { localPart, type DataState } from "@/data/store";
 import type { Project, ProjectType, Ticket, TicketMedia, TicketMediaStage, Zone } from "@/types/domain";
 
 export const STORAGE_KEY = "postventaxis:datos";
@@ -299,7 +299,8 @@ export function saveState(state: DataState): void {
     const stored: StoredData = {
       version: VERSION,
       savedAt: new Date().toISOString(),
-      state,
+      // Los datos reales viven en Supabase; en el navegador solo quedan los de ejemplo.
+      state: localPart(state),
     };
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     setError(null);

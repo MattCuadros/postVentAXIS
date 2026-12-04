@@ -10,6 +10,7 @@ import { formatCoordinates, looksLikeMapsShortLink, mapsUrl, parseCoordinates } 
 import { fieldErrors, projectSchema } from "@/lib/schemas";
 import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import type { Project } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 /** Alta de obra de edificación. La ubicación la define el superadmin aquí (no el propietario). */
 export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Project) => void; onCancel: () => void }) {
@@ -100,8 +101,8 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
         location,
       });
       onCreated(project);
-    } catch {
-      setErrors({ code: "No pudimos crear la obra: revisa que el código sea único." });
+    } catch (error) {
+      setErrors({ code: remoteSyncMessage(error) ?? "No pudimos crear la obra: revisa que el código sea único." });
     } finally {
       setSaving(false);
     }

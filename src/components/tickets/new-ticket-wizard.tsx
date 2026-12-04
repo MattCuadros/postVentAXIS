@@ -24,6 +24,7 @@ import {
   subscribeToAgentDraft,
 } from "@/lib/agent-ticket-draft";
 import type { Unit } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const STEPS = ["Vivienda", "Tipo de problema", "Descripción", "Confirmar"] as const;
 const MAX_MEDIA = 5;
@@ -170,8 +171,8 @@ export function NewTicketWizard() {
       });
       clearAgentDraft();
       router.replace(`/propietario/tickets/${ticket.id}?creado=1`);
-    } catch {
-      setSubmitError("No pudimos enviar tu requerimiento. Intenta nuevamente.");
+    } catch (error) {
+      setSubmitError(remoteSyncMessage(error) ?? "No pudimos enviar tu requerimiento. Intenta nuevamente.");
       setSubmitting(false);
     }
   }

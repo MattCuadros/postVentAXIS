@@ -7,6 +7,7 @@ import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
 import { readSheetRows } from "@/lib/sheet";
 import { TEMPLATE_EXAMPLE, TEMPLATE_HEADERS, validateImport, type ImportRow } from "@/lib/user-import";
+import { remoteSyncMessage } from "@/data/remote";
 
 interface UserImporterProps {
   onDone: (imported: number, skipped: number) => void;
@@ -65,6 +66,8 @@ export function UserImporter({ onDone, onCancel }: UserImporterProps) {
         if (row.user) await api.createUser({ ...row.user, active: true });
       }
       onDone(valid.length, invalid);
+    } catch (error) {
+      setReadError(remoteSyncMessage(error) ?? "No pudimos importar todos los usuarios. Revisa la lista e inténtalo nuevamente.");
     } finally {
       setImporting(false);
     }

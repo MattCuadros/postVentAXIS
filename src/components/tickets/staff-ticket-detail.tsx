@@ -14,6 +14,7 @@ import { ContentSkeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi } from "@/data/api";
 import { loadDocumentFile } from "@/data/document-store";
+import { downloadStorageFile } from "@/data/remote";
 import { useSession } from "@/data/session-context";
 import { useQuery } from "@/data/use-query";
 import { daysOpen, formatDateAndTime, formatLongDate, unitLabel } from "@/lib/format";
@@ -24,7 +25,7 @@ import { someoneCanSign } from "@/lib/unit-access";
 import { ownerLabel } from "@/lib/project-types";
 import type { Ticket, TicketDocument, TicketMedia, TicketMediaStage, TicketStatusHistory } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
-import { isExampleTicket } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 function doneMessage(status: Ticket["status"], person: string): string | undefined {
   const lower = person.toLocaleLowerCase("es");
@@ -53,6 +54,7 @@ interface StaffTicketDetailProps {
 }
 
 export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps) {
+  const { isExampleTicket } = useExampleData();
   const { user } = useSession();
   const api = useDataApi();
   const [notice, setNotice] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
         aside={
           <>
             <StatusBadge status={ticket.status} />
-            {isExampleTicket(ticket, units) && <ExampleBadge />}
+            {isExampleTicket(ticket) && <ExampleBadge />}
             {ticket.specialCase && (
               <span className="inline-flex items-center rounded-sm bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
                 Caso especial
@@ -282,7 +284,8 @@ function DocumentList({ documents }: { documents: TicketDocument[] }) {
 
   async function open(document: TicketDocument) {
     setMissing(null);
-    const file = await loadDocumentFile(document.id);
+    // En el navegador donde se cargó, o desde Supabase Storage si el requerimiento es real.
+    const file = (await loadDocumentFile(document.id)) ?? (await downloadStorageFile(`documentos/${document.id}`));
     if (!file) {
       setMissing(document.id);
       return;

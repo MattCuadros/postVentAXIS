@@ -19,7 +19,8 @@ import { ROLE_LABEL, ROLE_LABEL_PLURAL } from "@/lib/user-import";
 import type { Role, User } from "@/types/domain";
 import { AccessRequests, type AccessRequest } from "@/components/admin/access-requests";
 import { ExampleBadge } from "@/components/ui/example-badge";
-import { isExampleUser } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
+import { remoteSyncMessage } from "@/data/remote";
 
 type RoleFilter = Role | "TODOS";
 type DialogKind = "create" | "edit" | "import" | "deactivate" | null;
@@ -27,6 +28,7 @@ type DialogKind = "create" | "edit" | "import" | "deactivate" | null;
 const FILTERS: RoleFilter[] = ["TODOS", ...ROLE_OPTIONS];
 
 export default function UsuariosPage() {
+  const { isExampleUser } = useExampleData();
   const api = useDataApi();
   const { user: currentUser } = useSession();
   const { data: users } = useQuery(api.getUsers);
@@ -92,8 +94,8 @@ export default function UsuariosPage() {
       setDialog(null);
       setSelectedUser(null);
       setNotice(`${user.name} fue ${active ? "reactivado" : "desactivado"}.`);
-    } catch {
-      setActionError("No se pudo actualizar el estado del usuario. Inténtalo nuevamente.");
+    } catch (error) {
+      setActionError(remoteSyncMessage(error) ?? "No se pudo actualizar el estado del usuario. Inténtalo nuevamente.");
     } finally {
       setUpdatingUserId(null);
     }
@@ -360,8 +362,8 @@ function UserForm({ user, initial, currentUserId, ownerUnitCount = 0, onSaved, o
     setSubmitError(null);
     try {
       onSaved(user ? await api.updateUser(user.id, result.data) : await api.createUser({ ...result.data, active: true }));
-    } catch {
-      setSubmitError("No se pudo guardar el usuario. Inténtalo nuevamente.");
+    } catch (error) {
+      setSubmitError(remoteSyncMessage(error) ?? "No se pudo guardar el usuario. Inténtalo nuevamente.");
     } finally {
       setSaving(false);
     }

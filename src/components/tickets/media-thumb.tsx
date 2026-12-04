@@ -3,18 +3,29 @@
 import { useEffect, useState } from "react";
 import { PlayIcon } from "@/components/ui/icons";
 import { LOCAL_MEDIA_PREFIX, loadLocalMedia } from "@/data/media-upload";
+import { signedStorageUrl, STORAGE_PREFIX } from "@/data/remote";
 import { cn } from "@/lib/cn";
 import type { TicketMediaType } from "@/types/domain";
 
-/** URL reproducible del medio: las referencias locales se resuelven desde IndexedDB. */
+/**
+ * URL reproducible del medio: las referencias locales se resuelven desde IndexedDB y las guardadas
+ * en Supabase Storage ("sb:") con una URL temporal firmada.
+ */
 export function useMediaSrc(url: string): string | null | undefined {
-  const isLocal = url.startsWith(LOCAL_MEDIA_PREFIX);
+  const isStored = url.startsWith(STORAGE_PREFIX);
+  const isLocal = url.startsWith(LOCAL_MEDIA_PREFIX) || isStored;
   const [resolved, setResolved] = useState<{ url: string; src: string | null } | null>(null);
 
   useEffect(() => {
     if (!isLocal) return;
     let objectUrl: string | null = null;
     let cancelled = false;
+    if (isStored) {
+      signedStorageUrl(url).then((signed) => !cancelled && setResolved({ url, src: signed }), () => !cancelled && setResolved({ url, src: null }));
+      return () => {
+        cancelled = true;
+      };
+    }
     loadLocalMedia(url).then((blob) => {
       if (cancelled) return;
       objectUrl = blob ? URL.createObjectURL(blob) : null;
@@ -24,7 +35,7 @@ export function useMediaSrc(url: string): string | null | undefined {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [url, isLocal]);
+  }, [url, isLocal, isStored]);
 
   if (!isLocal) return url;
   return resolved?.url === url ? resolved.src : undefined;

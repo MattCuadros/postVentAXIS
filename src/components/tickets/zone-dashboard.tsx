@@ -35,7 +35,7 @@ import {
 import { parseRecipients } from "@/lib/report-email-schema";
 import { ExampleBadge, ExampleToggle } from "@/components/ui/example-badge";
 import { useIncludeExamples } from "@/data/use-include-examples";
-import { isExampleTicket, ticketsForStats } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 const oneDecimal = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const rangeDate = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric" });
@@ -51,6 +51,7 @@ function days(value: number | null): string {
  * sus zonas; el superadministrador ve todas y puede acotar por zona (el tablero de cada encargado).
  */
 export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "admin" }) {
+  const { isExampleTicket, ticketsForStats } = useExampleData();
   const { user } = useSession();
   const api = useDataApi();
   const isAdmin = scope === "admin";
@@ -106,8 +107,8 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
 
   const stats = useMemo(() => {
     if (!tickets || !history || !units || !projects || !categories || !crews) return undefined;
-    return computeZoneStats(filters, { tickets: ticketsForStats(tickets, units, includeExamples), history, units, projects, categories, crews });
-  }, [filters, includeExamples, tickets, history, units, projects, categories, crews]);
+    return computeZoneStats(filters, { tickets: ticketsForStats(tickets, includeExamples), history, units, projects, categories, crews });
+  }, [ticketsForStats, filters, includeExamples, tickets, history, units, projects, categories, crews]);
 
   const zoneName = filters.zoneId
     ? myZones.find((zone) => zone.id === filters.zoneId)?.name ?? ""
@@ -343,7 +344,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
                         <tr key={row.ticket.id} className="border-b border-line-soft last:border-b-0">
                           <td className="py-3 pr-4">
                             <Link href={`${ticketBase}/${row.ticket.id}`} className="font-bold text-accent hover:underline">{row.ticket.folio}</Link>
-                            {isExampleTicket(row.ticket, units ?? []) && <ExampleBadge className="ml-2" />}
+                            {isExampleTicket(row.ticket) && <ExampleBadge className="ml-2" />}
                           </td>
                           <td className="py-3 pr-4 text-ink-secondary">{formatShortDate(row.ticket.createdAt)}</td>
                           <td className="py-3 pr-4 text-ink">{row.project}{row.unit ? ` · ${unitLabel(row.unit)}` : ""}</td>
