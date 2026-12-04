@@ -1,0 +1,178 @@
+# Manual de superadministrador TI
+
+## PostventAXIS · Arquitectura, operación y backlog
+
+Versión 1.0 · Diciembre 2026 · Desarrollos Constructivos AXIS · Uso interno
+
+# 1. Resumen
+
+PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autenticación y base de datos en Supabase. Hoy funciona en **etapa de pruebas**: el personal de Axis ingresa con Google Workspace y el directorio de usuarios vive en Supabase. Requerimientos, obras, unidades y equipos todavía se guardan en el navegador de cada persona. Su paso a Supabase es la fase 1 del backlog, que está en curso.
+
+| Elemento | Valor |
+|---|---|
+| Producción | https://post-vent-axis.vercel.app |
+| Repositorio | github.com/MattCuadros/PostVentAXIS (rama de producción: master) |
+| Hosting | Vercel: despliega automáticamente cada push a master |
+| Base de datos y Auth | Supabase, proyecto postVentaXIS (ref sjidudkwvoehmzlexldi, región us-east-1) |
+| Dominio de ingreso con Google | axisdc.cl (tabla auth_allowed_domains) |
+| Responsable | Matías Cuadros, mcuadros@axisdc.cl |
+
+# 2. Stack
+
+| Capa | Tecnología | Notas |
+|---|---|---|
+| Framework | Next.js 16 (App Router, carpeta src/) | El "middleware" se llama proxy (src/proxy.ts). Leer node_modules/next/dist/docs antes de cambiar APIs. |
+| UI | React 19, TypeScript estricto, Tailwind CSS 3 | Sin librerías de componentes; primitivos propios en src/components/ui. No migrar a Tailwind 4 sin migrar la configuración. |
+| Marca | Manual de Uso de Marca AXIS 2024 | public/brand/formato-axis (tokens, logo, reglas). |
+| Validación | zod 4 | Formularios y cuerpos de las rutas de servidor. |
+| Gráficos | recharts 3 | Indicadores y estadísticas. |
+| Calendario | FullCalendar 6.1 | Calendario del encargado zonal. |
+| Excel | SheetJS (xlsx) 0.20.3 | Importadores y exportaciones, carga bajo demanda. |
+| PDF | pdfjs-dist 6 (lectura), pdf-lib (informes), tesseract.js 7 (OCR) | Carga de documentos e informe de estadísticas. |
+| Correo | nodemailer 10 | Envío del informe de estadísticas por SMTP (opcional). |
+| Auth y datos | Supabase (Postgres 17, Auth, Storage), @supabase/ssr y supabase-js | Sesión en cookies; reglas en la base (RLS y funciones). |
+| Pruebas | Vitest 5 (unitarias), Playwright 1.63 (end-to-end) | npm run verify corre todo. |
+| CI/CD | GitHub Actions + Vercel | verify.yml y merge-programado.yml. |
+
+# 3. Arquitectura
+
+## Aplicación
+
+- **Rutas por perfil:** (propietario), (encargado), (adminobra) y (admin) son grupos de rutas. src/proxy.ts decide el acceso: sin sesión todo va a /login; cada perfil solo entra a su sección.
+- **Capa de datos:** src/data/store.ts es un reducer puro con todo el estado; src/data/api.ts expone las operaciones (crear requerimiento, transiciones, importar documento, altas). src/data/persistence.ts guarda el estado en localStorage con migraciones versionadas (versión 10).
+- **Reglas de negocio:** máquina de estados en src/lib/ticket-status.ts; acceso a unidades y firma de conformidad en src/lib/unit-access.ts; tipos de obra en src/lib/project-types.ts; estadísticas en src/lib/zone-stats.ts (la pantalla, el Excel y el PDF usan los mismos cálculos).
+- **Datos de ejemplo:** todo lo que viene de src/mocks/data.ts se marca "Ejemplo" y no suma en estadísticas (src/lib/example-data.ts).
+
+## Rutas de servidor (src/app)
+
+| Ruta | Uso |
+|---|---|
+| GET /auth/callback | Vuelta de Google: cambia el código por la sesión y vincula la cuenta con el directorio. |
+| /auth/listo | Trae el perfil del directorio y abre la sesión en la sección del perfil. |
+| POST /api/reports/pdf | Genera el informe PDF de estadísticas. |
+| POST /api/reports/email | Envía el informe por SMTP (valida perfil, dominios, adjunto y frecuencia). |
+| POST /api/geocode | Dirección a coordenadas (Nominatim, 1 solicitud por segundo). |
+| POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
+| POST /api/agent/chat | Asistente del propietario; hoy solo responde en desarrollo local. |
+
+## Ingreso con Google (flujo)
+
+1. /login muestra **Continuar con Google** si el proveedor Google está habilitado en Supabase Auth.
+2. Google devuelve a /auth/callback; la función link_google_user() exige correo de Google verificado, dominio permitido y usuario activo en public.users.
+3. /auth/listo carga session_profile() y abre la sesión. Si no corresponde, la sesión se cierra y /login muestra el motivo.
+4. Fuera del modo pruebas, el proxy toma usuario y perfil de la sesión de Supabase y no de las cookies simuladas.
+
+# 4. Base de datos (Supabase)
+
+## Migraciones
+
+| Migración | Contenido |
+|---|---|
+| 0001_schema y 0002_rls | Tablas del dominio y políticas de lectura por perfil (aplicadas desde la rama feat/supabase-datos). |
+| 0003 y 0004 | Endurecimiento de funciones y de rls_auto_enable (aplicadas directamente en Supabase). |
+| 0005_ingreso_google | auth_allowed_domains, link_google_user(), session_profile(), admin_upsert_user(). |
+| 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Aplicada en la base; la app aún no la usa (fase 1). |
+
+Los archivos de 0005 y 0006 están en supabase/migrations. Cualquier cambio de esquema debe quedar como migración en el repositorio y aplicarse con la herramienta de migraciones de Supabase.
+
+## Reglas de acceso
+
+| Perfil | Lee | Escribe (sync_entities) |
+|---|---|---|
+| Superadministrador | Todo | Todo; no puede quitarse su propio perfil ni desactivarse. |
+| Encargado zonal | Obras, unidades, equipos y requerimientos de sus zonas; propietarios vinculados | Unidades, equipos, requerimientos, historial y responsables de sus zonas; solo registra propietarios. No crea obras. |
+| Propietario | Sus unidades y requerimientos | Ingresar requerimientos de sus unidades y dar o rechazar la conformidad. |
+| Administrador de obra | Sus obras, sin datos personales | Nada (solo lectura). |
+
+Las claves públicas (URL y clave publicable) están en src/lib/supabase/config.ts. La clave service role **nunca** va en el repositorio ni en variables NEXT_PUBLIC_.
+
+# 5. Variables de entorno (Vercel)
+
+| Variable | Uso | Valor por defecto |
+|---|---|---|
+| NEXT_PUBLIC_MODO_PRUEBAS | false apaga la pantalla de pruebas y activa la sesión verificada por Supabase. | Encendido |
+| NEXT_PUBLIC_GOOGLE_LOGIN | false oculta el ingreso con Google. | Encendido |
+| NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Reemplazan el proyecto Supabase por defecto. | Proyecto postVentaXIS |
+| REPORT_SMTP_HOST, REPORT_SMTP_PORT, REPORT_SMTP_SECURE, REPORT_SMTP_USER, REPORT_SMTP_PASS, REPORT_FROM | Envío del informe de estadísticas por correo. Sin ellas, la app descarga el PDF y abre un correo para enviarlo a mano. | Sin configurar |
+| REPORT_ALLOWED_DOMAINS | Dominios a los que se puede enviar el informe. | axisdc.cl |
+
+Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que volver a desplegar.
+
+# 6. Desarrollo, pruebas y despliegue
+
+## Trabajo local
+
+1. npm install
+2. npm run dev (http://localhost:3000)
+3. Antes de cada commit: npm run typecheck, npm run lint y npm run build. npm run verify corre todo, incluidas las pruebas end-to-end.
+
+## Ramas y despliegue
+
+- Cada funcionalidad en su propia rama (feat/… o fix/…); nunca directo a master.
+- **Merge programado a las 04:00 (hora de Chile):** el workflow "Merge programado" con instant=false publica de inmediato el aviso de mantenimiento en la app y fusiona la rama a las 04:00, solo si pasan todas las pruebas.
+- **Despliegue inmediato:** el mismo workflow con instant=true corre las pruebas y fusiona al instante. Se usa cuando Matías lo pide.
+- Vercel publica cada push a master. El estado del último despliegue queda en public/mantenimiento.json.
+
+## Pruebas
+
+| Tipo | Dónde | Cantidad actual |
+|---|---|---|
+| Unitarias (Vitest) | tests/unit | 21 archivos, 144 pruebas |
+| End-to-end (Playwright) | tests/e2e | 13 archivos, 46 pruebas; un solo worker por las grabaciones de video |
+
+# 7. Operación (procedimientos)
+
+## Dar acceso a una persona de Axis
+
+1. Ingresar con Google como superadministrador.
+2. Usuarios, luego Nuevo usuario, con su correo @axisdc.cl y su perfil.
+3. La persona entra con **Continuar con Google**.
+
+## Agregar un dominio permitido para Google
+
+En Supabase (SQL): insert into public.auth_allowed_domains (domain) values ('nuevodominio.cl');
+
+## Nombrar otro superadministrador
+
+Desde Usuarios, editar a la persona y cambiar su perfil a Superadministrador. Si no hay ningún superadministrador con acceso, hacerlo en Supabase: update public.users set role = 'ADMIN' where lower(email) = 'persona@axisdc.cl';
+
+## Proyecto Supabase pausado
+
+El plan gratuito pausa el proyecto tras días sin uso. Mientras esté pausado, el botón de Google no aparece y el resto de la app sigue en modo pruebas. Se reactiva desde el panel de Supabase (Restore project). Para producción se recomienda el plan Pro, que no se pausa.
+
+## Salir de la etapa de pruebas
+
+Requiere la fase 1 terminada. Configurar NEXT_PUBLIC_MODO_PRUEBAS=false en Vercel y volver a desplegar.
+
+## Revisar la configuración de Auth en Supabase
+
+En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app y, en Redirect URLs, https://post-vent-axis.vercel.app/auth/callback.
+
+# 8. Backlog
+
+| # | Ítem | Estado | Prioridad |
+|---|---|---|---|
+| 1 | Fase 1: datos reales en Supabase (requerimientos, obras, unidades, equipos, historial, fotos y documentos compartidos entre usuarios). Base lista (0006); falta conectar la app (carga, escritura y archivos) y probar con sesiones reales. | En curso | Alta |
+| 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el encargado zonal, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
+| 3 | Fase 3: el superadministrador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
+| 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |
+| 5 | Eliminar el usuario temporal de prueba zz-prueba-temporal-claude@axisdc.cl (auth.users y public.users). | Pendiente de confirmación en Supabase | Alta |
+| 6 | Confirmar Site URL y Redirect URLs de Supabase Auth (sección 7). | Pendiente | Media |
+| 7 | Configurar SMTP para el envío automático del informe de estadísticas. | Pendiente | Media |
+| 8 | Pasar Supabase a plan Pro antes de salir de pruebas. | Por decidir | Media |
+| 9 | Asistente conversacional del propietario en producción (hoy solo en desarrollo local). | Pendiente | Baja |
+| 10 | Retirar la rama feat/supabase-datos, reemplazada por las migraciones 0005 y 0006. | Pendiente | Baja |
+
+## Decisiones abiertas
+
+- ¿El encargado zonal puede aprobar cualquier perfil o solo propietarios de su zona?
+- ¿El ingreso con Google sigue limitado a @axisdc.cl y los propietarios usan correo y contraseña?
+- ¿El superadministrador ingresa requerimientos a nombre de un propietario?
+
+# 9. Seguridad
+
+- La regla de quién entra y qué puede escribir vive en la base de datos (RLS y funciones security definer con search_path fijo), no solo en la interfaz.
+- Las contraseñas nunca se guardan, registran ni salen de src/data/auth.ts.
+- El administrador de obra nunca recibe nombres, correos ni teléfonos de propietarios.
+- No se suben datos reales de clientes al repositorio (examples/textos está anonimizado).
+- Los enlaces de Maps y la geocodificación no son proxies abiertos: hosts permitidos, redirecciones revalidadas y límites de tiempo.
