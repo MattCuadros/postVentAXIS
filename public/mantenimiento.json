@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Fase 2 y sin botón de pruebas en el ingreso",
-      "inicio": "2026-12-05T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-04T17:03:01.301Z",
+    "completadoEn": "2026-12-04T17:24:42.797Z",
     "novedades": [
-      "Foto de perfil y teléfono solo con código"
+      "Fase 2 y sin botón de pruebas en el ingreso"
     ]
   }
 }
