@@ -60,7 +60,7 @@ Presiona **¿Olvidaste tu contraseña?**, escribe tu correo y abre el enlace que
 
 ## Pantalla de pruebas
 
-Durante la etapa de pruebas, el botón **Entrar a la pantalla de pruebas** permite elegir un usuario de ejemplo y recorrer la aplicación desde cualquier perfil. Lo que se haga ahí queda solo en ese navegador y no cuenta como caso real.
+Durante la etapa de pruebas existe una pantalla de pruebas (sin botón en el ingreso; se abre con su enlace directo, /pruebas) que permite elegir un usuario de ejemplo y recorrer la aplicación desde cualquier perfil. Lo que se haga ahí queda solo en ese navegador y no cuenta como caso real.
 
 ## Mi perfil y teléfono
 

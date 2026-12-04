@@ -69,17 +69,18 @@ test("Mostrar / Ocultar la contraseña", async ({ page }) => {
   await expect(page.getByLabel("Contraseña")).toHaveAttribute("type", "password");
 });
 
-test("el botón de pruebas lleva a /pruebas; elegir un usuario entra a la home de su rol; volver regresa al ingreso", async ({ page }) => {
+test("el ingreso no muestra el botón de pruebas; /pruebas por enlace directo entra a la home del rol", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByText("Solo durante la etapa de pruebas. Los datos se guardan en este navegador.")).toBeVisible();
-  await page.getByRole("link", { name: "Entrar a la pantalla de pruebas" }).click();
-  await expect(page).toHaveURL(/\/pruebas$/);
-  await expect(page.getByText("Ambiente de pruebas: elige un usuario para ver la app desde su rol.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ingresar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar a la pantalla de pruebas" })).toHaveCount(0);
+  await expect(page.getByText("Solo durante la etapa de pruebas. Los datos se guardan en este navegador.")).toHaveCount(0);
 
+  await page.goto("/pruebas");
+  await expect(page.getByText("Ambiente de pruebas: elige un usuario para ver la app desde su rol.")).toBeVisible();
   await page.getByRole("link", { name: "← Volver al ingreso" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByRole("link", { name: "Entrar a la pantalla de pruebas" }).click();
+  await page.goto("/pruebas");
   await page.getByRole("button", { name: "Rodrigo Pérez" }).click();
   await expect(page).toHaveURL(/\/encargado$/);
 });

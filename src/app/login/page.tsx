@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AxisBand } from "@/components/brand/axis-band";
 import { AxisLogo } from "@/components/brand/axis-logo";
 import { Tagline } from "@/components/brand/tagline";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -37,7 +37,7 @@ function failureMessage(reason: Failure, testMode: boolean): string {
       return "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.";
     case "NO_DISPONIBLE":
       return testMode
-        ? "El ingreso con contraseña no está disponible en este entorno. Entra a la pantalla de pruebas."
+        ? "El ingreso con contraseña no está disponible en este entorno."
         : "El ingreso no está disponible en este momento. Intenta más tarde.";
   }
 }
@@ -48,7 +48,10 @@ const NOTICES: Record<string, string> = {
   CLAVE_ACTUALIZADA: "Guardamos tu nueva contraseña. Ingresa con ella.",
 };
 
-/** Entrada a la app: correo y contraseña. En modo pruebas, además, acceso a la pantalla de pruebas. */
+/**
+ * Entrada a la app: correo y contraseña, o Google. El botón a la pantalla de pruebas se quitó del
+ * ingreso; /pruebas sigue existiendo en modo pruebas para quien tenga el enlace.
+ */
 export default function LoginPage() {
   const router = useRouter();
   const testMode = isTestMode();
@@ -201,19 +204,6 @@ export default function LoginPage() {
             <Link href="/registro" className="font-bold text-accent hover:underline">Crear cuenta</Link>
           </div>
 
-          {testMode && (
-            <>
-              <div className="my-5 flex items-center gap-3 text-sm text-ink-secondary" aria-hidden>
-                <span className="h-px flex-1 bg-line-soft" />
-                o
-                <span className="h-px flex-1 bg-line-soft" />
-              </div>
-              <Link href="/pruebas" className={buttonClassName({ variant: "secondary", size: "lg", fullWidth: true })}>
-                Entrar a la pantalla de pruebas
-              </Link>
-              <p className="mt-3 text-center text-xs text-ink-secondary">Solo durante la etapa de pruebas. Los datos se guardan en este navegador.</p>
-            </>
-          )}
         </Card>
 
         <Tagline className="mt-10" />
