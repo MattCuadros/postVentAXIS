@@ -118,7 +118,7 @@ export default function LoginPage() {
         </div>
 
         <Card className="border border-line-soft p-5 sm:p-6">
-          {googleError && <Notice tone="danger" className="mb-4">{googleLoginErrorMessage(googleError)}</Notice>}
+          {googleError && <Notice tone={googleError === "SOLICITUD" ? "info" : "danger"} className="mb-4">{googleLoginErrorMessage(googleError)}</Notice>}
           {googleAvailable && (
             <>
               <Button type="button" variant="secondary" size="lg" fullWidth disabled={googleBusy} onClick={handleGoogle}>

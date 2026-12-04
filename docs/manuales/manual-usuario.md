@@ -1,0 +1,192 @@
+# Manual de usuario
+
+## PostventAXIS · Sistema de postventa y garantías
+
+Versión 1.0 · Diciembre 2026 · Desarrollos Constructivos AXIS
+
+# 1. Qué es PostventAXIS
+
+PostventAXIS es la plataforma donde Axis recibe, atiende y cierra los requerimientos de postventa de sus obras: desde que un propietario o administrador reporta una falla hasta que recibe el trabajo conforme.
+
+Cada requerimiento tiene un folio único con el formato **OBRA-NÚMERO-ZONA** (por ejemplo, MIR-0012-C) y un historial que registra quién hizo cada paso y cuándo.
+
+Dirección de la aplicación: **https://post-vent-axis.vercel.app**
+
+## Perfiles
+
+| Perfil | Qué hace |
+|---|---|
+| Propietario o administrador | Ingresa requerimientos de sus unidades, sigue su avance y da (o no) su conformidad al trabajo. |
+| Encargado zonal | Atiende los requerimientos de su zona: revisión, visita inspectiva, equipo, programación, ejecución y recepción. |
+| Administrador de obra | Consulta indicadores de sus obras, en modo solo lectura y sin datos personales. |
+| Superadministrador | Ve todas las zonas, gestiona usuarios, obras, unidades y equipos, y revisa indicadores y estadísticas. |
+
+En obras habitacionales el cliente se muestra como **Propietario**; en obras de Retail, Institucional, Urbanización, Oficinas e Industrial se muestra como **Administrador**. Es el mismo perfil.
+
+# 2. Ingresar a la aplicación
+
+## Personal de Axis: Continuar con Google
+
+1. Abre la aplicación y presiona **Continuar con Google**.
+2. Elige tu cuenta de Google Workspace de Axis (**@axisdc.cl**).
+3. La aplicación te lleva directamente a la sección de tu perfil.
+
+Para entrar, tu correo debe estar dado de alta por el superadministrador. Si ves un aviso, estos son sus motivos:
+
+| Aviso | Qué significa |
+|---|---|
+| Ingresa con tu cuenta de Google Workspace de Axis | Usaste una cuenta personal (por ejemplo @gmail.com). |
+| Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El superadministrador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
+| Tu usuario está desactivado | Consulta con el superadministrador. |
+
+## Correo y contraseña
+
+El ingreso con correo y contraseña está en preparación. Mientras tanto, la pantalla de ingreso lo informa.
+
+## Pantalla de pruebas
+
+Durante la etapa de pruebas, el botón **Entrar a la pantalla de pruebas** permite elegir un usuario de ejemplo y recorrer la aplicación desde cualquier perfil. Lo que se haga ahí queda solo en ese navegador y no cuenta como caso real.
+
+## Cerrar sesión
+
+Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
+
+# 3. Datos de ejemplo y casos reales
+
+Los registros que vienen de ejemplo muestran el distintivo **EJEMPLO**. Sirven para aprender a usar la aplicación y **no suman** en indicadores ni estadísticas, que cuentan solo los casos reales.
+
+En los tableros de estadísticas, la casilla **Incluir datos de ejemplo** permite sumarlos para una demostración. Queda desmarcada por defecto.
+
+# 4. Propietario o administrador
+
+## Ver mis requerimientos
+
+Al entrar ves la lista de requerimientos de tus unidades, con su folio, fecha y estado. Si alguno espera tu respuesta, aparece destacado arriba.
+
+## Ingresar un requerimiento (4 pasos)
+
+1. **¿Dónde está el problema?** Elige la unidad.
+2. **¿Qué tipo de problema es?** Elige el origen de la falla (sanitarias, cerámicas, ventanas, etc.).
+3. **Cuéntanos qué pasa.** Indica el recinto, describe el problema y agrega fotos o un video corto (máximo 5 segundos).
+4. **Revisa y envía.** Confirma los datos. Recibirás el folio del requerimiento.
+
+## Estados que verás
+
+| Estado | Qué significa |
+|---|---|
+| Ingresado | Recibimos tu requerimiento. |
+| En revisión | El encargado zonal lo está revisando. |
+| Visita inspectiva | Se registró la visita para diagnosticar la falla. |
+| Equipo asignado | Un equipo de Axis o un subcontrato quedó a cargo. |
+| Trabajo programado | El trabajo tiene fecha. |
+| En ejecución | El equipo está trabajando. |
+| Esperando conformidad | El trabajo terminó y necesitamos tu respuesta. |
+| Cerrado | Recibiste conforme. |
+| No procede | El requerimiento no corresponde a garantía; verás el motivo. |
+
+## Dar la conformidad
+
+Cuando el estado es **Esperando conformidad**, entra al requerimiento y elige:
+
+- **Recibir conforme:** cierra el requerimiento.
+- **No estoy conforme:** escribe el motivo; el requerimiento vuelve a programarse.
+
+Si la unidad tiene varios responsables (por ejemplo, familiares o el administrador del comité), solo quienes tienen permiso de firma pueden dar la conformidad.
+
+# 5. Encargado zonal
+
+## Bandeja de requerimientos
+
+En **Requerimientos** ves los casos de tu zona con su folio, obra y unidad, origen, estado, días abiertos y equipo. Puedes filtrarlos y abrir cada uno.
+
+## Atender un requerimiento
+
+Dentro del requerimiento, los botones muestran solo los pasos permitidos según su estado:
+
+| Desde | Acción | Pasa a |
+|---|---|---|
+| Ingresado | Iniciar revisión | En revisión |
+| En revisión | Registrar visita | Visita inspectiva |
+| Visita inspectiva | Asignar equipo | Equipo asignado |
+| Equipo asignado | Programar trabajo | Trabajo programado |
+| Trabajo programado | Iniciar trabajo (o Reprogramar) | En ejecución |
+| En ejecución | Solicitar recepción | Esperando conformidad |
+| En revisión o Visita inspectiva | Marcar como no procede (con motivo) | No procede |
+
+Notas:
+
+- La visita inspectiva se registra antes de asignar el equipo; el diagnóstico queda visible en el detalle.
+- En la visita puedes confirmar o reclasificar el origen de la falla.
+- Puedes marcar un requerimiento como **caso especial** indicando el motivo.
+- No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
+
+## Responsables de la unidad
+
+Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
+
+## Calendario
+
+En **Calendario** ves las visitas y trabajos agendados de tu zona por día, semana o mes, y puedes agregarlos a tu calendario personal.
+
+## Cargar documento
+
+En **Cargar documento** subes un correo, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
+
+## Estadísticas
+
+En **Estadísticas** tienes el tablero de tu zona:
+
+- Períodos: última semana, últimas 2 semanas, último mes, últimos 3 meses o todo el período.
+- Filtros por zona, tipo de obra, obra, origen de la falla, equipo y estado.
+- Indicadores (ingresados, abiertos, atrasados, cierres, días promedio a la visita y al cierre, esperando conformidad, no procede). Al presionar uno, la tabla muestra los requerimientos que lo componen.
+- **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a direcciones @axisdc.cl.
+
+## Equipos de trabajo
+
+En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
+
+# 6. Administrador de obra
+
+En **Indicadores de obra** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
+
+# 7. Superadministrador
+
+El superadministrador ve todas las zonas.
+
+| Sección | Qué permite |
+|---|---|
+| Indicadores | Resumen general por período y tipo de obra, con exportación a Excel. |
+| Estadísticas por zona | El mismo tablero del encargado zonal, para todas las zonas o una en particular (muestra su encargado). |
+| Requerimientos | Todos los requerimientos, con su detalle. |
+| Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
+| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. |
+| Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
+
+## Solicitudes de acceso
+
+Cuando alguien de Axis entra con Google y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
+
+1. Presiona **Dar de alta**: el formulario se abre con su nombre y correo.
+2. Completa el teléfono y elige su perfil (y sus zonas u obras, si corresponde).
+3. Presiona **Crear usuario**. La persona recibe un correo avisándole que ya puede ingresar.
+
+Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
+
+## Dar de alta a una persona
+
+1. Entra a **Usuarios** y presiona **Nuevo usuario**.
+2. Completa nombre, correo y teléfono.
+3. Elige el perfil. Si es encargado, marca sus zonas; si es administrador de obra, sus obras.
+4. Presiona **Crear usuario**.
+
+Para que el personal de Axis pueda entrar con Google, su correo debe ser @axisdc.cl y el alta debe hacerla un superadministrador que haya ingresado con Google.
+
+# 8. Preguntas frecuentes
+
+**No veo un requerimiento que ingresé en otro computador.** Durante la etapa de pruebas, lo registrado desde la pantalla de pruebas queda solo en ese navegador.
+
+**¿Por qué las estadísticas están en cero?** Porque cuentan solo casos reales. Marca **Incluir datos de ejemplo** si quieres ver los de ejemplo.
+
+**La aplicación avisa un mantenimiento programado.** Las actualizaciones se publican a las 04:00 (hora de Chile). El aviso aparece antes para que nadie pierda su trabajo.
+
+**¿A quién recurro?** Al superadministrador de PostventAXIS en el área de Postventa.

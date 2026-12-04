@@ -39,3 +39,10 @@ La ruta del agente está limitada a `development`; las conversaciones viven temp
 ### Modo pruebas
 
 `NEXT_PUBLIC_MODO_PRUEBAS` controla el botón "Entrar a la pantalla de pruebas" y la ruta `/pruebas`. Está activo salvo que valga exactamente `false`, así que el despliegue actual funciona sin configurar nada. Para salir de la etapa de pruebas, configúrala como `false` en Vercel y vuelve a desplegar (las variables `NEXT_PUBLIC_` se fijan al compilar).
+
+## Manuales
+
+- [Manual de usuario](docs/manuales/manual-usuario.docx): uso de la aplicación por perfil.
+- [Manual de superadministrador TI](docs/manuales/manual-superadministrador-ti.docx): stack, arquitectura, base de datos, operación y backlog.
+
+Las fuentes están en Markdown (`docs/manuales/*.md`). Para regenerar los Word con formato Axis: `pip install python-docx && python docs/manuales/generar_docx.py`.

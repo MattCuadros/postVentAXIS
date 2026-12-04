@@ -31,6 +31,8 @@ test("un ingreso rechazado explica el motivo en /login", async ({ page }) => {
   await mockGoogleProvider(page, true);
   await page.goto("/login?error=NO_REGISTRADO");
   await expect(page.getByText("Tu correo aún no está dado de alta en PostventAXIS. Pídele al superadministrador que te registre.")).toBeVisible();
+  await page.goto("/login?error=SOLICITUD");
+  await expect(page.getByText("Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.")).toBeVisible();
   await page.goto("/login?error=DOMINIO");
   await expect(page.getByText("Ingresa con tu cuenta de Google Workspace de Axis (@axisdc.cl).")).toBeVisible();
 });

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { readLinkResult, type GoogleLoginError } from "@/lib/google-auth";
+import { accessRequestMail, sendMail } from "@/lib/mailer";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -28,6 +29,14 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.rpc("link_google_user");
   const result = error ? ({ ok: false, error: "ERROR" } as const) : readLinkResult(data);
   if (!result.ok) {
+    // Cuenta de Axis que aún no está en el directorio: queda su solicitud y se avisa al superadministrador.
+    if (result.error === "NO_REGISTRADO") {
+      const { data: request } = await supabase.rpc("request_access");
+      const saved = request as { status?: string; notify?: boolean; email?: string; name?: string | null } | null;
+      if (saved?.notify && saved.email) await sendMail(accessRequestMail(saved.name ?? null, saved.email, url.origin));
+      await supabase.auth.signOut();
+      return fail(saved?.status === "PENDIENTE" ? "SOLICITUD" : saved?.status === "RECHAZADA" ? "RECHAZADA" : "NO_REGISTRADO");
+    }
     await supabase.auth.signOut();
     return fail(result.error);
   }
