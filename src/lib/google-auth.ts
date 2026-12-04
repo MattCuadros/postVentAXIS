@@ -5,9 +5,9 @@ import type { Role, User } from "@/types/domain";
 export const WORKSPACE_DOMAIN = "axisdc.cl";
 
 /** Resultado de `link_google_user()` / motivo por el que un ingreso con Google no prospera. */
-export type GoogleLoginError = "SIN_GOOGLE" | "DOMINIO" | "NO_REGISTRADO" | "INACTIVO" | "CANCELADO" | "ERROR";
+export type GoogleLoginError = "SIN_GOOGLE" | "DOMINIO" | "NO_REGISTRADO" | "SOLICITUD" | "RECHAZADA" | "INACTIVO" | "CANCELADO" | "ERROR";
 
-const ERRORS: GoogleLoginError[] = ["SIN_GOOGLE", "DOMINIO", "NO_REGISTRADO", "INACTIVO", "CANCELADO", "ERROR"];
+const ERRORS: GoogleLoginError[] = ["SIN_GOOGLE", "DOMINIO", "NO_REGISTRADO", "SOLICITUD", "RECHAZADA", "INACTIVO", "CANCELADO", "ERROR"];
 
 export function parseGoogleLoginError(value: string | null | undefined): GoogleLoginError | null {
   if (!value) return null;
@@ -18,6 +18,10 @@ export function googleLoginErrorMessage(error: GoogleLoginError): string {
   switch (error) {
     case "DOMINIO":
       return `Ingresa con tu cuenta de Google Workspace de Axis (@${WORKSPACE_DOMAIN}).`;
+    case "SOLICITUD":
+      return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.";
+    case "RECHAZADA":
+      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el superadministrador.";
     case "NO_REGISTRADO":
       return "Tu correo aún no está dado de alta en PostventAXIS. Pídele al superadministrador que te registre.";
     case "INACTIVO":

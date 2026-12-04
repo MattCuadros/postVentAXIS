@@ -17,6 +17,7 @@ import { unitLabel } from "@/lib/format";
 import { fieldErrors, ROLE_OPTIONS, userSchema } from "@/lib/schemas";
 import { ROLE_LABEL, ROLE_LABEL_PLURAL } from "@/lib/user-import";
 import type { Role, User } from "@/types/domain";
+import { AccessRequests, type AccessRequest } from "@/components/admin/access-requests";
 import { ExampleBadge } from "@/components/ui/example-badge";
 import { isExampleUser } from "@/lib/example-data";
 
@@ -40,6 +41,23 @@ export default function UsuariosPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+  const [requestToApprove, setRequestToApprove] = useState<AccessRequest | null>(null);
+  const [requestsKey, setRequestsKey] = useState(0);
+
+  /** Alta desde una solicitud: se cierra la solicitud y se le avisa por correo que ya puede entrar. */
+  async function notifyApproved(user: User): Promise<string> {
+    try {
+      const response = await fetch("/api/access/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email }) });
+      const result = (await response.json()) as { ok?: boolean; emailed?: boolean; mailConfigured?: boolean };
+      if (result.ok && result.emailed) return ` Le enviamos un correo a ${user.email} avisándole que ya puede ingresar.`;
+      if (result.ok && !result.mailConfigured) return " No se envió el aviso por correo porque falta configurar el envío (SMTP): avísale tú que ya puede ingresar.";
+      return " No pudimos enviarle el aviso por correo: avísale tú que ya puede ingresar.";
+    } catch {
+      return " No pudimos enviarle el aviso por correo: avísale tú que ya puede ingresar.";
+    } finally {
+      setRequestsKey((key) => key + 1);
+    }
+  }
 
   const term = search.trim().toLocaleLowerCase("es");
   const listedUsers = (users ?? []).filter((user) => includeInactive || user.active);
@@ -95,6 +113,13 @@ export default function UsuariosPage() {
       />
 
       {notice && <Notice tone="success" className="mt-5" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+      <AccessRequests
+        refreshKey={requestsKey}
+        onApprove={(request) => {
+          setRequestToApprove(request);
+          openDialog("create");
+        }}
+      />
       {actionError && <Notice tone="danger" className="mt-5">{actionError}</Notice>}
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
@@ -206,17 +231,20 @@ export default function UsuariosPage() {
         </div>
       )}
 
-      <Dialog open={dialog === "create"} title="Nuevo usuario" onClose={() => setDialog(null)}>
+      <Dialog open={dialog === "create"} title={requestToApprove ? "Dar de alta" : "Nuevo usuario"} onClose={() => { setDialog(null); setRequestToApprove(null); }}>
         {dialog === "create" && (
           <UserForm
-            onCancel={() => setDialog(null)}
-            onSaved={(user) => {
+            initial={requestToApprove ? { name: requestToApprove.name ?? "", email: requestToApprove.email } : undefined}
+            onCancel={() => { setDialog(null); setRequestToApprove(null); }}
+            onSaved={async (user) => {
+              const fromRequest = requestToApprove;
               setDialog(null);
-              setNotice(
-                user.role === "PROPIETARIO"
-                  ? `${user.name} creado. Asígnale su vivienda desde Obras y unidades.`
-                  : `${user.name} creado como ${ROLE_LABEL[user.role].toLowerCase()}.`,
-              );
+              setRequestToApprove(null);
+              const created = user.role === "PROPIETARIO"
+                ? `${user.name} creado. Asígnale su vivienda desde Obras y unidades.`
+                : `${user.name} creado como ${ROLE_LABEL[user.role].toLowerCase()}.`;
+              setNotice(created);
+              if (fromRequest) setNotice(created + (await notifyApproved(user)));
             }}
           />
         )}
@@ -278,20 +306,22 @@ export default function UsuariosPage() {
 interface UserFormProps {
   /** Usuario a editar; sin él, el formulario crea uno nuevo. */
   user?: User;
+  /** Nombre y correo precargados (alta desde una solicitud de acceso). */
+  initial?: { name: string; email: string };
   currentUserId?: string;
   ownerUnitCount?: number;
   onSaved: (user: User) => void;
   onCancel: () => void;
 }
 
-function UserForm({ user, currentUserId, ownerUnitCount = 0, onSaved, onCancel }: UserFormProps) {
+function UserForm({ user, initial, currentUserId, ownerUnitCount = 0, onSaved, onCancel }: UserFormProps) {
   const api = useDataApi();
   const { data: zones } = useQuery(api.getZones);
   const { data: projects } = useQuery(api.getProjects);
   const [values, setValues] = useState(() =>
     user
       ? { name: user.name, email: user.email, phone: user.phone, role: user.role, zoneIds: user.zoneIds, projectIds: user.projectIds }
-      : { name: "", email: "", phone: "", role: "PROPIETARIO" as Role, zoneIds: [] as string[], projectIds: [] as string[] },
+      : { name: initial?.name ?? "", email: initial?.email ?? "", phone: "", role: (initial ? "ENCARGADO" : "PROPIETARIO") as Role, zoneIds: [] as string[], projectIds: [] as string[] },
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);

@@ -53,6 +53,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | POST /api/reports/email | Envía el informe por SMTP (valida perfil, dominios, adjunto y frecuencia). |
 | POST /api/geocode | Dirección a coordenadas (Nominatim, 1 solicitud por segundo). |
 | POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
+| POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo superadministrador). |
 | POST /api/agent/chat | Asistente del propietario; hoy solo responde en desarrollo local. |
 
 ## Ingreso con Google (flujo)
@@ -71,6 +72,8 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0001_schema y 0002_rls | Tablas del dominio y políticas de lectura por perfil (aplicadas desde la rama feat/supabase-datos). |
 | 0003 y 0004 | Endurecimiento de funciones y de rls_auto_enable (aplicadas directamente en Supabase). |
 | 0005_ingreso_google | auth_allowed_domains, link_google_user(), session_profile(), admin_upsert_user(). |
+| 0007_storage_borrar_propios | Quien subió un archivo puede borrarlo. |
+| 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Aplicada en la base; la app aún no la usa (fase 1). |
 
 Los archivos de 0005 y 0006 están en supabase/migrations. Cualquier cambio de esquema debe quedar como migración en el repositorio y aplicarse con la herramienta de migraciones de Supabase.
@@ -95,6 +98,7 @@ Las claves públicas (URL y clave publicable) están en src/lib/supabase/config.
 | NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Reemplazan el proyecto Supabase por defecto. | Proyecto postVentaXIS |
 | REPORT_SMTP_HOST, REPORT_SMTP_PORT, REPORT_SMTP_SECURE, REPORT_SMTP_USER, REPORT_SMTP_PASS, REPORT_FROM | Envío del informe de estadísticas por correo. Sin ellas, la app descarga el PDF y abre un correo para enviarlo a mano. | Sin configurar |
 | REPORT_ALLOWED_DOMAINS | Dominios a los que se puede enviar el informe. | axisdc.cl |
+| ACCESS_NOTIFY_EMAILS | Quién recibe el aviso de nuevas solicitudes de acceso (separados por coma). Los avisos usan la misma cuenta SMTP del informe. | mcuadros@axisdc.cl |
 
 Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que volver a desplegar.
 
@@ -158,7 +162,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 | 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |
 | 5 | Eliminar el usuario temporal de prueba zz-prueba-temporal-claude@axisdc.cl (auth.users y public.users). | Pendiente de confirmación en Supabase | Alta |
 | 6 | Confirmar Site URL y Redirect URLs de Supabase Auth (sección 7). | Pendiente | Media |
-| 7 | Configurar SMTP para el envío automático del informe de estadísticas. | Pendiente | Media |
+| 7 | Configurar SMTP en Vercel (REPORT_SMTP_*): lo usan el informe de estadísticas y los avisos de solicitudes de acceso. | Pendiente | Alta |
 | 8 | Pasar Supabase a plan Pro antes de salir de pruebas. | Por decidir | Media |
 | 9 | Asistente conversacional del propietario en producción (hoy solo en desarrollo local). | Pendiente | Baja |
 | 10 | Retirar la rama feat/supabase-datos, reemplazada por las migraciones 0005 y 0006. | Pendiente | Baja |

@@ -36,7 +36,7 @@ Para entrar, tu correo debe estar dado de alta por el superadministrador. Si ves
 | Aviso | Qué significa |
 |---|---|
 | Ingresa con tu cuenta de Google Workspace de Axis | Usaste una cuenta personal (por ejemplo @gmail.com). |
-| Tu correo aún no está dado de alta | El superadministrador debe registrarte en Usuarios. |
+| Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El superadministrador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
 | Tu usuario está desactivado | Consulta con el superadministrador. |
 
 ## Correo y contraseña
@@ -161,6 +161,16 @@ El superadministrador ve todas las zonas.
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
 | Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
+
+## Solicitudes de acceso
+
+Cuando alguien de Axis entra con Google y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
+
+1. Presiona **Dar de alta**: el formulario se abre con su nombre y correo.
+2. Completa el teléfono y elige su perfil (y sus zonas u obras, si corresponde).
+3. Presiona **Crear usuario**. La persona recibe un correo avisándole que ya puede ingresar.
+
+Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
 
 ## Dar de alta a una persona
 

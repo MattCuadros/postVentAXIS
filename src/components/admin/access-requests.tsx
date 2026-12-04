@@ -1,0 +1,72 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { hasGoogleSession } from "@/data/google-auth";
+import { formatShortDate } from "@/lib/format";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+
+export interface AccessRequest {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}
+
+/** Pendientes del directorio (solo con sesión de Google de un superadministrador). */
+async function loadRequests(): Promise<AccessRequest[]> {
+  if (!hasGoogleSession()) return [];
+  const { data, error } = await supabaseBrowser().rpc("list_access_requests");
+  return error || !Array.isArray(data) ? [] : (data as AccessRequest[]);
+}
+
+/**
+ * Personas de Axis que entraron con Google y aún no tienen usuario. "Dar de alta" abre el formulario
+ * con su nombre y correo; al crear el usuario se le avisa por correo (ver /api/access/approve).
+ */
+export function AccessRequests({ refreshKey, onApprove }: { refreshKey: number; onApprove: (request: AccessRequest) => void }) {
+  const [requests, setRequests] = useState<AccessRequest[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(() => {
+    void loadRequests().then(setRequests);
+  }, []);
+  useEffect(reload, [reload, refreshKey]);
+
+  async function reject(request: AccessRequest) {
+    if (!window.confirm(`¿Rechazar la solicitud de ${request.email}? No se le enviará ningún correo.`)) return;
+    setBusy(request.id);
+    setError(null);
+    const { data, error: rpcError } = await supabaseBrowser().rpc("resolve_access_request", { p_email: request.email, p_status: "RECHAZADA" });
+    setBusy(null);
+    if (rpcError || (data as { status?: string } | null)?.status !== "OK") setError("No pudimos rechazar la solicitud. Inténtalo nuevamente.");
+    reload();
+  }
+
+  if (requests.length === 0) return null;
+  return (
+    <section aria-labelledby="access-requests-title" className="mt-6 rounded-lg border border-line-soft bg-surface p-5 shadow-card">
+      <h2 id="access-requests-title" className="text-lg font-bold text-accent">
+        Solicitudes de acceso <span className="tabular-nums text-ink-meta">({requests.length})</span>
+      </h2>
+      <p className="mt-1 text-sm text-ink-secondary">Personas que entraron con Google y esperan que les asignes un perfil.</p>
+      {error && <Notice tone="danger" className="mt-3">{error}</Notice>}
+      <ul className="mt-4 divide-y divide-line-soft">
+        {requests.map((request) => (
+          <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div>
+              <p className="font-bold text-ink">{request.name ?? request.email}</p>
+              <p className="text-sm text-ink-secondary">{request.email} · desde el {formatShortDate(request.createdAt)}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="secondary" disabled={busy === request.id} onClick={() => reject(request)}>Rechazar</Button>
+              <Button disabled={busy === request.id} onClick={() => onApprove(request)}>Dar de alta</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
