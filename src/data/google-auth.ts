@@ -1,4 +1,3 @@
-import { WORKSPACE_DOMAIN } from "@/lib/google-auth";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { isGoogleLoginConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import type { User } from "@/types/domain";
@@ -22,8 +21,8 @@ export async function signInWithGoogle(): Promise<boolean> {
     provider: "google",
     options: {
       redirectTo: `${window.location.origin}/auth/callback`,
-      // `hd` solo preselecciona el dominio en Google; la restricción real está en la base de datos.
-      queryParams: { hd: WORKSPACE_DOMAIN, prompt: "select_account" },
+      // Cualquier cuenta de Google: quién entra lo decide el directorio (alta del superadministrador).
+      queryParams: { prompt: "select_account" },
     },
   });
   return !error;

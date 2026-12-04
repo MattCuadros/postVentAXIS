@@ -14,7 +14,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | Repositorio | github.com/MattCuadros/PostVentAXIS (rama de producción: master) |
 | Hosting | Vercel: despliega automáticamente cada push a master |
 | Base de datos y Auth | Supabase, proyecto postVentaXIS (ref sjidudkwvoehmzlexldi, región us-east-1) |
-| Dominio de ingreso con Google | axisdc.cl (tabla auth_allowed_domains) |
+| Ingreso con Google | Cualquier cuenta de Google verificada; solo entra quien está activo en el directorio |
 | Responsable | Matías Cuadros, mcuadros@axisdc.cl |
 
 # 2. Stack
@@ -54,6 +54,11 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | POST /api/geocode | Dirección a coordenadas (Nominatim, 1 solicitud por segundo). |
 | POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
 | POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo superadministrador). |
+| /solicitud | Solicitud de acceso: teléfono y código enviado al correo. |
+| /perfil | Mi perfil: datos y cambio de teléfono (todos los perfiles). |
+| GET /api/verification/config | Indica si la verificación por código está disponible. |
+| POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |
+| POST /api/access/request | Solicitud sin código (mientras la verificación no esté configurada). |
 | POST /api/agent/chat | Asistente del propietario; hoy solo responde en desarrollo local. |
 
 ## Ingreso con Google (flujo)
@@ -73,6 +78,9 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0003 y 0004 | Endurecimiento de funciones y de rls_auto_enable (aplicadas directamente en Supabase). |
 | 0005_ingreso_google | auth_allowed_domains, link_google_user(), session_profile(), admin_upsert_user(). |
 | 0007_storage_borrar_propios | Quien subió un archivo puede borrarlo. |
+| 0009_telefono_y_verificacion | Teléfono y verificación en las solicitudes; tabla verification_codes (solo servidor). |
+| 0010_cambio_telefono | app_settings y update_my_phone() (cambio de teléfono sin código mientras la verificación no esté configurada). |
+| 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Aplicada en la base; la app aún no la usa (fase 1). |
 
@@ -98,6 +106,7 @@ Las claves públicas (URL y clave publicable) están en src/lib/supabase/config.
 | NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Reemplazan el proyecto Supabase por defecto. | Proyecto postVentaXIS |
 | REPORT_SMTP_HOST, REPORT_SMTP_PORT, REPORT_SMTP_SECURE, REPORT_SMTP_USER, REPORT_SMTP_PASS, REPORT_FROM | Envío del informe de estadísticas por correo. Sin ellas, la app descarga el PDF y abre un correo para enviarlo a mano. | Sin configurar |
 | REPORT_ALLOWED_DOMAINS | Dominios a los que se puede enviar el informe. | axisdc.cl |
+| SUPABASE_SERVICE_ROLE_KEY | Clave de servidor de Supabase (Settings → API). La usan solo las rutas de verificación por código; nunca con NEXT_PUBLIC_. Junto con SMTP activa la verificación de correo y teléfono. | Sin configurar |
 | ACCESS_NOTIFY_EMAILS | Quién recibe el aviso de nuevas solicitudes de acceso (separados por coma). Los avisos usan la misma cuenta SMTP del informe. | mcuadros@axisdc.cl |
 
 Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que volver a desplegar.
@@ -132,9 +141,9 @@ Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que 
 2. Usuarios, luego Nuevo usuario, con su correo @axisdc.cl y su perfil.
 3. La persona entra con **Continuar con Google**.
 
-## Agregar un dominio permitido para Google
+## Activar la verificación por código (correo y teléfono)
 
-En Supabase (SQL): insert into public.auth_allowed_domains (domain) values ('nuevodominio.cl');
+Configurar en Vercel las variables REPORT_SMTP_* (envío de correos) y SUPABASE_SERVICE_ROLE_KEY, y volver a desplegar. Desde ese momento, las solicitudes y los cambios de teléfono se confirman con un código de 6 dígitos enviado al correo. El código confirma el correo; el teléfono queda confirmado por la persona, pero no se valida por SMS.
 
 ## Nombrar otro superadministrador
 
@@ -160,6 +169,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 | 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el encargado zonal, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
 | 3 | Fase 3: el superadministrador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
 | 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |
+| 4b | Validar el teléfono por SMS (requiere un proveedor, por ejemplo Twilio). Hoy el código llega al correo. | Por decidir | Media |
 | 5 | Eliminar el usuario temporal de prueba zz-prueba-temporal-claude@axisdc.cl (auth.users y public.users). | Pendiente de confirmación en Supabase | Alta |
 | 6 | Confirmar Site URL y Redirect URLs de Supabase Auth (sección 7). | Pendiente | Media |
 | 7 | Configurar SMTP en Vercel (REPORT_SMTP_*): lo usan el informe de estadísticas y los avisos de solicitudes de acceso. | Pendiente | Alta |

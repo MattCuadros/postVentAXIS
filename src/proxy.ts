@@ -20,12 +20,16 @@ export function decideRoute(pathname: string, userId: string | undefined, role: 
   if (pathname === "/pruebas" && !testMode) return { action: "redirect", to: "/login" };
   // Vuelta de Google y cierre del ingreso: se resuelven solos, con o sin sesión.
   if (pathname.startsWith("/auth/")) return { action: "next" };
+  // La solicitud de acceso se completa con la sesión de Google, antes de tener usuario en la app.
+  if (pathname === "/solicitud") return { action: "next" };
 
   if (!userId || !isRole(role)) {
     const allowed = pathname === "/login" || (testMode && pathname === "/pruebas");
     return allowed ? { action: "next" } : { action: "redirect", to: "/login" };
   }
 
+  // Mi perfil (datos de contacto) está disponible para todos los perfiles.
+  if (pathname === "/perfil") return { action: "next" };
   const roleHome = ROLE_HOME[role];
   const isRoleRoute = pathname === roleHome || pathname.startsWith(`${roleHome}/`);
   if (pathname === "/" || pathname === "/login" || pathname === "/pruebas" || !isRoleRoute) {
@@ -62,7 +66,7 @@ export async function proxy(request: NextRequest) {
   if ((pathname === "/" || pathname === "/login") && request.nextUrl.searchParams.has("code")) {
     return NextResponse.redirect(new URL(`/auth/callback${request.nextUrl.search}`, request.url));
   }
-  const strict = !testMode && isGoogleLoginConfigured() && !pathname.startsWith("/auth/");
+  const strict = !testMode && isGoogleLoginConfigured() && !pathname.startsWith("/auth/") && pathname !== "/solicitud";
   const session = strict
     ? await verifiedSession(request)
     : { userId: request.cookies.get("pv_user_id")?.value, role: request.cookies.get("pv_role")?.value, cookies: [] };

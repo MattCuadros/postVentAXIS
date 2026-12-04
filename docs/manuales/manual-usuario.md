@@ -25,17 +25,20 @@ En obras habitacionales el cliente se muestra como **Propietario**; en obras de 
 
 # 2. Ingresar a la aplicación
 
-## Personal de Axis: Continuar con Google
+## Continuar con Google
 
 1. Abre la aplicación y presiona **Continuar con Google**.
-2. Elige tu cuenta de Google Workspace de Axis (**@axisdc.cl**).
-3. La aplicación te lleva directamente a la sección de tu perfil.
+2. Elige tu cuenta de Google (de Axis o personal, por ejemplo @gmail.com).
+3. Si ya tienes acceso, la aplicación te lleva a la sección de tu perfil.
 
-Para entrar, tu correo debe estar dado de alta por el superadministrador. Si ves un aviso, estos son sus motivos:
+## Solicitar acceso
+
+Si tu correo aún no está dado de alta, la aplicación te pide tu **teléfono** (por ejemplo +56 9 1234 5678). Cuando el envío de correos está activo, te llega un **código de 6 dígitos** a tu correo: ingrésalo para confirmar tu correo y tu teléfono. El superadministrador recibe tu solicitud y, cuando te dé de alta, te llegará un correo avisándote que ya puedes ingresar.
+
+Si ves un aviso al ingresar, estos son sus motivos:
 
 | Aviso | Qué significa |
 |---|---|
-| Ingresa con tu cuenta de Google Workspace de Axis | Usaste una cuenta personal (por ejemplo @gmail.com). |
 | Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El superadministrador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
 | Tu usuario está desactivado | Consulta con el superadministrador. |
 
@@ -46,6 +49,10 @@ El ingreso con correo y contraseña está en preparación. Mientras tanto, la pa
 ## Pantalla de pruebas
 
 Durante la etapa de pruebas, el botón **Entrar a la pantalla de pruebas** permite elegir un usuario de ejemplo y recorrer la aplicación desde cualquier perfil. Lo que se haga ahí queda solo en ese navegador y no cuenta como caso real.
+
+## Mi perfil y teléfono
+
+En el menú con tu nombre, **Mi perfil** muestra tus datos. Ahí puedes **cambiar tu teléfono**; si el envío de correos está activo, confirmas el cambio con un código que te llega al correo. El nombre, el correo y el perfil los administra el superadministrador.
 
 ## Cerrar sesión
 
@@ -166,8 +173,8 @@ El superadministrador ve todas las zonas.
 
 Cuando alguien de Axis entra con Google y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
 
-1. Presiona **Dar de alta**: el formulario se abre con su nombre y correo.
-2. Completa el teléfono y elige su perfil (y sus zonas u obras, si corresponde).
+1. Presiona **Dar de alta**: el formulario se abre con su nombre, correo y teléfono. La solicitud indica si confirmó su correo y teléfono con código.
+2. Elige su perfil (y sus zonas u obras, si corresponde).
 3. Presiona **Crear usuario**. La persona recibe un correo avisándole que ya puede ingresar.
 
 Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
@@ -179,7 +186,7 @@ Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
 3. Elige el perfil. Si es encargado, marca sus zonas; si es administrador de obra, sus obras.
 4. Presiona **Crear usuario**.
 
-Para que el personal de Axis pueda entrar con Google, su correo debe ser @axisdc.cl y el alta debe hacerla un superadministrador que haya ingresado con Google.
+Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no solo correos @axisdc.cl). El alta debe hacerla un superadministrador que haya ingresado con Google.
 
 # 8. Preguntas frecuentes
 

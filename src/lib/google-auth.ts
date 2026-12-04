@@ -1,8 +1,6 @@
 import { isRole } from "@/lib/role-home";
 import type { Role, User } from "@/types/domain";
 
-/** Dominio de Google Workspace sugerido en la pantalla de Google. La regla real la aplica la base de datos. */
-export const WORKSPACE_DOMAIN = "axisdc.cl";
 
 /** Resultado de `link_google_user()` / motivo por el que un ingreso con Google no prospera. */
 export type GoogleLoginError = "SIN_GOOGLE" | "DOMINIO" | "NO_REGISTRADO" | "SOLICITUD" | "RECHAZADA" | "INACTIVO" | "CANCELADO" | "ERROR";
@@ -17,7 +15,7 @@ export function parseGoogleLoginError(value: string | null | undefined): GoogleL
 export function googleLoginErrorMessage(error: GoogleLoginError): string {
   switch (error) {
     case "DOMINIO":
-      return `Ingresa con tu cuenta de Google Workspace de Axis (@${WORKSPACE_DOMAIN}).`;
+      return "No pudimos validar tu cuenta de Google. Inténtalo con otra cuenta.";
     case "SOLICITUD":
       return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.";
     case "RECHAZADA":

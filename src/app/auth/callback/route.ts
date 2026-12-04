@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { readLinkResult, type GoogleLoginError } from "@/lib/google-auth";
-import { accessRequestMail, sendMail } from "@/lib/mailer";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -29,13 +28,16 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.rpc("link_google_user");
   const result = error ? ({ ok: false, error: "ERROR" } as const) : readLinkResult(data);
   if (!result.ok) {
-    // Cuenta de Axis que aún no está en el directorio: queda su solicitud y se avisa al superadministrador.
+    // Cuenta de Axis que aún no está en el directorio: completa su solicitud (teléfono y código)
+    // en /solicitud, con la sesión de Google abierta. Si ya la envió o fue rechazada, se le informa.
     if (result.error === "NO_REGISTRADO") {
       const { data: request } = await supabase.rpc("request_access");
-      const saved = request as { status?: string; notify?: boolean; email?: string; name?: string | null } | null;
-      if (saved?.notify && saved.email) await sendMail(accessRequestMail(saved.name ?? null, saved.email, url.origin));
+      const current = request as { status?: string; phone?: string | null } | null;
+      if (current?.status === "NUEVA" || (current?.status === "PENDIENTE" && !current.phone)) {
+        return NextResponse.redirect(new URL("/solicitud", url.origin));
+      }
       await supabase.auth.signOut();
-      return fail(saved?.status === "PENDIENTE" ? "SOLICITUD" : saved?.status === "RECHAZADA" ? "RECHAZADA" : "NO_REGISTRADO");
+      return fail(current?.status === "PENDIENTE" ? "SOLICITUD" : current?.status === "RECHAZADA" ? "RECHAZADA" : "NO_REGISTRADO");
     }
     await supabase.auth.signOut();
     return fail(result.error);

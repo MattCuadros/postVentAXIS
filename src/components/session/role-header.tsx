@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AxisLogo } from "@/components/brand/axis-logo";
@@ -165,6 +166,14 @@ export function RoleHeader() {
                     </select>
                   </label>
                 )}
+                <Link
+                  href="/perfil"
+                  role="menuitem"
+                  className="block w-full rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Mi perfil
+                </Link>
                 {(user.role === "ADMIN" || process.env.NODE_ENV === "development") && (
                   <button
                     type="button"

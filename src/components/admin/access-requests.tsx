@@ -11,6 +11,9 @@ export interface AccessRequest {
   id: string;
   email: string;
   name: string | null;
+  phone: string | null;
+  /** Correo y teléfono confirmados con el código enviado al correo. */
+  verified: boolean;
   createdAt: string;
 }
 
@@ -58,7 +61,12 @@ export function AccessRequests({ refreshKey, onApprove }: { refreshKey: number; 
           <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div>
               <p className="font-bold text-ink">{request.name ?? request.email}</p>
-              <p className="text-sm text-ink-secondary">{request.email} · desde el {formatShortDate(request.createdAt)}</p>
+              <p className="text-sm text-ink-secondary">
+                {request.email} · {request.phone ?? "sin teléfono"} · desde el {formatShortDate(request.createdAt)}
+              </p>
+              <p className={request.verified ? "text-xs font-bold text-success" : "text-xs text-ink-meta"}>
+                {request.verified ? "Correo y teléfono confirmados con código" : "Sin verificar por código"}
+              </p>
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" disabled={busy === request.id} onClick={() => reject(request)}>Rechazar</Button>

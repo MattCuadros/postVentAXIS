@@ -15,7 +15,8 @@ test("con Google habilitado, el botón lleva a Google con el dominio de Axis y v
   await page.goto("/login");
   await page.getByRole("button", { name: "Continuar con Google" }).click();
   await expect.poll(() => authorize?.searchParams.get("provider")).toBe("google");
-  expect(authorize!.searchParams.get("hd")).toBe("axisdc.cl");
+  // Cualquier cuenta de Google: no se preselecciona un dominio.
+  expect(authorize!.searchParams.get("hd")).toBeNull();
   expect(authorize!.searchParams.get("redirect_to")).toBe("http://localhost:3100/auth/callback");
   expect(authorize!.searchParams.get("code_challenge")).toBeTruthy(); // flujo PKCE
 });
@@ -34,7 +35,7 @@ test("un ingreso rechazado explica el motivo en /login", async ({ page }) => {
   await page.goto("/login?error=SOLICITUD");
   await expect(page.getByText("Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.")).toBeVisible();
   await page.goto("/login?error=DOMINIO");
-  await expect(page.getByText("Ingresa con tu cuenta de Google Workspace de Axis (@axisdc.cl).")).toBeVisible();
+  await expect(page.getByText("No pudimos validar tu cuenta de Google. Inténtalo con otra cuenta.")).toBeVisible();
 });
 
 test("la vuelta de Google sin código o con un código inválido termina en /login con aviso, sin sesión", async ({ page, context }) => {
