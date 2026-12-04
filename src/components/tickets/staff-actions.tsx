@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { formatDateAndTime, isValidTime, todayIso } from "@/lib/format";
 import { availableTransitions, type Transition } from "@/lib/ticket-status";
 import type { Role, Ticket, TicketChanges, TicketMediaStage, TicketStatus, WorkCrew, WorkCrewType } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const MAX_MEDIA = 5;
 
@@ -137,8 +138,8 @@ export function StaffActions({
       await transitionTicket(ticket.id, transition.to, userId, comment, withOwner);
       setOpen(null);
       onDone?.(transition);
-    } catch {
-      setError("No pudimos guardar el cambio. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos guardar el cambio. Intenta nuevamente.");
     } finally {
       setRunning(null);
     }
@@ -159,8 +160,8 @@ export function StaffActions({
       setSpecialOpen(false);
       setSpecialReason("");
       onSpecialCase?.();
-    } catch {
-      setError("No pudimos guardar el caso especial. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos guardar el caso especial. Intenta nuevamente.");
     } finally {
       setMarkingSpecial(false);
     }
@@ -607,8 +608,8 @@ function ScheduleVisitForm({ ticket, userId, personLabel, onCancel, onSaved }: S
     try {
       await scheduleVisit(ticket.id, userId, date, time, message);
       onSaved(message + ".");
-    } catch {
-      setSaveError("No pudimos agendar la visita. Intenta nuevamente.");
+    } catch (error) {
+      setSaveError(remoteSyncMessage(error) ?? "No pudimos agendar la visita. Intenta nuevamente.");
     } finally {
       setSaving(false);
     }

@@ -15,9 +15,10 @@ import { isClosed } from "@/lib/ticket-status";
 import { PROJECT_TYPE_LABEL, PROJECT_TYPES } from "@/lib/project-types";
 import { Select } from "@/components/ui/select";
 import { ExampleBadge } from "@/components/ui/example-badge";
-import { isExampleProject } from "@/lib/example-data";
+import { useExampleData } from "@/data/use-example-data";
 
 export default function ObrasPage() {
+  const { isExampleProject } = useExampleData();
   const api = useDataApi();
   const { data: projects } = useQuery(api.getProjects);
   const { data: zones } = useQuery(api.getZones);

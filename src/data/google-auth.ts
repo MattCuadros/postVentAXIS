@@ -1,7 +1,6 @@
 import { WORKSPACE_DOMAIN } from "@/lib/google-auth";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { isGoogleLoginConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
-import type { User } from "@/types/domain";
 
 /** ¿Está habilitado Google como proveedor en Supabase Auth? (dato público del proyecto). */
 export async function isGoogleLoginAvailable(): Promise<boolean> {
@@ -42,26 +41,4 @@ export async function signOutGoogle(): Promise<void> {
 /** Hay cookies de sesión de Supabase en este navegador (alguien ingresó con Google). */
 export function hasGoogleSession(): boolean {
   return typeof document !== "undefined" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie);
-}
-
-export type DirectorySync = { ok: true } | { ok: false; reason: "CORREO_DUPLICADO" | "SIN_PERMISO" | "ERROR" };
-
-/**
- * Deja a un usuario en el directorio que usa el ingreso con Google. Solo aplica cuando quien
- * guarda ingresó con Google (la base de datos exige que sea superadministrador); con la sesión
- * de pruebas no hay nada que sincronizar.
- */
-export async function syncUserToDirectory(user: User): Promise<DirectorySync> {
-  if (!isGoogleLoginConfigured() || !hasGoogleSession()) return { ok: true };
-  try {
-    const { data, error } = await supabaseBrowser().rpc("admin_upsert_user", {
-      p_user: { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role, active: user.active, zone_ids: user.zoneIds, project_ids: user.projectIds },
-    });
-    if (error) return { ok: false, reason: "ERROR" };
-    const status = (data as { status?: string } | null)?.status;
-    if (status === "OK") return { ok: true };
-    return { ok: false, reason: status === "CORREO_DUPLICADO" || status === "SIN_PERMISO" ? status : "ERROR" };
-  } catch {
-    return { ok: false, reason: "ERROR" };
-  }
 }

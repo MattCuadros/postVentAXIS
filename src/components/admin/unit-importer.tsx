@@ -10,6 +10,7 @@ import { downloadCsv, readSheetRows } from "@/lib/sheet";
 import { unitTemplateExampleForProject, unitTemplateHeadersForRole, validateUnitImport, UNIT_TEMPLATE_EXAMPLE, UNIT_TEMPLATE_HEADERS, type UnitImportRow } from "@/lib/unit-import";
 import { allowedUnitTypes, ownerLabel, UNIT_TYPE_LABEL } from "@/lib/project-types";
 import type { Project } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 interface UnitImporterProps {
   project: Project;
@@ -109,6 +110,8 @@ export function UnitImporter({ project, onDone, onCancel }: UnitImporterProps) {
         }
       }
       onDone({ created, assigned, withoutOwner, newOwners: createdIds.size, skipped: invalid });
+    } catch (error) {
+      setReadError(remoteSyncMessage(error) ?? "No pudimos importar todas las unidades. Revisa la lista e inténtalo nuevamente.");
     } finally {
       setImporting(false);
     }

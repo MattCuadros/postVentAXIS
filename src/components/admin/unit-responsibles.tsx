@@ -9,6 +9,7 @@ import { useQuery } from "@/data/use-query";
 import { canManageResponsibles, RESPONSIBLE_RELATION_LABEL, relationNeedsNote } from "@/lib/unit-access";
 import { ownerLabel } from "@/lib/project-types";
 import type { ResponsibleRelation, Unit, UnitResponsible, User } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 const RELATIONS = Object.keys(RESPONSIBLE_RELATION_LABEL) as ResponsibleRelation[];
 
@@ -41,8 +42,8 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
     setError(null);
     try {
       await api.deleteResponsible(id, actingUser.id);
-    } catch {
-      setError("No pudimos quitar el responsable. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos quitar el responsable. Intenta nuevamente.");
     }
   }
 
@@ -50,8 +51,8 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
     setError(null);
     try {
       await api.updateResponsible(responsible.id, { canSignConformity: !responsible.canSignConformity }, actingUser.id);
-    } catch {
-      setError("No pudimos guardar el cambio. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos guardar el cambio. Intenta nuevamente.");
     }
   }
 
@@ -169,8 +170,8 @@ function AddResponsibleForm({
         actingUser.id,
       );
       onDone();
-    } catch {
-      setError("No pudimos agregar el responsable. Intenta nuevamente.");
+    } catch (error) {
+      setError(remoteSyncMessage(error) ?? "No pudimos agregar el responsable. Intenta nuevamente.");
     } finally {
       setSaving(false);
     }

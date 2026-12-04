@@ -10,6 +10,7 @@ import { fieldErrors, unitDateWarnings, unitSchema } from "@/lib/schemas";
 import { allowedUnitTypes, UNIT_TYPE_LABEL, unitFields } from "@/lib/project-types";
 import { ownerLabel } from "@/lib/project-types";
 import type { Unit, UnitType } from "@/types/domain";
+import { remoteSyncMessage } from "@/data/remote";
 
 interface UnitFormProps {
   projectId: string;
@@ -70,6 +71,8 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
     try {
       const saved = unit ? await api.updateUnit(unit.id, fields) : await api.createUnit({ projectId, ...fields });
       onCreated(saved);
+    } catch (error) {
+      setErrors({ number: remoteSyncMessage(error) ?? "No pudimos guardar la unidad. Inténtalo nuevamente." });
     } finally {
       setSaving(false);
     }
