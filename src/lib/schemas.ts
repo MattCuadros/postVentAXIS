@@ -1,3 +1,4 @@
+import { normalizePhone } from "@/lib/phone";
 import { z } from "zod";
 import { parseCoordinates } from "@/lib/geo";
 import { PROJECT_TYPES } from "@/lib/project-types";
@@ -92,6 +93,29 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 }
 
 /** Formulario de ingreso. La contraseña solo se exige; no se recorta ni se valida su forma aquí. */
+/** Contraseña nueva: mínimo 8 caracteres, con letras y números. */
+export const newPasswordSchema = z
+  .string()
+  .min(8, "Usa al menos 8 caracteres.")
+  .max(72, "Usa como máximo 72 caracteres.")
+  .regex(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/, "Incluye al menos una letra.")
+  .regex(/[0-9]/, "Incluye al menos un número.");
+
+export const passwordPairSchema = z
+  .object({ password: newPasswordSchema, confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Las contraseñas no coinciden." });
+
+/** Crear cuenta con correo y contraseña (después se pide el acceso al superadministrador). */
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(3, "Escribe tu nombre y apellido.").max(120, "Usa como máximo 120 caracteres."),
+    email: z.string().trim().toLowerCase().min(1, "Ingresa tu correo.").email("Escribe un correo válido, por ejemplo nombre@empresa.cl."),
+    phone: z.string().trim().refine((value) => normalizePhone(value) !== null, "Escribe un teléfono chileno de 9 dígitos, por ejemplo +56 9 1234 5678.").transform((value) => normalizePhone(value) as string),
+    password: newPasswordSchema,
+    confirm: z.string(),
+  })
+  .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Las contraseñas no coinciden." });
+
 export const loginSchema = z.object({
   email: z.string().trim().min(1, "Ingresa tu correo.").email("Escribe un correo válido, por ejemplo nombre@empresa.cl."),
   password: z.string().min(1, "Ingresa tu contraseña."),

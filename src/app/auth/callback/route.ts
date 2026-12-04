@@ -14,7 +14,17 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const fail = (error: GoogleLoginError) => NextResponse.redirect(new URL(`/login?error=${error}`, url.origin));
   const code = url.searchParams.get("code");
-  if (!code) return fail(url.searchParams.has("error") ? "CANCELADO" : "ERROR");
+  // origen=registro: enlace para confirmar el correo de una cuenta nueva; origen=clave: enlace para
+  // crear una nueva contraseña. Si el enlace se abre en otro navegador no hay cómo cambiar el código
+  // (PKCE), pero Supabase ya confirmó el correo: se pide ingresar con la contraseña.
+  const origin = url.searchParams.get("origen");
+  const linkFailed = () =>
+    origin === "registro"
+      ? NextResponse.redirect(new URL("/login?aviso=CORREO_CONFIRMADO", url.origin))
+      : origin === "clave"
+        ? NextResponse.redirect(new URL("/restablecer?error=ENLACE", url.origin))
+        : null;
+  if (!code) return linkFailed() ?? fail(url.searchParams.has("error") ? "CANCELADO" : "ERROR");
 
   const store = await cookies();
   const supabase = supabaseServer(
@@ -23,7 +33,8 @@ export async function GET(request: Request) {
   );
 
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-  if (exchangeError) return fail("ERROR");
+  if (exchangeError) return linkFailed() ?? fail("ERROR");
+  if (origin === "clave") return NextResponse.redirect(new URL("/restablecer?paso=nueva", url.origin));
 
   const { data, error } = await supabase.rpc("link_google_user");
   const result = error ? ({ ok: false, error: "ERROR" } as const) : readLinkResult(data);

@@ -21,7 +21,7 @@ export function decideRoute(pathname: string, userId: string | undefined, role: 
   // Vuelta de Google y cierre del ingreso: se resuelven solos, con o sin sesión.
   if (pathname.startsWith("/auth/")) return { action: "next" };
   // La solicitud de acceso se completa con la sesión de Google, antes de tener usuario en la app.
-  if (pathname === "/solicitud") return { action: "next" };
+  if (pathname === "/solicitud" || pathname === "/registro" || pathname === "/restablecer") return { action: "next" };
 
   if (!userId || !isRole(role)) {
     const allowed = pathname === "/login" || (testMode && pathname === "/pruebas");
@@ -58,6 +58,9 @@ async function verifiedSession(request: NextRequest): Promise<{ userId?: string;
   }
 }
 
+/** Pantallas de acceso que no dependen del perfil (se abren con o sin sesión de Supabase). */
+const OPEN_PATHS = new Set(["/solicitud", "/registro", "/restablecer"]);
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const testMode = isTestMode();
@@ -66,7 +69,7 @@ export async function proxy(request: NextRequest) {
   if ((pathname === "/" || pathname === "/login") && request.nextUrl.searchParams.has("code")) {
     return NextResponse.redirect(new URL(`/auth/callback${request.nextUrl.search}`, request.url));
   }
-  const strict = !testMode && isGoogleLoginConfigured() && !pathname.startsWith("/auth/") && pathname !== "/solicitud";
+  const strict = !testMode && isGoogleLoginConfigured() && !pathname.startsWith("/auth/") && !OPEN_PATHS.has(pathname);
   const session = strict
     ? await verifiedSession(request)
     : { userId: request.cookies.get("pv_user_id")?.value, role: request.cookies.get("pv_role")?.value, cookies: [] };

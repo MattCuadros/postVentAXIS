@@ -33,16 +33,19 @@ test("enviar vacío muestra los dos errores; un correo mal escrito, el de format
   await expect(page.getByText("Ingresa tu contraseña.")).toHaveCount(0);
 });
 
-test("datos válidos: avisa que aún no está disponible, sin crear sesión ni guardar la contraseña", async ({ page, context }) => {
+test("contraseña incorrecta: mensaje genérico, sin crear sesión ni guardar la contraseña", async ({ page, context }) => {
   const secret = "clave-super-secreta-123";
   const logs: string[] = [];
   page.on("console", (message) => logs.push(message.text()));
+  await page.route("**/auth/v1/token**", (route) =>
+    route.fulfill({ status: 400, json: { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" } }),
+  );
   await page.goto("/login");
   await page.getByLabel("Correo").fill("persona@correo.cl");
   await page.getByLabel("Contraseña").fill(secret);
   await page.keyboard.press("Enter"); // Enter envía el formulario
 
-  await expect(page.getByText("El ingreso con contraseña se habilitará cuando PostventAXIS pase a producción. Por ahora, entra a la pantalla de pruebas.")).toBeVisible();
+  await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 
   const cookies = (await context.cookies()).map((cookie) => cookie.name);
@@ -66,17 +69,18 @@ test("Mostrar / Ocultar la contraseña", async ({ page }) => {
   await expect(page.getByLabel("Contraseña")).toHaveAttribute("type", "password");
 });
 
-test("el botón de pruebas lleva a /pruebas; elegir un usuario entra a la home de su rol; volver regresa al ingreso", async ({ page }) => {
+test("el ingreso no muestra el botón de pruebas; /pruebas por enlace directo entra a la home del rol", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByText("Solo durante la etapa de pruebas. Los datos se guardan en este navegador.")).toBeVisible();
-  await page.getByRole("link", { name: "Entrar a la pantalla de pruebas" }).click();
-  await expect(page).toHaveURL(/\/pruebas$/);
-  await expect(page.getByText("Ambiente de pruebas: elige un usuario para ver la app desde su rol.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ingresar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar a la pantalla de pruebas" })).toHaveCount(0);
+  await expect(page.getByText("Solo durante la etapa de pruebas. Los datos se guardan en este navegador.")).toHaveCount(0);
 
+  await page.goto("/pruebas");
+  await expect(page.getByText("Ambiente de pruebas: elige un usuario para ver la app desde su rol.")).toBeVisible();
   await page.getByRole("link", { name: "← Volver al ingreso" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByRole("link", { name: "Entrar a la pantalla de pruebas" }).click();
+  await page.goto("/pruebas");
   await page.getByRole("button", { name: "Rodrigo Pérez" }).click();
   await expect(page).toHaveURL(/\/encargado$/);
 });

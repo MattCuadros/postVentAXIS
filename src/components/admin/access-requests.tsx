@@ -28,7 +28,20 @@ async function loadRequests(): Promise<AccessRequest[]> {
  * Personas de Axis que entraron con Google y aún no tienen usuario. "Dar de alta" abre el formulario
  * con su nombre y correo; al crear el usuario se le avisa por correo (ver /api/access/approve).
  */
-export function AccessRequests({ refreshKey, onApprove }: { refreshKey: number; onApprove: (request: AccessRequest) => void }) {
+export function AccessRequests({
+  refreshKey,
+  onApprove,
+  canReject = true,
+  approveLabel = "Dar de alta",
+  description = "Personas que solicitaron acceso (con Google o con correo y contraseña) y esperan que les asignes un perfil.",
+}: {
+  refreshKey: number;
+  onApprove: (request: AccessRequest) => void;
+  /** Rechazar queda solo para el superadministrador (la base de datos lo exige). */
+  canReject?: boolean;
+  approveLabel?: string;
+  description?: string;
+}) {
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +67,7 @@ export function AccessRequests({ refreshKey, onApprove }: { refreshKey: number; 
       <h2 id="access-requests-title" className="text-lg font-bold text-accent">
         Solicitudes de acceso <span className="tabular-nums text-ink-meta">({requests.length})</span>
       </h2>
-      <p className="mt-1 text-sm text-ink-secondary">Personas que entraron con Google y esperan que les asignes un perfil.</p>
+      <p className="mt-1 text-sm text-ink-secondary">{description}</p>
       {error && <Notice tone="danger" className="mt-3">{error}</Notice>}
       <ul className="mt-4 divide-y divide-line-soft">
         {requests.map((request) => (
@@ -65,12 +78,12 @@ export function AccessRequests({ refreshKey, onApprove }: { refreshKey: number; 
                 {request.email} · {request.phone ?? "sin teléfono"} · desde el {formatShortDate(request.createdAt)}
               </p>
               <p className={request.verified ? "text-xs font-bold text-success" : "text-xs text-ink-meta"}>
-                {request.verified ? "Correo y teléfono confirmados con código" : "Sin verificar por código"}
+                {request.verified ? "Correo confirmado" : "Correo sin confirmar por código"}
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="secondary" disabled={busy === request.id} onClick={() => reject(request)}>Rechazar</Button>
-              <Button disabled={busy === request.id} onClick={() => onApprove(request)}>Dar de alta</Button>
+              {canReject && <Button variant="secondary" disabled={busy === request.id} onClick={() => reject(request)}>Rechazar</Button>}
+              <Button disabled={busy === request.id} onClick={() => onApprove(request)}>{approveLabel}</Button>
             </div>
           </li>
         ))}

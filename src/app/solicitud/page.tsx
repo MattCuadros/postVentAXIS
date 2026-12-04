@@ -12,7 +12,7 @@ import { signOutGoogle } from "@/data/google-auth";
 import { submitAccessRequest, verificationMessage } from "@/data/verification";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
-type Identity = { email: string; name: string | null } | null;
+type Identity = { email: string; name: string | null; phone: string; passwordAccount: boolean } | null;
 
 /**
  * Solicitud de acceso: llega aquí quien entró con Google (cuenta de Axis) y aún no tiene usuario.
@@ -28,8 +28,18 @@ export default function SolicitudPage() {
     void supabaseBrowser().auth.getUser().then(({ data }) => {
       if (cancelled) return;
       const user = data.user;
-      const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string };
-      setIdentity(user?.email ? { email: user.email, name: meta.full_name ?? meta.name ?? null } : null);
+      const meta = (user?.user_metadata ?? {}) as { full_name?: string; name?: string; phone?: string };
+      setIdentity(
+        user?.email
+          ? {
+              email: user.email,
+              name: meta.full_name ?? meta.name ?? null,
+              phone: typeof meta.phone === "string" ? meta.phone : "",
+              // Cuenta con contraseña: Supabase ya confirmó el correo con su enlace; no hace falta código.
+              passwordAccount: user.app_metadata?.provider === "email",
+            }
+          : null,
+      );
     }, () => !cancelled && setIdentity(null));
     return () => {
       cancelled = true;
@@ -52,15 +62,17 @@ export default function SolicitudPage() {
             <p role="status" className="text-sm text-ink-secondary">Cargando…</p>
           ) : identity === null ? (
             <div className="flex flex-col gap-4">
-              <Notice tone="info">Para solicitar acceso, ingresa primero con tu cuenta de Google.</Notice>
+              <Notice tone="info">Para solicitar acceso, ingresa primero con tu cuenta de Google o con tu correo y contraseña.</Notice>
               <Link href="/login" className="text-sm font-bold text-accent hover:underline">Ir al ingreso</Link>
             </div>
           ) : done ? (
             <div className="flex flex-col gap-4">
               <Notice tone="success">
-                {done.verified
-                  ? "Listo: confirmamos tu correo y tu teléfono, y enviamos tu solicitud al superadministrador."
-                  : "Listo: enviamos tu solicitud al superadministrador."}{" "}
+                {identity.passwordAccount
+                  ? "Listo: tu correo ya está confirmado y enviamos tu solicitud de acceso."
+                  : done.verified
+                    ? "Listo: confirmamos tu correo y tu teléfono, y enviamos tu solicitud al superadministrador."
+                    : "Listo: enviamos tu solicitud al superadministrador."}{" "}
                 Te avisaremos a {identity.email} cuando puedas ingresar.
               </Notice>
               <Link href="/login" className="text-sm font-bold text-accent hover:underline">Volver al ingreso</Link>
@@ -74,6 +86,8 @@ export default function SolicitudPage() {
               <PhoneVerification
                 purpose="SOLICITUD"
                 submitLabel="Enviar solicitud"
+                initialPhone={identity.phone}
+                skipVerification={identity.passwordAccount}
                 onUnverified={async (phone) => {
                   const result = await submitAccessRequest(phone);
                   return result.ok ? null : verificationMessage(result.reason);

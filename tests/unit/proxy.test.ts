@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { signInWithPassword } from "@/data/auth";
+import { authFailure } from "@/data/auth";
 import { isTestMode } from "@/lib/app-mode";
-import { fieldErrors, loginSchema } from "@/lib/schemas";
+import { fieldErrors, loginSchema, passwordPairSchema, registerSchema } from "@/lib/schemas";
 import { decideRoute } from "@/proxy";
 
 const NEXT = { action: "next" };
@@ -80,8 +80,33 @@ describe("loginSchema", () => {
   });
 });
 
-describe("signInWithPassword (adaptador sin backend)", () => {
-  it("responde NO_DISPONIBLE y no crea sesión", async () => {
-    expect(await signInWithPassword("persona@correo.cl", "clave")).toEqual({ ok: false, reason: "NO_DISPONIBLE" });
+describe("authFailure (errores de Supabase Auth)", () => {
+  it("traduce cada código a un motivo sin detalles técnicos", () => {
+    expect(authFailure({ code: "invalid_credentials", status: 400 })).toBe("CREDENCIALES_INVALIDAS");
+    expect(authFailure({ code: "email_not_confirmed", status: 400 })).toBe("NO_CONFIRMADO");
+    expect(authFailure({ code: "over_email_send_rate_limit", status: 429 })).toBe("LIMITE");
+    expect(authFailure({ status: 429 })).toBe("LIMITE");
+    expect(authFailure({ code: "network" })).toBe("ERROR_RED");
+  });
+});
+
+describe("registerSchema y passwordPairSchema", () => {
+  const valid = { name: "Carla Plaza", email: " Carla@Correo.cl ", phone: "9 1234 5678", password: "clave1234", confirm: "clave1234" };
+  it("normaliza correo y teléfono", () => {
+    const parsed = registerSchema.safeParse(valid);
+    expect(parsed.success && parsed.data).toMatchObject({ email: "carla@correo.cl", phone: "+56 9 1234 5678" });
+  });
+  it("exige contraseña de 8+ caracteres con letras y números, y que coincidan", () => {
+    expect(fieldErrors(registerSchema.safeParse({ ...valid, password: "corta1", confirm: "corta1" }).error!)).toMatchObject({ password: "Usa al menos 8 caracteres." });
+    expect(fieldErrors(registerSchema.safeParse({ ...valid, password: "solamenteletras", confirm: "solamenteletras" }).error!)).toMatchObject({ password: "Incluye al menos un número." });
+    expect(fieldErrors(registerSchema.safeParse({ ...valid, confirm: "otra12345" }).error!)).toMatchObject({ confirm: "Las contraseñas no coinciden." });
+    expect(fieldErrors(registerSchema.safeParse({ ...valid, phone: "123" }).error!)).toHaveProperty("phone");
+    expect(passwordPairSchema.safeParse({ password: "nueva1234", confirm: "nueva1234" }).success).toBe(true);
+  });
+});
+
+describe("pantallas de acceso abiertas", () => {
+  it("registro, recuperación y solicitud se abren sin sesión", () => {
+    for (const path of ["/registro", "/restablecer", "/solicitud"]) expect(decideRoute(path, undefined, undefined, false)).toEqual(NEXT);
   });
 });
