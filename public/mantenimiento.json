@@ -1,5 +1,12 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Datos reales compartidos en Supabase",
+      "inicio": "2026-12-05T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
     "completadoEn": "2026-12-04T15:08:40.739Z",
     "novedades": [
