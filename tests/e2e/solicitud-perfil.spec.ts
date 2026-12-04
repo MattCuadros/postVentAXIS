@@ -68,19 +68,30 @@ test("sin sesión de Google, /solicitud lleva al ingreso", async ({ page }) => {
   await expect(page.getByText("Para solicitar acceso, ingresa primero con tu cuenta de Google.")).toBeVisible();
 });
 
-test("cada persona cambia su teléfono desde Mi perfil", async ({ page, context }) => {
+/** PNG de 2×1 px (rojo y azul) para probar el recorte de la foto de perfil. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("Mi perfil: el teléfono solo cambia con código al correo y la foto se sube", async ({ page, context }) => {
   await loginAs(context, "u-enc-centro", "ENCARGADO");
   await page.goto("/encargado");
   await page.getByRole("button", { name: /Menú/ }).first().click();
   await page.getByRole("menuitem", { name: "Mi perfil" }).click();
   await expect(page).toHaveURL(/\/perfil$/);
   await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
+
+  // Sin sesión real no hay a dónde enviar el código: no se ofrece el formulario.
   await page.getByRole("button", { name: "Cambiar teléfono" }).click();
-  await page.getByLabel("Teléfono").fill("abc");
-  await page.getByRole("button", { name: "Guardar teléfono" }).click();
-  await expect(page.getByText("Escribe un teléfono chileno de 9 dígitos, por ejemplo +56 9 1234 5678.")).toBeVisible();
-  await page.getByLabel("Teléfono").fill("9 8765 4321");
-  await page.getByRole("button", { name: "Guardar teléfono" }).click();
-  await expect(page.getByText("Guardamos tu nuevo teléfono +56 9 8765 4321.")).toBeVisible();
-  await expect(page.getByText("+56 9 8765 4321", { exact: true })).toBeVisible();
+  await expect(page.getByText(/se cambia confirmando un código que enviamos a tu correo registrado/)).toBeVisible();
+  await expect(page.getByLabel("Teléfono")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Guardar teléfono" })).toHaveCount(0);
+
+  await page.getByLabel("Elegir foto de perfil").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByText("Guardamos tu foto de perfil.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cambiar foto" })).toBeVisible();
+  await page.getByRole("button", { name: "Quitar" }).click();
+  await expect(page.getByText("Quitamos tu foto de perfil.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Subir foto" })).toBeVisible();
 });

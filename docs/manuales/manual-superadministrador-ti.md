@@ -55,7 +55,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
 | POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo superadministrador). |
 | /solicitud | Solicitud de acceso: teléfono y código enviado al correo. |
-| /perfil | Mi perfil: datos y cambio de teléfono (todos los perfiles). |
+| /perfil | Mi perfil: datos, foto de perfil y cambio de teléfono con código al correo (todos los perfiles). |
 | GET /api/verification/config | Indica si la verificación por código está disponible. |
 | POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |
 | POST /api/access/request | Solicitud sin código (mientras la verificación no esté configurada). |
@@ -81,6 +81,9 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0009_telefono_y_verificacion | Teléfono y verificación en las solicitudes; tabla verification_codes (solo servidor). |
 | 0010_cambio_telefono | app_settings y update_my_phone() (cambio de teléfono sin código mientras la verificación no esté configurada). |
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
+| 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el encargado zonal también lista y cierra solicitudes. |
+| 0013_foto_de_perfil | users.avatar_url, update_my_avatar() y políticas de Storage para avatars/<uid>.jpg. |
+| 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Es la base de la fase 1, que la app ya usa. |
 
@@ -143,7 +146,7 @@ Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que 
 
 ## Activar la verificación por código (correo y teléfono)
 
-Configurar en Vercel las variables REPORT_SMTP_* (envío de correos) y SUPABASE_SERVICE_ROLE_KEY, y volver a desplegar. Desde ese momento, las solicitudes y los cambios de teléfono se confirman con un código de 6 dígitos enviado al correo. El código confirma el correo; el teléfono queda confirmado por la persona, pero no se valida por SMS.
+Configurar en Vercel las variables REPORT_SMTP_* (envío de correos) y SUPABASE_SERVICE_ROLE_KEY, y volver a desplegar. Desde ese momento, las solicitudes y los cambios de teléfono se confirman con un código de 6 dígitos enviado al correo. Mientras no esté configurado, nadie puede cambiar su teléfono desde Mi perfil (prevención: no existe un cambio sin código). El código confirma el correo; el teléfono queda confirmado por la persona, pero no se valida por SMS.
 
 ## Nombrar otro superadministrador
 

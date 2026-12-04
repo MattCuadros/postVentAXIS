@@ -17,7 +17,7 @@ describe("ingreso con Google: respuestas de la base de datos", () => {
 
   it("lee el perfil del directorio como usuario de la app", () => {
     expect(readProfile({ id: "u-9", name: "Ana", email: "ana@axisdc.cl", phone: "1", role: "ENCARGADO", active: true, zone_ids: ["z-centro", 3], project_ids: null }))
-      .toEqual({ id: "u-9", name: "Ana", email: "ana@axisdc.cl", phone: "1", role: "ENCARGADO", active: true, zoneIds: ["z-centro"], projectIds: [] });
+      .toEqual({ id: "u-9", name: "Ana", email: "ana@axisdc.cl", phone: "1", role: "ENCARGADO", active: true, zoneIds: ["z-centro"], projectIds: [], avatarUrl: null });
     expect(readProfile({ id: "u-9", name: "Ana", email: "ana@axisdc.cl", role: "OTRO" })).toBeNull();
     expect(readProfile(null)).toBeNull();
   });

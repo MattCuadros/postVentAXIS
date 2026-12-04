@@ -216,7 +216,9 @@ export async function pushSync(pending: PendingSync): Promise<void> {
 
 /** URL temporal (1 hora) de un archivo guardado en Supabase Storage ("sb:<ruta>"). */
 export async function signedStorageUrl(reference: string): Promise<string | null> {
-  const { data, error } = await supabaseBrowser().storage.from(STORAGE_BUCKET).createSignedUrl(reference.slice(STORAGE_PREFIX.length), 3600);
+  // "?v=…" solo distingue versiones (foto de perfil reemplazada); no es parte de la ruta.
+  const path = reference.slice(STORAGE_PREFIX.length).split("?")[0];
+  const { data, error } = await supabaseBrowser().storage.from(STORAGE_BUCKET).createSignedUrl(path, 3600);
   return error ? null : data.signedUrl;
 }
 

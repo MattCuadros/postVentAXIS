@@ -52,7 +52,12 @@ Durante la etapa de pruebas, el botón **Entrar a la pantalla de pruebas** permi
 
 ## Mi perfil y teléfono
 
-En el menú con tu nombre, **Mi perfil** muestra tus datos. Ahí puedes **cambiar tu teléfono**; si el envío de correos está activo, confirmas el cambio con un código que te llega al correo. El nombre, el correo y el perfil los administra el superadministrador.
+En el menú con tu nombre, **Mi perfil** muestra tus datos.
+
+- **Foto de perfil:** presiona **Subir foto** (o **Cambiar foto**) y elige una imagen JPG o PNG; se recorta cuadrada y aparece junto a tu nombre en el encabezado. **Quitar** vuelve a mostrar tus iniciales.
+- **Teléfono:** por seguridad, solo se cambia confirmando un **código de 6 dígitos que llega a tu correo registrado**. Mientras el envío de correos no esté activo, la opción aparece deshabilitada.
+
+El nombre, el correo y el perfil los administra el superadministrador.
 
 ## Cerrar sesión
 

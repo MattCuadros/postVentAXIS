@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AxisLogo } from "@/components/brand/axis-logo";
 import { hasGoogleSession, signOutGoogle } from "@/data/google-auth";
 import { useSession } from "@/data/session-context";
+import { UserAvatar } from "@/components/session/user-avatar";
 import { useDataContext } from "@/data/store-context";
 import { unitLabel } from "@/lib/format";
 import type { Role, User } from "@/types/domain";
@@ -16,15 +17,6 @@ const ROLE_HOME: Record<Role, string> = {
   ADMIN: "/admin",
   ADMIN_OBRA: "/admin-obra",
 };
-
-function initials(name: string): string {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
 
 /** Encabezado común a los tres roles: logo, nombre de la app y menú de usuario. */
 export function RoleHeader() {
@@ -142,9 +134,7 @@ export function RoleHeader() {
                 <span className="text-sm font-bold text-ink">{user.name}</span>
                 <span className="text-xs text-ink-secondary">{subtitle(user)}</span>
               </span>
-              <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent">
-                {initials(user.name)}
-              </span>
+              <UserAvatar name={user.name} avatarUrl={user.avatarUrl} size={40} />
               <span className="sr-only">Menú de {user.name}</span>
             </button>
 
