@@ -55,6 +55,9 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
 | POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo superadministrador). |
 | /solicitud | Solicitud de acceso: teléfono y código enviado al correo. |
+| /registro | Crear cuenta con correo y contraseña (Supabase Auth); el enlace de confirmación lleva a la solicitud de acceso. |
+| /restablecer | Recuperar la contraseña con un enlace al correo. |
+| /encargado/solicitudes | El encargado zonal da de alta solicitudes como propietario. |
 | /perfil | Mi perfil: datos, foto de perfil y cambio de teléfono con código al correo (todos los perfiles). |
 | GET /api/verification/config | Indica si la verificación por código está disponible. |
 | POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |
@@ -83,6 +86,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
 | 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el encargado zonal también lista y cierra solicitudes. |
 | 0013_foto_de_perfil | users.avatar_url, update_my_avatar() y políticas de Storage para avatars/<uid>.jpg. |
+| 0015_encargado_solo_aprueba | El encargado zonal puede aprobar solicitudes (como propietario); rechazar queda solo para el superadministrador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Es la base de la fase 1, que la app ya usa. |
@@ -143,6 +147,10 @@ Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que 
 1. Ingresar con Google como superadministrador.
 2. Usuarios, luego Nuevo usuario, con su correo @axisdc.cl y su perfil.
 3. La persona entra con **Continuar con Google**.
+
+## Correos de Supabase Auth (cuentas con contraseña)
+
+La confirmación de cuentas nuevas y la recuperación de contraseña las envía Supabase Auth. El correo por defecto de Supabase tiene un límite muy bajo (pocos correos por hora): en Supabase → Authentication → Emails → SMTP Settings configurar la misma cuenta SMTP de Axis, y en URL Configuration mantener https://post-vent-axis.vercel.app/auth/callback en las redirecciones permitidas.
 
 ## Activar la verificación por código (correo y teléfono)
 

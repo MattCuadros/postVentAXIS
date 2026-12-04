@@ -33,16 +33,19 @@ test("enviar vacío muestra los dos errores; un correo mal escrito, el de format
   await expect(page.getByText("Ingresa tu contraseña.")).toHaveCount(0);
 });
 
-test("datos válidos: avisa que aún no está disponible, sin crear sesión ni guardar la contraseña", async ({ page, context }) => {
+test("contraseña incorrecta: mensaje genérico, sin crear sesión ni guardar la contraseña", async ({ page, context }) => {
   const secret = "clave-super-secreta-123";
   const logs: string[] = [];
   page.on("console", (message) => logs.push(message.text()));
+  await page.route("**/auth/v1/token**", (route) =>
+    route.fulfill({ status: 400, json: { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" } }),
+  );
   await page.goto("/login");
   await page.getByLabel("Correo").fill("persona@correo.cl");
   await page.getByLabel("Contraseña").fill(secret);
   await page.keyboard.press("Enter"); // Enter envía el formulario
 
-  await expect(page.getByText("El ingreso con contraseña se habilitará cuando PostventAXIS pase a producción. Por ahora, entra a la pantalla de pruebas.")).toBeVisible();
+  await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 
   const cookies = (await context.cookies()).map((cookie) => cookie.name);

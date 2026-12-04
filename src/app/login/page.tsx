@@ -10,36 +10,47 @@ import { Button, buttonClassName } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
-import { signInWithPassword, type SignInResult } from "@/data/auth";
+import { signInWithPassword, type SignInFailure } from "@/data/auth";
 import { isGoogleLoginAvailable, signInWithGoogle } from "@/data/google-auth";
-import { useSession } from "@/data/session-context";
-import { useDataContext } from "@/data/store-context";
 import { isTestMode } from "@/lib/app-mode";
 import { googleLoginErrorMessage, parseGoogleLoginError, type GoogleLoginError } from "@/lib/google-auth";
-import { ROLE_HOME } from "@/lib/role-home";
 import { fieldErrors, loginSchema } from "@/lib/schemas";
 
-type Failure = Extract<SignInResult, { ok: false }>["reason"];
+type Failure = SignInFailure;
 
 function failureMessage(reason: Failure, testMode: boolean): string {
   switch (reason) {
     case "CREDENCIALES_INVALIDAS":
       // Genérico a propósito: nunca se dice cuál de los dos datos falló.
       return "Correo o contraseña incorrectos.";
+    case "NO_CONFIRMADO":
+      return "Aún no confirmas tu correo. Abre el enlace que te enviamos al crear tu cuenta.";
+    case "SOLICITUD":
+      return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando esté habilitada.";
+    case "RECHAZADA":
+      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el superadministrador.";
+    case "INACTIVO":
+      return "Tu usuario está desactivado. Consulta con el superadministrador.";
+    case "LIMITE":
+      return "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
     case "ERROR_RED":
       return "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.";
     case "NO_DISPONIBLE":
       return testMode
-        ? "El ingreso con contraseña se habilitará cuando PostventAXIS pase a producción. Por ahora, entra a la pantalla de pruebas."
+        ? "El ingreso con contraseña no está disponible en este entorno. Entra a la pantalla de pruebas."
         : "El ingreso no está disponible en este momento. Intenta más tarde.";
   }
 }
 
+/** Avisos que llegan en ?aviso= (por ejemplo, al volver del enlace de confirmación del correo). */
+const NOTICES: Record<string, string> = {
+  CORREO_CONFIRMADO: "Confirmamos tu correo. Ingresa con tu correo y contraseña para continuar.",
+  CLAVE_ACTUALIZADA: "Guardamos tu nueva contraseña. Ingresa con ella.",
+};
+
 /** Entrada a la app: correo y contraseña. En modo pruebas, además, acceso a la pantalla de pruebas. */
 export default function LoginPage() {
   const router = useRouter();
-  const { setUser } = useSession();
-  const { state } = useDataContext();
   const testMode = isTestMode();
 
   const [email, setEmail] = useState("");
@@ -51,15 +62,19 @@ export default function LoginPage() {
   const [googleAvailable, setGoogleAvailable] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [googleError, setGoogleError] = useState<GoogleLoginError | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     // El motivo de un ingreso con Google rechazado llega en ?error= desde /auth/callback.
-    const rejected = parseGoogleLoginError(new URLSearchParams(window.location.search).get("error"));
+    const params = new URLSearchParams(window.location.search);
+    const rejected = parseGoogleLoginError(params.get("error"));
+    const aviso = params.get("aviso");
     void isGoogleLoginAvailable().then((available) => {
       if (cancelled) return;
       setGoogleAvailable(available);
       setGoogleError(rejected);
+      setNotice(aviso ? NOTICES[aviso] ?? null : null);
     });
     return () => {
       cancelled = true;
@@ -93,9 +108,8 @@ export default function LoginPage() {
     try {
       const result = await signInWithPassword(parsed.data.email, parsed.data.password);
       if (result.ok) {
-        const user = state.users.find((item) => item.id === result.userId);
-        setUser(result.userId);
-        router.replace(user ? ROLE_HOME[user.role] : "/");
+        // /auth/listo trae el perfil del directorio y abre la sesión; /solicitud pide el acceso.
+        router.replace(result.next);
       } else {
         setFailure(result.reason);
       }
@@ -118,6 +132,7 @@ export default function LoginPage() {
         </div>
 
         <Card className="border border-line-soft p-5 sm:p-6">
+          {notice && <Notice tone="success" className="mb-4">{notice}</Notice>}
           {googleError && <Notice tone={googleError === "SOLICITUD" ? "info" : "danger"} className="mb-4">{googleLoginErrorMessage(googleError)}</Notice>}
           {googleAvailable && (
             <>
@@ -181,6 +196,10 @@ export default function LoginPage() {
               {submitting ? "Ingresando…" : "Ingresar"}
             </Button>
           </form>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <Link href="/restablecer" className="font-bold text-accent hover:underline">¿Olvidaste tu contraseña?</Link>
+            <Link href="/registro" className="font-bold text-accent hover:underline">Crear cuenta</Link>
+          </div>
 
           {testMode && (
             <>

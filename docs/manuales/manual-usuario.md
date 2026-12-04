@@ -41,10 +41,22 @@ Si ves un aviso al ingresar, estos son sus motivos:
 |---|---|
 | Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El superadministrador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
 | Tu usuario está desactivado | Consulta con el superadministrador. |
+| Aún no confirmas tu correo | Abre el enlace que te enviamos al crear tu cuenta. |
 
-## Correo y contraseña
+## Crear cuenta con correo y contraseña
 
-El ingreso con correo y contraseña está en preparación. Mientras tanto, la pantalla de ingreso lo informa.
+Si no usas Google:
+
+1. En la pantalla de ingreso presiona **Crear cuenta**.
+2. Completa nombre y apellido, correo, teléfono y una contraseña (al menos 8 caracteres, con letras y números).
+3. Te llega un correo con un enlace: ábrelo **desde el mismo navegador** para confirmar tu correo.
+4. La aplicación envía tu solicitud de acceso. El superadministrador (o el encargado de tu zona, si eres propietario) te da de alta y te llega un correo avisándote.
+
+Después ingresas con tu **correo y contraseña** en la pantalla de ingreso.
+
+## Olvidé mi contraseña
+
+Presiona **¿Olvidaste tu contraseña?**, escribe tu correo y abre el enlace que te llega (desde el mismo navegador). Ahí eliges una contraseña nueva.
 
 ## Pantalla de pruebas
 
@@ -153,6 +165,10 @@ En **Estadísticas** tienes el tablero de tu zona:
 - Indicadores (ingresados, abiertos, atrasados, cierres, días promedio a la visita y al cierre, esperando conformidad, no procede). Al presionar uno, la tabla muestra los requerimientos que lo componen.
 - **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a direcciones @axisdc.cl.
 
+## Solicitudes de acceso
+
+En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Puedes darlas de alta **como Propietario** con **Dar de alta como Propietario**; la persona recibe un correo avisándole que ya puede ingresar. Luego asígnale su unidad desde el requerimiento. Para otro perfil, o para rechazar una solicitud, avísale al superadministrador.
+
 ## Equipos de trabajo
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
@@ -176,7 +192,7 @@ El superadministrador ve todas las zonas.
 
 ## Solicitudes de acceso
 
-Cuando alguien de Axis entra con Google y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
+Cuando alguien entra con Google o crea su cuenta con correo y contraseña y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
 
 1. Presiona **Dar de alta**: el formulario se abre con su nombre, correo y teléfono. La solicitud indica si confirmó su correo y teléfono con código.
 2. Elige su perfil (y sus zonas u obras, si corresponde).

@@ -65,7 +65,7 @@ test("sin verificación configurada, la solicitud se envía con el teléfono igu
 
 test("sin sesión de Google, /solicitud lleva al ingreso", async ({ page }) => {
   await page.goto("/solicitud");
-  await expect(page.getByText("Para solicitar acceso, ingresa primero con tu cuenta de Google.")).toBeVisible();
+  await expect(page.getByText("Para solicitar acceso, ingresa primero con tu cuenta de Google o con tu correo y contraseña.")).toBeVisible();
 });
 
 /** PNG de 2×1 px (rojo y azul) para probar el recorte de la foto de perfil. */
