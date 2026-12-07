@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usePendingAccessRequests } from "@/data/use-pending-access-requests";
 import { cn } from "@/lib/cn";
 
 export interface NavItem {
   href: string;
   label: string;
+  /** Distintivo rojo con la cantidad de solicitudes de acceso pendientes. */
+  badge?: "solicitudes";
 }
 
 /**
@@ -16,6 +19,7 @@ export interface NavItem {
  */
 export function SideNav({ items, label, rootHref }: { items: NavItem[]; label: string; rootHref: string }) {
   const pathname = usePathname();
+  const pending = usePendingAccessRequests(items.some((item) => item.badge === "solicitudes"));
 
   function isActive(href: string): boolean {
     if (href === rootHref) {
@@ -27,19 +31,29 @@ export function SideNav({ items, label, rootHref }: { items: NavItem[]; label: s
   return (
     <nav aria-label={label} className="shrink-0 border-b border-line-soft bg-surface md:w-60 md:border-b-0 md:border-r">
       <div className="flex gap-1 overflow-x-auto px-4 py-3 md:sticky md:top-[var(--role-header-height,98px)] md:max-h-[calc(100dvh-var(--role-header-height,98px))] md:overflow-y-auto md:flex-col md:gap-2 md:py-6">
-        {items.map(({ href, label: itemLabel }) => {
+        {items.map(({ href, label: itemLabel, badge }) => {
           const active = isActive(href);
+          const count = badge === "solicitudes" ? pending : 0;
           return (
             <Link
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
+              aria-label={count > 0 ? `${itemLabel}: ${count} ${count === 1 ? "solicitud de acceso pendiente" : "solicitudes de acceso pendientes"}` : undefined}
               className={cn(
-                "shrink-0 rounded-md px-4 py-2.5 text-sm transition-colors",
+                "flex shrink-0 items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm transition-colors",
                 active ? "bg-accent-soft font-bold text-accent" : "text-ink-secondary hover:bg-surface-secondary hover:text-accent",
               )}
             >
-              {itemLabel}
+              <span>{itemLabel}</span>
+              {count > 0 && (
+                <span aria-hidden className="relative flex h-5 min-w-5 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-pill bg-danger opacity-40 motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-pill bg-danger px-1.5 text-xs font-bold tabular-nums text-white">
+                    {count}
+                  </span>
+                </span>
+              )}
             </Link>
           );
         })}

@@ -207,7 +207,7 @@ En ambos casos debes indicar cómo respondió el propietario; queda en el histor
 
 ## Solicitudes de acceso
 
-Cuando alguien entra con Google o crea su cuenta con correo y contraseña y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
+Cuando hay solicitudes pendientes, **Usuarios** muestra en el menú un distintivo rojo con la cantidad (en el encargado zonal, **Solicitudes**). Cuando alguien entra con Google o crea su cuenta con correo y contraseña y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
 
 1. Presiona **Dar de alta**: el formulario se abre con su nombre, correo y teléfono. La solicitud indica si confirmó su correo y teléfono con código.
 2. Elige su perfil (y sus zonas u obras, si corresponde).

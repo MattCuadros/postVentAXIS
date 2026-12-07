@@ -11,7 +11,7 @@ const NAVIGATION = [
   { href: "/admin/calendario", label: "Calendario" },
   { href: "/admin/documentos", label: "Cargar documento" },
   { href: "/admin/indicadores-obra", label: "Indicadores de obra" },
-  { href: "/admin/usuarios", label: "Usuarios" },
+  { href: "/admin/usuarios", label: "Usuarios", badge: "solicitudes" as const },
   { href: "/admin/obras", label: "Obras y unidades" },
   { href: "/admin/equipos", label: "Equipos de trabajo" },
 ];
