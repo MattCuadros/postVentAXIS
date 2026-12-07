@@ -183,7 +183,14 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
         const maxText = 1800; const mailText = summary.text.length > maxText ? `${summary.text.slice(0, maxText - 55)}\n(resumen recortado; ver PDF adjunto)` : summary.text;
         window.location.href = `mailto:${encodeURIComponent(parsed.data.join(","))}?subject=${encodeURIComponent(summary.subject)}&body=${encodeURIComponent(mailText)}`;
         setEmailNotice({ tone: "info", text: "Te descargamos el informe y abrimos tu correo con el mensaje listo. Adjunta el archivo descargado antes de enviar." });
-      } else setEmailNotice({ tone: "danger", text: result.reason === "RECHAZADO" ? "No pudimos enviar a esa dirección. Revísala e intenta de nuevo." : "No pudimos conectar con el servicio de correo. Intenta de nuevo." });
+      } else setEmailNotice({
+        tone: "danger",
+        text: result.reason === "RECHAZADO"
+          ? "No pudimos enviar a esa dirección. Revisa que sea un correo permitido (@axisdc.cl) e intenta de nuevo."
+          : result.reason === "SIN_SESION"
+            ? "Tu sesión no permite enviar el informe. Cierra sesión, vuelve a ingresar e intenta de nuevo."
+            : "No pudimos conectar con el servicio de correo. Intenta de nuevo.",
+      });
     } finally { setEmailBusy(false); }
   }
 

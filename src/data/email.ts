@@ -1,4 +1,4 @@
-export type SendReportEmailResult = { ok: true } | { ok: false; reason: "NO_DISPONIBLE" | "RECHAZADO" | "ERROR_RED" };
+export type SendReportEmailResult = { ok: true } | { ok: false; reason: "NO_DISPONIBLE" | "RECHAZADO" | "SIN_SESION" | "ERROR_RED" };
 export interface ReportAttachment { filename: string; content: string }
 
 export async function sendReportEmail(input: { to: string[]; subject: string; text: string; attachment: ReportAttachment }): Promise<SendReportEmailResult> {
@@ -9,7 +9,7 @@ export async function sendReportEmail(input: { to: string[]; subject: string; te
     });
     const data = await response.json() as { ok?: boolean; reason?: string };
     if (response.ok && data.ok) return { ok: true };
-    if (data.reason === "NO_DISPONIBLE" || data.reason === "RECHAZADO") return { ok: false, reason: data.reason };
+    if (data.reason === "NO_DISPONIBLE" || data.reason === "RECHAZADO" || data.reason === "SIN_SESION") return { ok: false, reason: data.reason };
     return { ok: false, reason: "ERROR_RED" };
   } catch {
     return { ok: false, reason: "ERROR_RED" };

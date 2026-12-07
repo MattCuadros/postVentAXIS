@@ -2,20 +2,40 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { cookies } from "next/headers";
 import { users } from "@/mocks/data";
+import { isTestMode } from "@/lib/app-mode";
+import { readProfile } from "@/lib/google-auth";
 import { reportEmailPayloadSchema } from "@/lib/report-email-schema";
+import { routeSession } from "@/lib/route-session";
 
 export const runtime = "nodejs";
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const sendsByUser = new Map<string, number[]>();
 
-export async function POST(request: Request) {
+/**
+ * Quién envía: con sesión real, el perfil del directorio validado por Supabase (`session_profile`);
+ * sin ella y solo en modo pruebas, un usuario de ejemplo de la cookie simulada. Solo encargado o
+ * superadministrador activos.
+ */
+async function reportSender(): Promise<{ id: string; email: string } | null> {
+  const { supabase, user } = await routeSession();
+  if (user) {
+    const { data, error } = await supabase.rpc("session_profile");
+    const profile = error ? null : readProfile(data);
+    return profile && profile.active && (profile.role === "ENCARGADO" || profile.role === "ADMIN") ? { id: profile.id, email: profile.email } : null;
+  }
+  if (!isTestMode()) return null;
   const cookieStore = await cookies();
   const userId = cookieStore.get("pv_user_id")?.value;
   const role = cookieStore.get("pv_role")?.value;
-  if (!userId || (role !== "ENCARGADO" && role !== "ADMIN")) return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 401 });
-  const sender = users.find((user) => user.id === userId && user.active && user.role === role);
-  if (!sender) return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 401 });
+  const example = users.find((item) => item.id === userId && item.active && item.role === role && (role === "ENCARGADO" || role === "ADMIN"));
+  return example ? { id: example.id, email: example.email } : null;
+}
+
+export async function POST(request: Request) {
+  const sender = await reportSender();
+  if (!sender) return NextResponse.json({ ok: false, reason: "SIN_SESION" }, { status: 401 });
+  const userId = sender.id;
 
   let raw: unknown;
   try { raw = await request.json(); } catch { return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 400 }); }
