@@ -105,6 +105,17 @@ describe("registerSchema y passwordPairSchema", () => {
   });
 });
 
+describe("superadministrador: ver como otro perfil", () => {
+  it("puede entrar a las secciones de los demás perfiles; los demás no", () => {
+    for (const path of ["/encargado", "/encargado/tickets/t-1", "/admin-obra", "/propietario", "/propietario/nuevo"]) {
+      expect(decideRoute(path, "u-admin", "ADMIN", false)).toEqual(NEXT);
+    }
+    expect(decideRoute("/otra-cosa", "u-admin", "ADMIN", false)).toEqual(to("/admin"));
+    expect(decideRoute("/propietario", "u-enc", "ENCARGADO", false)).toEqual(to("/encargado"));
+    expect(decideRoute("/encargado", "u-prop", "PROPIETARIO", false)).toEqual(to("/propietario"));
+  });
+});
+
 describe("pantallas de acceso abiertas", () => {
   it("registro, recuperación y solicitud se abren sin sesión", () => {
     for (const path of ["/registro", "/restablecer", "/solicitud"]) expect(decideRoute(path, undefined, undefined, false)).toEqual(NEXT);

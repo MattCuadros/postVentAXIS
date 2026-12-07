@@ -20,7 +20,8 @@ for (const { userId, role, home } of HOMES) {
     await loginAs(context, userId, role);
     await page.goto("/");
     await expect(page).toHaveURL(new RegExp(`${home}$`));
-    const other = home === "/admin" ? "/encargado" : "/admin";
+    // El superadministrador sí puede entrar a las otras secciones (selector "Ver como"): probamos una inexistente.
+    const other = home === "/admin" ? "/seccion-inexistente" : "/admin";
     await page.goto(other);
     await expect(page).toHaveURL(new RegExp(`${home}$`));
     await expect(page.getByRole("banner")).toBeVisible();

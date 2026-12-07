@@ -31,7 +31,9 @@ export function decideRoute(pathname: string, userId: string | undefined, role: 
   // Mi perfil (datos de contacto) está disponible para todos los perfiles.
   if (pathname === "/perfil") return { action: "next" };
   const roleHome = ROLE_HOME[role];
-  const isRoleRoute = pathname === roleHome || pathname.startsWith(`${roleHome}/`);
+  const inSection = (home: string) => pathname === home || pathname.startsWith(`${home}/`);
+  // El superadministrador puede navegar en la sección de cualquier perfil (selector "Ver como").
+  const isRoleRoute = role === "ADMIN" ? Object.values(ROLE_HOME).some(inSection) : inSection(roleHome);
   if (pathname === "/" || pathname === "/login" || pathname === "/pruebas" || !isRoleRoute) {
     return { action: "redirect", to: roleHome };
   }

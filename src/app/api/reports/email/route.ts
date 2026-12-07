@@ -42,8 +42,10 @@ export async function POST(request: Request) {
   const parsed = reportEmailPayloadSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 400 });
   const payload = parsed.data;
-  const domains = (process.env.REPORT_ALLOWED_DOMAINS ?? "axisdc.cl").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
-  if (payload.to.some((email) => !domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase()))) {
+  // Cualquier dominio, salvo que REPORT_ALLOWED_DOMAINS limite la lista (separada por comas; "*" = todos).
+  const domains = (process.env.REPORT_ALLOWED_DOMAINS ?? "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
+  const anyDomain = domains.length === 0 || domains.includes("*");
+  if (!anyDomain && payload.to.some((email) => !domains.includes(email.slice(email.lastIndexOf("@") + 1).toLowerCase()))) {
     return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 400 });
   }
   const pdf = Buffer.from(payload.attachment.content, "base64");

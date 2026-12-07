@@ -40,6 +40,14 @@ describe("POST /api/reports/email", () => {
     expect((await POST(request(["afuera@example.com"]))).status).toBe(400);
     expect((await POST(request(Array.from({ length: 6 }, (_, i) => `u${i}@axisdc.cl`)))).status).toBe(400);
   });
+  it("sin REPORT_ALLOWED_DOMAINS acepta cualquier dominio", async () => {
+    mocks.cookieValues.set("pv_user_id", "u-enc-centro"); mocks.cookieValues.set("pv_role", "ENCARGADO");
+    delete process.env.REPORT_ALLOWED_DOMAINS;
+    Object.assign(process.env, { REPORT_SMTP_HOST: "smtp.test", REPORT_SMTP_USER: "user", REPORT_SMTP_PASS: "pass", REPORT_FROM: "PostventAXIS <postventa@axisdc.cl>" });
+    mocks.sendMail.mockResolvedValue({});
+    const response = await POST(request(["cliente@gmail.com", "inmobiliaria@empresa.cl"]));
+    expect(await response.json()).toEqual({ ok: true });
+  });
   it("responde NO_DISPONIBLE sin SMTP configurado", async () => {
     mocks.cookieValues.set("pv_user_id", "u-enc-centro"); mocks.cookieValues.set("pv_role", "ENCARGADO");
     for (const key of ["REPORT_SMTP_HOST", "REPORT_SMTP_USER", "REPORT_SMTP_PASS", "REPORT_FROM"]) delete process.env[key];
