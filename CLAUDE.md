@@ -44,6 +44,7 @@ Store en memoria por `Context + useReducer`, sembrado desde `src/mocks/data.ts`:
 - **Qué es real:** lo que vino de Supabase, o lo nuevo creado con sesión real (Google) sobre algo real (obra nueva → unidades → requerimientos → historial). Lo creado desde la pantalla de pruebas o sobre datos de ejemplo queda solo en el navegador. Un registro real no puede apuntar a uno de ejemplo (`REFERENCIA_EJEMPLO`).
 - **Archivos:** fotos, videos y PDF de requerimientos reales se suben al bucket privado `postventa` de Supabase Storage (`media/<id>`, `documentos/<id>`) y quedan como `sb:<ruta>`; se muestran con URL firmada de 1 hora. Lee quien subió o quien puede ver el requerimiento.
 - `persistence.ts` guarda en `localStorage` solo lo de ejemplo (`localPart`); lo real nunca se guarda en el navegador.
+- **Pasar una obra a datos reales:** una obra que quedó solo en el navegador (creada o importada antes de la fase 1, o en pruebas) muestra en su detalle "Pasar a datos reales" (solo ADMIN con sesión real). `planPromotion` (`src/data/remote.ts`, probado en `tests/unit/promote-project.test.ts`) arma con `planSync` el envío de la obra, sus unidades, propietarios, responsables y requerimientos; no envía personal ni equipos de ejemplo (esos requerimientos y responsables quedan en el navegador). `api.promoteProject` lo envía y relee lo real.
 - Pruebas: `tests/unit/remote-sync.test.ts` (qué se envía y qué se rechaza). Recorrido con sesiones reales (superadministrador, encargado de la zona y de otra zona, propietario) verificado a mano contra Supabase.
 
 ## Sesión y roles

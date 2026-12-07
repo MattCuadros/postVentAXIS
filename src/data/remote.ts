@@ -227,3 +227,63 @@ export async function downloadStorageFile(path: string): Promise<Blob | null> {
   const { data, error } = await supabaseBrowser().storage.from(STORAGE_BUCKET).download(path);
   return error ? null : data;
 }
+
+export interface PromotionSummary {
+  units: number;
+  owners: number;
+  responsibles: number;
+  tickets: number;
+  /** Requerimientos que quedan solo en el navegador porque apuntan a personal o equipos de ejemplo. */
+  skippedTickets: number;
+}
+
+/**
+ * Pasar a datos reales una obra que hoy está solo en este navegador (por ejemplo, creada o
+ * importada antes de la fase 1): la obra, sus unidades, sus propietarios y responsables, y los
+ * requerimientos cuyas referencias se puedan enviar. Se arma con `planSync` comparando el estado
+ * actual con uno "sin" esos registros, así viajan como nuevos y con las mismas validaciones.
+ * No envía personal ni equipos de ejemplo: los requerimientos que los usan quedan solo aquí.
+ */
+export function planPromotion(state: DataState, projectId: string): { pending: PendingSync | null; summary: PromotionSummary } {
+  const summary: PromotionSummary = { units: 0, owners: 0, responsibles: 0, tickets: 0, skippedTickets: 0 };
+  const remote = state.remote ?? emptyRemoteIndex();
+  const isRemote = (key: RemoteCollection, id: string) => remote[key].includes(id);
+  if (!state.projects.some((project) => project.id === projectId) || isRemote("projects", projectId)) return { pending: null, summary };
+
+  const users = byId(state.users);
+  const unitIds = new Set(state.units.filter((unit) => unit.projectId === projectId).map((unit) => unit.id));
+  const isOwnerCandidate = (id: string | null) => id !== null && !isRemote("users", id) && users.get(id)?.role === "PROPIETARIO";
+
+  const owners = new Set(state.units.filter((unit) => unitIds.has(unit.id) && isOwnerCandidate(unit.ownerId)).map((unit) => unit.ownerId as string));
+  const keptResponsibles = state.unitResponsibles.filter((item) =>
+    unitIds.has(item.unitId) && !isRemote("unitResponsibles", item.id)
+    && (isRemote("users", item.userId) || isOwnerCandidate(item.userId))
+    && (isRemote("users", item.createdById) || owners.has(item.createdById) || isOwnerCandidate(item.createdById)));
+  const promotedUsers = new Set([...owners, ...keptResponsibles.map((item) => item.userId).filter((id) => !isRemote("users", id))]);
+  const isKnown = (id: string | null) => id === null || isRemote("users", id) || promotedUsers.has(id);
+
+  const projectTickets = state.tickets.filter((ticket) => unitIds.has(ticket.unitId) && !isRemote("tickets", ticket.id));
+  const historyOf = (ticketId: string) => state.statusHistory.filter((entry) => entry.ticketId === ticketId);
+  const promotedTickets = new Set(projectTickets
+    .filter((ticket) => isKnown(ticket.createdById) && isKnown(ticket.encargadoId)
+      && (ticket.crewId === null || isRemote("crews", ticket.crewId))
+      && historyOf(ticket.id).every((entry) => isKnown(entry.changedById)))
+    .map((ticket) => ticket.id));
+
+  const keptResponsibleIds = new Set(keptResponsibles.map((item) => item.id));
+  const prev: DataState = {
+    ...state,
+    projects: state.projects.filter((project) => project.id !== projectId),
+    units: state.units.filter((unit) => !unitIds.has(unit.id)),
+    unitResponsibles: state.unitResponsibles.filter((item) => !keptResponsibleIds.has(item.id)),
+    tickets: state.tickets.filter((ticket) => !promotedTickets.has(ticket.id)),
+    statusHistory: state.statusHistory.filter((entry) => !promotedTickets.has(entry.ticketId)),
+    users: state.users.filter((user) => !promotedUsers.has(user.id)),
+  };
+  summary.units = unitIds.size;
+  summary.owners = promotedUsers.size;
+  summary.responsibles = keptResponsibles.length;
+  summary.tickets = promotedTickets.size;
+  summary.skippedTickets = projectTickets.length - promotedTickets.size;
+  return { pending: planSync(prev, state), summary };
+}

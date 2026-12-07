@@ -200,6 +200,10 @@ El superadministrador ve todas las zonas y **también es encargado zonal de toda
 
 En el detalle de un requerimiento tienes las mismas acciones del encargado zonal (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
 
+## Pasar una obra a datos reales
+
+Si una obra aparece con el distintivo **EJEMPLO** porque se creó o importó solo en tu navegador, en su detalle verás **Pasar a datos reales**. Al confirmarlo se guardan en el servidor la obra, sus unidades, sus propietarios y responsables, y sus requerimientos; desde ese momento la ven los encargados de la zona y suma en las estadísticas. Debes haber ingresado con tu cuenta (no desde la pantalla de pruebas).
+
 ## Registrar la conformidad del propietario
 
 Cuando un requerimiento está en **Esperando conformidad** y el propietario respondió fuera de la aplicación (acta firmada, correo o llamada), puedes registrar su respuesta:
