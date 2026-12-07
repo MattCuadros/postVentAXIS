@@ -11,6 +11,7 @@ import { todayIso } from "@/lib/format";
 import { allowedUnitTypes } from "@/lib/project-types";
 import { unitsForUser } from "@/lib/unit-access";
 import type {
+  ProjectRepresentative,
   DocumentKind,
   Project,
   ResponsibleRelation,
@@ -491,6 +492,13 @@ export function useDataApi() {
     return unit;
   }, [commit, state.projects, state.units]);
 
+  /** Guarda (o quita, con null) el representante de la obra. Solo el superadministrador. */
+  const setProjectRepresentative = useCallback(async (projectId: string, representative: ProjectRepresentative | null): Promise<void> => {
+    await simulatedLatency();
+    if (!state.projects.some((project) => project.id === projectId)) throw new Error(`Project not found: ${projectId}`);
+    await commit({ type: "SET_PROJECT_REPRESENTATIVE", projectId, representative });
+  }, [commit, state.projects]);
+
   /** Aplica las fechas de recepción a todas las unidades de la obra. Devuelve cuántas cambió. */
   const setProjectUnitDates = useCallback(async (projectId: string, changes: Partial<Pick<Unit, "provisionalDeliveryDate" | "municipalReceptionDate">>): Promise<number> => {
     await simulatedLatency();
@@ -553,6 +561,7 @@ export function useDataApi() {
     createUnit,
     updateUnit,
     setProjectUnitDates,
+    setProjectRepresentative,
     createCrew,
     createUser,
     updateUser,
@@ -563,6 +572,7 @@ export function useDataApi() {
     createUnit,
     updateUnit,
     setProjectUnitDates,
+    setProjectRepresentative,
     createUser,
     getCategories,
     getCrews,

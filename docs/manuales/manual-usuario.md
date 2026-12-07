@@ -148,6 +148,10 @@ Notas:
 
 Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
 
+## Representante de la obra
+
+En el detalle de cada requerimiento (tarjeta **Vivienda**) y en el calendario ves el **representante de la obra**: el contacto del edificio, condominio o comunidad para coordinar visitas. Lo registra el superadministrador.
+
 ## Calendario
 
 En **Calendario** ves las visitas y trabajos agendados de tu zona por día, semana o mes, y puedes agregarlos a tu calendario personal.
@@ -187,7 +191,7 @@ El superadministrador ve todas las zonas y **también es encargado zonal de toda
 | Estadísticas por zona | El mismo tablero del encargado zonal, para todas las zonas o una en particular (muestra su encargado). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
-| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez. |
+| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
 | Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
 | Calendario | El calendario del encargado zonal, con las visitas y trabajos de todas las zonas. |

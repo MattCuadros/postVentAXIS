@@ -19,6 +19,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi } from "@/data/api";
 import { useSession } from "@/data/session-context";
 import { useStaffScope } from "@/data/use-staff-scope";
+import { RepresentativeContact } from "@/components/admin/project-representative";
 import { useQuery } from "@/data/use-query";
 import { AGENDA_DURATION, agendaRange, buildAgenda, googleCalendarUrl, splitLocal, type AgendaItem } from "@/lib/calendar";
 import { formatDateAndTime, todayIso, unitLabel } from "@/lib/format";
@@ -278,6 +279,12 @@ function EventDetail({ item, unit, projects, users, crews }: EventDetailProps) {
           }
         />
         <DetailRow label="Equipo" value={crew ? `${crew.name} · ${crew.contactName}` : "Sin asignar"} />
+        {project?.representative && (
+          <div>
+            <dt className="text-xs font-bold text-ink-secondary">Representante de la obra</dt>
+            <dd><RepresentativeContact representative={project.representative} /></dd>
+          </div>
+        )}
       </dl>
       <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <a href={googleUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName({ variant: "secondary" })}>

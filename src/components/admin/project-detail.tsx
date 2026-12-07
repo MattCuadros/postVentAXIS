@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ProjectDatesForm } from "@/components/admin/project-dates-form";
+import { ProjectRepresentativeCard } from "@/components/admin/project-representative";
 import { UnitForm } from "@/components/admin/unit-form";
 import { UnitImporter } from "@/components/admin/unit-importer";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
@@ -77,6 +78,8 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       />
 
       {notice && <Notice tone="success" className="mt-5" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+
+      <ProjectRepresentativeCard project={project} canEdit={user.role === "ADMIN"} onSaved={setNotice} />
 
       {projectUnits.length === 0 ? (
         <div className="mt-6 rounded-lg border border-line-soft bg-surface p-8 text-center shadow-card">
