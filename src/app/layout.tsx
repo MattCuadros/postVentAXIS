@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { MaintenanceBanner } from "@/components/session/maintenance-banner";
 import { SessionProvider } from "@/data/session-context";
 import { DataProvider } from "@/data/store-context";
@@ -17,6 +18,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MaintenanceBanner />
           <SessionProvider>{children}</SessionProvider>
         </DataProvider>
+        {/* Vercel Web Analytics: visitas y páginas vistas, sin cookies ni datos personales. */}
+        <Analytics />
       </body>
     </html>
   );
