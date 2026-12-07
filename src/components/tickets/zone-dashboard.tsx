@@ -186,7 +186,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
       } else setEmailNotice({
         tone: "danger",
         text: result.reason === "RECHAZADO"
-          ? "No pudimos enviar a esa dirección. Revisa que sea un correo permitido (@axisdc.cl) e intenta de nuevo."
+          ? "No pudimos enviar a esa dirección. Revisa que el correo esté bien escrito e intenta de nuevo."
           : result.reason === "SIN_SESION"
             ? "Tu sesión no permite enviar el informe. Cierra sesión, vuelve a ingresar e intenta de nuevo."
             : "No pudimos conectar con el servicio de correo. Intenta de nuevo.",
@@ -223,7 +223,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
         <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={handleEmail} noValidate>
           <div className="min-w-0 flex-1">
             <label htmlFor="stats-recipients" className="mb-1 block text-sm font-bold text-ink">Enviar a</label>
-            <input id="stats-recipients" type="email" multiple list="stats-recent-recipients" placeholder="correo@axisdc.cl" value={recipientText} onChange={(event) => { setRecipientText(event.target.value); setRecipientError(""); }} aria-invalid={Boolean(recipientError)} aria-describedby={recipientError ? "stats-recipients-error" : undefined} className="min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
+            <input id="stats-recipients" type="email" multiple list="stats-recent-recipients" placeholder="nombre@empresa.cl" value={recipientText} onChange={(event) => { setRecipientText(event.target.value); setRecipientError(""); }} aria-invalid={Boolean(recipientError)} aria-describedby={recipientError ? "stats-recipients-error" : undefined} className="min-h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
             {user && <RecentRecipients userId={user.id} onLoad={setRecentRecipients} />}
             <datalist id="stats-recent-recipients">{recentRecipients.map((email) => <option key={email} value={email} />)}</datalist>
             {recipientError && <p id="stats-recipients-error" className="mt-1 text-sm text-danger">{recipientError}</p>}

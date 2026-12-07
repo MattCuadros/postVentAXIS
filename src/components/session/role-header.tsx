@@ -7,6 +7,7 @@ import { AxisLogo } from "@/components/brand/axis-logo";
 import { hasGoogleSession, signOutGoogle } from "@/data/google-auth";
 import { useSession } from "@/data/session-context";
 import { UserAvatar } from "@/components/session/user-avatar";
+import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { useDataContext } from "@/data/store-context";
 import { unitLabel } from "@/lib/format";
 import type { Role, User } from "@/types/domain";
@@ -21,7 +22,8 @@ const ROLE_HOME: Record<Role, string> = {
 /** Encabezado común a los tres roles: logo, nombre de la app y menú de usuario. */
 export function RoleHeader() {
   const router = useRouter();
-  const { user, setUser } = useSession();
+  // El encabezado siempre muestra a quien ingresó (aunque esté viendo la app como otro perfil).
+  const { realUser: user, setUser } = useSession();
   const { state, resetData, storageError, refreshRemote } = useDataContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -123,6 +125,8 @@ export function RoleHeader() {
         </div>
 
         {user && (
+          <div className="flex items-center gap-3">
+          <ViewAsSelect />
           <div ref={menuRef} className="relative">
             <button
               type="button"
@@ -188,8 +192,10 @@ export function RoleHeader() {
               </div>
             )}
           </div>
+          </div>
         )}
       </div>
+      <ViewAsBanner />
       {storageError && (
         <p role="alert" className="border-t border-warning/30 bg-warning/10 px-4 py-2 text-sm text-warning sm:px-6 lg:px-8">
           {storageError}

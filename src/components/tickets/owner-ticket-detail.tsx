@@ -39,7 +39,7 @@ interface OwnerTicketDetailProps {
 
 export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailProps) {
   const { isExampleTicket } = useExampleData();
-  const { user } = useSession();
+  const { user, actorId } = useSession();
   const api = useDataApi();
   const [notice, setNotice] = useState<string | null>(
     justCreated ? "Recibimos tu requerimiento. Te avisaremos cada avance." : null,
@@ -132,7 +132,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
           <TransitionActions
             ticket={ticket}
             role="PROPIETARIO"
-            userId={user.id}
+            userId={actorId ?? user.id}
             onDone={handleDone}
             commentCopy={COMMENT_COPY}
           />

@@ -88,7 +88,8 @@ type Errors = Partial<Record<keyof FormState, string>>;
  */
 export function NewTicketWizard() {
   const router = useRouter();
-  const { user } = useSession();
+  // En modo "propietario" del superadministrador, `user` es el titular y `actorId` quien actúa.
+  const { user, actorId } = useSession();
   const api = useDataApi();
   const userId = user?.id;
   const onBehalf = user?.role === "ADMIN";
@@ -174,8 +175,8 @@ export function NewTicketWizard() {
         categoryId: form.categoryId,
         room: form.room,
         description: form.description.trim(),
-        media: form.media.map((item) => ({ ...item, stage: "PROBLEMA", uploadedById: user.id, createdAt: now })),
-        createdById: user.id,
+        media: form.media.map((item) => ({ ...item, stage: "PROBLEMA", uploadedById: actorId ?? user.id, createdAt: now })),
+        createdById: actorId ?? user.id,
         encargadoId: null,
         crewId: null,
         visitDate: null,

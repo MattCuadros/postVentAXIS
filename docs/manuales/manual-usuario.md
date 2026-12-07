@@ -167,7 +167,7 @@ En **Estadísticas** tienes el tablero de tu zona:
 - Períodos: última semana, últimas 2 semanas, último mes, últimos 3 meses o todo el período.
 - Filtros por zona, tipo de obra, obra, origen de la falla, equipo y estado.
 - Indicadores (ingresados, abiertos, atrasados, cierres, días promedio a la visita y al cierre, esperando conformidad, no procede). Al presionar uno, la tabla muestra los requerimientos que lo componen.
-- **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a direcciones @axisdc.cl.
+- **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a cualquier dirección.
 
 ## Solicitudes de acceso
 
@@ -199,6 +199,10 @@ El superadministrador ve todas las zonas y **también es encargado zonal de toda
 | Indicadores de obra | La vista del administrador de obra, para todas las obras. |
 
 En el detalle de un requerimiento tienes las mismas acciones del encargado zonal (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
+
+## Ver la aplicación como otro perfil
+
+En el encabezado, **Ver como** te permite navegar como **Encargado zonal** (todas las zonas), **Administrador de obra** (todas las obras) o **Propietario** (eliges obra y unidad, y ves la app como su titular). Verás solo el menú y las pantallas de ese perfil, y una franja azul te recuerda en qué modo estás. Lo que hagas queda registrado a tu nombre. Para volver, elige **Superadministrador** o presiona **Volver a superadministrador**.
 
 ## Pasar una obra a datos reales
 
