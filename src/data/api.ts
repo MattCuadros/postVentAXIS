@@ -491,6 +491,14 @@ export function useDataApi() {
     return unit;
   }, [commit, state.projects, state.units]);
 
+  /** Aplica las fechas de recepción a todas las unidades de la obra. Devuelve cuántas cambió. */
+  const setProjectUnitDates = useCallback(async (projectId: string, changes: Partial<Pick<Unit, "provisionalDeliveryDate" | "municipalReceptionDate">>): Promise<number> => {
+    await simulatedLatency();
+    const count = state.units.filter((unit) => unit.projectId === projectId).length;
+    if (count > 0) await commit({ type: "SET_PROJECT_UNIT_DATES", projectId, changes });
+    return count;
+  }, [commit, state.units]);
+
   const createCrew = useCallback(async (input: CreateCrewInput): Promise<WorkCrew> => {
     await simulatedLatency();
     const crew: WorkCrew = { ...input, id: crypto.randomUUID() };
@@ -544,6 +552,7 @@ export function useDataApi() {
     createProject,
     createUnit,
     updateUnit,
+    setProjectUnitDates,
     createCrew,
     createUser,
     updateUser,
@@ -553,6 +562,7 @@ export function useDataApi() {
     createTicket,
     createUnit,
     updateUnit,
+    setProjectUnitDates,
     createUser,
     getCategories,
     getCrews,

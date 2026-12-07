@@ -187,7 +187,7 @@ El superadministrador ve todas las zonas y **también es encargado zonal de toda
 | Estadísticas por zona | El mismo tablero del encargado zonal, para todas las zonas o una en particular (muestra su encargado). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
-| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. |
+| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez. |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
 | Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
 | Calendario | El calendario del encargado zonal, con las visitas y trabajos de todas las zonas. |

@@ -46,6 +46,17 @@ export function unitDateWarnings(unit: { provisionalDeliveryDate: string | null;
   return warnings;
 }
 
+/** Fechas de recepción aplicadas a todas las unidades de una obra; vacía = no cambiar esa fecha. */
+export const projectDatesSchema = z
+  .object({
+    provisionalDeliveryDate: z.string().refine(isIsoDate, "La fecha debe ser válida."),
+    municipalReceptionDate: z.string().refine(isIsoDate, "La fecha debe ser válida."),
+  })
+  .refine((value) => value.provisionalDeliveryDate !== "" || value.municipalReceptionDate !== "", {
+    path: ["provisionalDeliveryDate"],
+    message: "Indica al menos una de las dos fechas.",
+  });
+
 function isIsoDate(value: string | null): boolean {
   if (value === null || value === "") return true;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

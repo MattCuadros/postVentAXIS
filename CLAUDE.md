@@ -128,7 +128,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Fechas de entrega por unidad
 
 - `Unit.provisionalDeliveryDate`, `Unit.municipalReceptionDate` y `Unit.deliveryDate` son fechas ISO opcionales; `deliveryDate` corresponde a la entrega a propietario o administrador según `ownerLabel(projectType)`.
-- Se editan en la ficha de cada unidad. En vistas, las fechas ausentes se muestran como «Pendiente». La obra no guarda fechas generales.
+- Se editan en la ficha de cada unidad. En vistas, las fechas ausentes se muestran como «Pendiente». La obra no guarda fechas generales, pero la recepción provisoria y la final municipal son de toda la obra: en el detalle de la obra, **"Fechas de la obra"** (`ProjectDatesForm`, `api.setProjectUnitDates`, acción `SET_PROJECT_UNIT_DATES`, `projectDatesSchema`) las aplica de una vez a todas sus unidades (campo vacío = no cambiar). La entrega a propietario/administrador sigue siendo por unidad.
 - La plantilla de importación ofrece «Fecha entrega a propietario», «Fecha Recepción Provisoria» y «Fecha Recepción Final Municipal»; acepta «Fecha entrega» como alias heredado. `document-import` deja las fechas sin valor porque la fecha de solicitud no acredita una entrega.
 - La ficha administrativa de obra y el detalle del requerimiento muestran las tres fechas. `ADMIN_OBRA` solo recibe agregados de recepción provisoria y municipal; no ve la entrega a propietario/administrador.
 - Las fechas deben ser ISO válidas. El orden incoherente genera un aviso en el formulario y no bloquea el guardado.
