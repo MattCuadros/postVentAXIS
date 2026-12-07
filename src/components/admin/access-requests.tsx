@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { hasGoogleSession } from "@/data/google-auth";
+import { notifyAccessRequestsChanged } from "@/data/use-pending-access-requests";
 import { formatShortDate } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
@@ -47,7 +48,11 @@ export function AccessRequests({
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(() => {
-    void loadRequests().then(setRequests);
+    void loadRequests().then((loaded) => {
+      setRequests(loaded);
+      // El distintivo del menú se recuenta con la lista al día.
+      notifyAccessRequestsChanged();
+    });
   }, []);
   useEffect(reload, [reload, refreshKey]);
 
