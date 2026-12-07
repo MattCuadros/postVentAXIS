@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ProjectDatesForm } from "@/components/admin/project-dates-form";
+import { ProjectRepresentativeCard } from "@/components/admin/project-representative";
 import { UnitForm } from "@/components/admin/unit-form";
 import { UnitImporter } from "@/components/admin/unit-importer";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
@@ -26,7 +28,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   const { data: units } = useQuery(api.getUnits);
   const { data: users } = useQuery(api.getUsers);
   const { data: tickets } = useQuery(api.getTickets);
-  const [dialog, setDialog] = useState<"add" | "import" | null>(null);
+  const [dialog, setDialog] = useState<"add" | "import" | "dates" | null>(null);
   const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
   const [responsiblesUnitId, setResponsiblesUnitId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,6 +70,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         }
         actions={
           <>
+            {projectUnits.length > 0 && <Button variant="secondary" onClick={() => setDialog("dates")}>Fechas de la obra</Button>}
             <Button variant="secondary" onClick={() => setDialog("import")}>Importar unidades (CSV)</Button>
             <Button onClick={() => setDialog("add")}>Agregar unidad</Button>
           </>
@@ -75,6 +78,8 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       />
 
       {notice && <Notice tone="success" className="mt-5" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+
+      <ProjectRepresentativeCard project={project} canEdit={user.role === "ADMIN"} onSaved={setNotice} />
 
       {projectUnits.length === 0 ? (
         <div className="mt-6 rounded-lg border border-line-soft bg-surface p-8 text-center shadow-card">
@@ -163,6 +168,20 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
           const target = projectUnits.find((item) => item.id === responsiblesUnitId);
           return target ? <UnitResponsibles unit={target} actingUser={user} /> : null;
         })()}
+      </Dialog>
+
+      <Dialog open={dialog === "dates"} title={`Fechas de recepción · ${project.name}`} onClose={() => setDialog(null)}>
+        {dialog === "dates" && (
+          <ProjectDatesForm
+            project={project}
+            units={projectUnits}
+            onCancel={() => setDialog(null)}
+            onSaved={(message) => {
+              setDialog(null);
+              setNotice(message);
+            }}
+          />
+        )}
       </Dialog>
 
       <Dialog open={dialog === "import"} title={`Importar unidades · ${project.name}`} onClose={() => setDialog(null)}>

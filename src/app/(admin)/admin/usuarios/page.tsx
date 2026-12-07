@@ -65,7 +65,7 @@ export default function UsuariosPage() {
   const listedUsers = (users ?? []).filter((user) => includeInactive || user.active);
   const visible = listedUsers
     .filter((user) => filter === "TODOS" || user.role === filter)
-    .filter((user) => !term || `${user.name} ${user.email}`.toLocaleLowerCase("es").includes(term))
+    .filter((user) => !term || `${user.name} ${user.email} ${detail(user)}`.toLocaleLowerCase("es").includes(term))
     .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
 
   function detail(user: User): string {
@@ -76,8 +76,15 @@ export default function UsuariosPage() {
     if (user.role === "ENCARGADO") {
       return zones?.filter((zone) => user.zoneIds.includes(zone.id)).map((zone) => zone.name).join(", ") || "Sin zonas";
     }
+    // Propietario: cada unidad con su obra ("Torre B 308 · Edificio Mirador Central").
     const owned = units?.filter((unit) => unit.ownerId === user.id) ?? [];
-    return owned.length === 0 ? "Sin vivienda asignada" : owned.map(unitLabel).join(", ");
+    if (owned.length === 0) return "Sin vivienda asignada";
+    return owned
+      .map((unit) => {
+        const project = projects?.find((item) => item.id === unit.projectId);
+        return project ? `${unitLabel(unit)} · ${project.name}` : unitLabel(unit);
+      })
+      .join(", ");
   }
 
   function openDialog(kind: DialogKind, user: User | null = null) {
@@ -156,7 +163,7 @@ export default function UsuariosPage() {
               label="Buscar"
               name="user-search"
               type="search"
-              placeholder="Nombre o correo"
+              placeholder="Nombre, correo u obra"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -181,7 +188,7 @@ export default function UsuariosPage() {
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Nombre</th>
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Contacto</th>
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Rol</th>
-                <th scope="col" className="py-4 pr-4 font-bold text-ink">Zonas o vivienda</th>
+                <th scope="col" className="py-4 pr-4 font-bold text-ink">Zonas, obras o vivienda</th>
                 <th scope="col" className="py-4 text-right font-bold text-ink">Acciones</th>
               </tr>
             </thead>

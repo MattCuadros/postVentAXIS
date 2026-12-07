@@ -87,6 +87,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
 | 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el encargado zonal también lista y cierra solicitudes. |
 | 0013_foto_de_perfil | users.avatar_url, update_my_avatar() y políticas de Storage para avatars/<uid>.jpg. |
+| 0016_representante_obra | Tabla project_representatives (contacto del edificio o comunidad), visible solo para superadministrador y encargado de la zona; load_state y sync_entities lo leen y guardan. |
 | 0015_encargado_solo_aprueba | El encargado zonal puede aprobar solicitudes (como propietario); rechazar queda solo para el superadministrador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |

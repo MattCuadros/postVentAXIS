@@ -1,5 +1,6 @@
 "use client";
 
+import { RepresentativeContact } from "@/components/admin/project-representative";
 import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
@@ -204,6 +205,10 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             <a href={mapsUrl(project.location)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-bold text-accent hover:underline">
               Ver obra en el mapa
             </a>
+            <div className="mt-3 border-t border-line-soft pt-3">
+              <p className="text-xs font-bold text-ink-secondary">Representante de la obra</p>
+              <RepresentativeContact representative={project.representative} className="mt-1" />
+            </div>
           </Panel>
 
           <Panel title="Equipo y fechas">

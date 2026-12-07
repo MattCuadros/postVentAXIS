@@ -13,6 +13,7 @@ import {
   zones,
 } from "@/mocks/data";
 import type {
+  ProjectRepresentative,
   Project,
   Ticket,
   TicketChanges,
@@ -109,6 +110,9 @@ export type DataAction =
   | { type: "CREATE_PROJECT"; project: Project }
   | { type: "CREATE_UNIT"; unit: Unit }
   | { type: "UPDATE_UNIT"; unitId: string; changes: Partial<Omit<Unit, "id">> }
+  | { type: "SET_PROJECT_REPRESENTATIVE"; projectId: string; representative: ProjectRepresentative | null }
+  /** Misma fecha de recepción para todas las unidades de la obra (las fechas siguen siendo por unidad). */
+  | { type: "SET_PROJECT_UNIT_DATES"; projectId: string; changes: Partial<Pick<Unit, "provisionalDeliveryDate" | "municipalReceptionDate">> }
   | { type: "CREATE_RESPONSIBLE"; responsible: UnitResponsible; actingUserId: string }
   | {
       type: "UPDATE_RESPONSIBLE";
@@ -276,6 +280,18 @@ export function reducer(state: DataState, action: DataAction): DataState {
       return { ...state, projects: [...state.projects, action.project] };
     case "CREATE_UNIT":
       return { ...state, units: [...state.units, action.unit] };
+    case "SET_PROJECT_REPRESENTATIVE":
+      return {
+        ...state,
+        projects: state.projects.map((project) => (project.id === action.projectId ? { ...project, representative: action.representative } : project)),
+      };
+
+    case "SET_PROJECT_UNIT_DATES":
+      return {
+        ...state,
+        units: state.units.map((unit) => (unit.projectId === action.projectId ? { ...unit, ...action.changes, id: unit.id } : unit)),
+      };
+
     case "UPDATE_UNIT":
       return {
         ...state,

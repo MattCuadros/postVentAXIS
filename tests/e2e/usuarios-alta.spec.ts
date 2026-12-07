@@ -36,3 +36,14 @@ test("editar tu propio usuario sigue sin permitir cambiarte el rol", async ({ pa
   await page.getByRole("row", { name: /Carolina Fuentes/ }).getByRole("button", { name: "Editar" }).click();
   await expect(page.getByLabel("Rol", { exact: true })).toBeDisabled();
 });
+
+test("en Usuarios, cada propietario muestra su unidad con la obra, y se puede buscar por obra", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  await page.goto("/admin/usuarios");
+  await page.getByRole("tab", { name: /Propietarios/ }).click();
+  await expect(page.getByRole("columnheader", { name: "Zonas, obras o vivienda" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Torre A 704 · Edificio Mirador Central" })).toBeVisible();
+  await page.getByPlaceholder("Nombre, correo u obra").fill("los robles");
+  await expect(page.getByRole("cell", { name: /Edificio Mirador Central/ })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: /Casa 12 · / })).toBeVisible();
+});

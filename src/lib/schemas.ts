@@ -21,6 +21,22 @@ export const projectSchema = z.object({
     .refine((value) => parseCoordinates(value) !== null, "No reconocemos esas coordenadas. Pega algo como -33.4489, -70.6693."),
 });
 
+/** Representante de la obra: nombre y al menos un medio de contacto (teléfono o correo). */
+export const representativeSchema = z
+  .object({
+    name: z.string().trim().min(2, "Escribe el nombre del representante.").max(120, "Usa como máximo 120 caracteres."),
+    role: z.string().trim().max(80, "Usa como máximo 80 caracteres."),
+    phone: z.string().trim().refine((value) => value === "" || normalizePhone(value) !== null, "Escribe un teléfono chileno de 9 dígitos, por ejemplo +56 9 1234 5678."),
+    email: z.string().trim().toLowerCase().refine((value) => value === "" || z.string().email().safeParse(value).success, "Escribe un correo válido."),
+  })
+  .refine((value) => value.phone !== "" || value.email !== "", { path: ["phone"], message: "Indica al menos un teléfono o un correo." })
+  .transform((value) => ({
+    name: value.name,
+    role: value.role || null,
+    phone: value.phone ? normalizePhone(value.phone) : null,
+    email: value.email || null,
+  }));
+
 export const unitSchema = z
   .object({
     type: z.enum(["DEPARTAMENTO", "CASA", "LOCAL", "OFICINA", "RECINTO", "SECTOR"]),
@@ -45,6 +61,17 @@ export function unitDateWarnings(unit: { provisionalDeliveryDate: string | null;
   if (unit.deliveryDate && unit.municipalReceptionDate && unit.deliveryDate < unit.municipalReceptionDate) warnings.push("La entrega es anterior a la recepción final municipal.");
   return warnings;
 }
+
+/** Fechas de recepción aplicadas a todas las unidades de una obra; vacía = no cambiar esa fecha. */
+export const projectDatesSchema = z
+  .object({
+    provisionalDeliveryDate: z.string().refine(isIsoDate, "La fecha debe ser válida."),
+    municipalReceptionDate: z.string().refine(isIsoDate, "La fecha debe ser válida."),
+  })
+  .refine((value) => value.provisionalDeliveryDate !== "" || value.municipalReceptionDate !== "", {
+    path: ["provisionalDeliveryDate"],
+    message: "Indica al menos una de las dos fechas.",
+  });
 
 function isIsoDate(value: string | null): boolean {
   if (value === null || value === "") return true;

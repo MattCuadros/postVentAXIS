@@ -51,6 +51,15 @@ export interface User {
   avatarUrl?: string | null;
 }
 
+/** Contacto del edificio, condominio o comunidad para coordinar visitas o recibir requerimientos. */
+export interface ProjectRepresentative {
+  name: string;
+  /** Cargo o calidad: "Administrador del edificio", "Presidente del comité", "Conserje"… */
+  role: string | null;
+  phone: string | null;
+  email: string | null;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -61,6 +70,8 @@ export interface Project {
   address: string;
   commune: string;
   location: GeoPoint;
+  /** Solo lo ven el superadministrador y el encargado de la zona (tabla aparte en Supabase, 0016). */
+  representative?: ProjectRepresentative | null;
 }
 
 export interface Unit {

@@ -43,7 +43,8 @@ export const users: User[] = [
 ];
 
 export const projects: Project[] = [
-  { id: "p-mirador", name: "Edificio Mirador Central", code: "MIR", type: "HABITACIONAL_ALTURA", zoneId: "z-centro", address: "Av. Ejemplo 1234", commune: "Santiago", location: { lat: -33.4489, lng: -70.6693 } },
+  { id: "p-mirador", name: "Edificio Mirador Central", code: "MIR", type: "HABITACIONAL_ALTURA", zoneId: "z-centro", address: "Av. Ejemplo 1234", commune: "Santiago", location: { lat: -33.4489, lng: -70.6693 },
+    representative: { name: "Patricia Lagos", role: "Administradora del edificio", phone: "+56 9 5555 1212", email: "administracion@mirador-demo.cl" } },
   { id: "p-altobulnes", name: "Alto Bulnes III", code: "AB3", type: "HABITACIONAL_EXTENSION", zoneId: "z-austral", address: "Av. Bulnes 3200", commune: "Punta Arenas", location: { lat: -53.1395, lng: -70.9138 } },
   { id: "p-bosque", name: "Condominio Los Robles", code: "ROB", type: "HABITACIONAL_EXTENSION", zoneId: "z-sur", address: "Camino Demo 567", commune: "Puerto Montt", location: { lat: -41.4693, lng: -72.9424 } },
   { id: "p-retail", name: "Centro Comercial Demo", code: "CCD", type: "RETAIL", zoneId: "z-centro", address: "Av. Comercio 450", commune: "Santiago", location: { lat: -33.445, lng: -70.66 } },
