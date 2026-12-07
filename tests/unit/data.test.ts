@@ -73,4 +73,17 @@ describe("indicadores del administrador de obra", () => {
     expect(insights.total).toBe(scoped.length);
     expect(insights.byCrewType.INTERNO.handled + insights.byCrewType.SUBCONTRATO.handled).toBe(scoped.filter((ticket) => ticket.crewId).length);
   });
+
+  it("calcula los días de cierre por origen y las unidades con fallas repetidas", () => {
+    const state = createSeedState();
+    const scoped = ticketsOfProjects(state.tickets, state.units, ["p-mirador"], "TODO");
+    const insights = computeProjectInsights({ tickets: scoped, units: state.units, categories: state.categories, crews: state.crews, history: state.statusHistory });
+    const closedCount = scoped.filter((ticket) => ticket.status === "CERRADO").length;
+    // Cada cerrado aparece en exactamente un origen, y el promedio va de más lento a más rápido.
+    expect(insights.closeDaysByCategory.reduce((sum, row) => sum + Number(row.label.match(/\((\d+) cerrados?\)/)?.[1] ?? 0), 0)).toBe(closedCount);
+    expect(insights.closeDaysByCategory.map((row) => row.count)).toEqual(insights.closeDaysByCategory.map((row) => row.count).toSorted((a, b) => b - a));
+    // Torre A 704 (un-1) tiene más de un requerimiento en los datos de ejemplo.
+    expect(insights.repeatUnits.find((row) => row.label === "Torre A 704")?.count).toBeGreaterThanOrEqual(2);
+    expect(insights.repeatUnits.every((row) => row.count >= 2)).toBe(true);
+  });
 });
