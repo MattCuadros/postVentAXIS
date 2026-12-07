@@ -58,6 +58,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | /registro | Crear cuenta con correo y contraseña (Supabase Auth); el enlace de confirmación lleva a la solicitud de acceso. |
 | /restablecer | Recuperar la contraseña con un enlace al correo. |
 | /encargado/solicitudes | El encargado zonal da de alta solicitudes como propietario. |
+| /admin/nuevo-requerimiento, /admin/calendario, /admin/documentos, /admin/indicadores-obra | Fase 3: el superadministrador hace lo de los demás perfiles (y es encargado zonal de todas las zonas) desde su sección. |
 | /perfil | Mi perfil: datos, foto de perfil y cambio de teléfono con código al correo (todos los perfiles). |
 | GET /api/verification/config | Indica si la verificación por código está disponible. |
 | POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |

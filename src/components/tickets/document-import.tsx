@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi, type ImportResult } from "@/data/api";
 import { saveDocumentFile } from "@/data/document-store";
 import { useSession } from "@/data/session-context";
+import { useStaffScope } from "@/data/use-staff-scope";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
 import { extractDocument, isImageFile, isPdfFile, previewFirstPage, type ExtractProgress } from "@/lib/document-import/extract";
@@ -45,7 +46,7 @@ interface LoadedDocument {
 export function DocumentImport() {
   const { user } = useSession();
   const api = useDataApi();
-  const zoneIds = user?.zoneIds;
+  const { zoneIds, ticketBase, home } = useStaffScope();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: projects } = useQuery(api.getProjects);
@@ -355,7 +356,7 @@ export function DocumentImport() {
           <ul className="mt-4 flex flex-col gap-2">
             {step.results.map(({ ticket, mode }) => (
               <li key={ticket.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-line-soft bg-surface px-4 py-3 shadow-card">
-                <Link href={`/encargado/tickets/${ticket.id}`} className="font-bold text-accent hover:underline">{ticket.folio}</Link>
+                <Link href={`${ticketBase}/${ticket.id}`} className="font-bold text-accent hover:underline">{ticket.folio}</Link>
                 <StatusBadge status={ticket.status} />
                 <span className="text-sm text-ink-secondary">
                   {mode === "create" ? "Creado" : mode === "advance" ? "Avanzado" : "Documento adjuntado"} · {ticket.room}
@@ -365,7 +366,7 @@ export function DocumentImport() {
           </ul>
           <div className="mt-5 flex gap-3">
             <Button onClick={reset}>Cargar otro documento</Button>
-            <Link href="/encargado" className={buttonClassName({ variant: "secondary" })}>Ir a la bandeja</Link>
+            <Link href={home} className={buttonClassName({ variant: "secondary" })}>Ir a la bandeja</Link>
           </div>
         </div>
       )}

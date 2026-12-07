@@ -179,7 +179,7 @@ En **Indicadores de obra** ves, en modo solo lectura, las fallas de tus obras (i
 
 # 7. Superadministrador
 
-El superadministrador ve todas las zonas.
+El superadministrador ve todas las zonas y **también es encargado zonal de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
 
 | Sección | Qué permite |
 |---|---|
@@ -189,6 +189,21 @@ El superadministrador ve todas las zonas.
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
 | Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
+| Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
+| Calendario | El calendario del encargado zonal, con las visitas y trabajos de todas las zonas. |
+| Cargar documento | La carga de correos, OI, OT o informes del encargado zonal, para cualquier zona. |
+| Indicadores de obra | La vista del administrador de obra, para todas las obras. |
+
+En el detalle de un requerimiento tienes las mismas acciones del encargado zonal (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
+
+## Registrar la conformidad del propietario
+
+Cuando un requerimiento está en **Esperando conformidad** y el propietario respondió fuera de la aplicación (acta firmada, correo o llamada), puedes registrar su respuesta:
+
+- **Registrar conformidad del propietario:** cierra el requerimiento.
+- **Registrar que no está conforme:** vuelve a Trabajo programado para reprogramarlo.
+
+En ambos casos debes indicar cómo respondió el propietario; queda en el historial que lo registraste tú. El encargado zonal no tiene esta opción.
 
 ## Solicitudes de acceso
 

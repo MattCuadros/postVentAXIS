@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canTransition, MAIN_FLOW, TRANSITIONS } from "@/lib/ticket-status";
+import { availableTransitions, canTransition, MAIN_FLOW, requiresOwnerAction, TRANSITIONS } from "@/lib/ticket-status";
 
 describe("ticket status flow", () => {
   it("ordena la visita inspectiva antes de asignar el equipo", () => {
@@ -28,5 +28,23 @@ describe("ticket status flow", () => {
     expect(canTransition("ASIGNADO", "VISITA_INSPECTIVA", "ENCARGADO")).toBe(false);
     expect(TRANSITIONS.ASIGNADO).toHaveLength(1);
     expect(TRANSITIONS.ASIGNADO[0].to).toBe("PROGRAMADO");
+  });
+
+  it("el superadministrador registra la respuesta del propietario; el encargado no", () => {
+    expect(availableTransitions("EN_RECEPCION", "ADMIN").map((t) => [t.to, t.requiresComment])).toEqual([
+      ["CERRADO", true],
+      ["PROGRAMADO", true],
+    ]);
+    expect(canTransition("EN_RECEPCION", "CERRADO", "ENCARGADO")).toBe(false);
+    expect(canTransition("EN_RECEPCION", "CERRADO", "PROPIETARIO")).toBe(true);
+    expect(requiresOwnerAction("EN_RECEPCION")).toBe(true);
+  });
+
+  it("el superadministrador puede todo lo que hace el encargado", () => {
+    for (const [from, transitions] of Object.entries(TRANSITIONS)) {
+      for (const transition of transitions.filter((t) => t.roles.includes("ENCARGADO"))) {
+        expect(canTransition(from as keyof typeof TRANSITIONS, transition.to, "ADMIN")).toBe(true);
+      }
+    }
   });
 });

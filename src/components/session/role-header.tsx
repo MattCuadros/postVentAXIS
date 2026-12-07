@@ -84,7 +84,8 @@ export function RoleHeader() {
   }
 
   function subtitle(current: User): string {
-    if (current.role === "ADMIN") return "Superadministrador · Todas las zonas";
+    // El superadministrador también es encargado zonal de todas las zonas (puede hacer lo mismo).
+    if (current.role === "ADMIN") return "Superadministrador · Encargado zonal de todas las zonas";
     if (current.role === "ADMIN_OBRA") {
       const names = state.projects.filter((project) => current.projectIds.includes(project.id)).map((project) => project.name);
       return ["Administrador de obra", ...names].join(" · ");

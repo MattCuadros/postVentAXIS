@@ -86,6 +86,27 @@ const FORMS: Partial<Record<TicketStatus, FormSpec>> = {
   },
 };
 
+/** Respuesta del propietario registrada por el superadministrador (desde "Esperando conformidad"). */
+const OWNER_RESPONSE_FORMS: Partial<Record<TicketStatus, FormSpec>> = {
+  CERRADO: {
+    title: "Registrar conformidad del propietario",
+    description: "Úsalo cuando el propietario dio su conformidad fuera de la app. El requerimiento se cierra y queda en el historial que lo registraste tú.",
+    comment: { label: "Cómo dio su conformidad", required: true, placeholder: "Ej.: acta de recepción firmada el 05-12, o correo del 04-12." },
+    submitLabel: "Registrar conformidad",
+  },
+  PROGRAMADO: {
+    title: "Registrar que no está conforme",
+    description: "El requerimiento vuelve a Trabajo programado con la fecha anterior, para reprogramarlo.",
+    comment: { label: "Motivo del propietario", required: true, placeholder: "Qué no quedó bien, según el propietario." },
+    submitLabel: "Registrar no conformidad",
+  },
+};
+
+/** Formulario de una transición: depende del estado de origen y del de destino. */
+function formFor(from: TicketStatus, to: TicketStatus): FormSpec | undefined {
+  return from === "EN_RECEPCION" ? OWNER_RESPONSE_FORMS[to] : FORMS[to];
+}
+
 const CREW_TYPE_LABEL: Record<WorkCrewType, string> = {
   INTERNO: "Cuadrilla interna",
   SUBCONTRATO: "Subcontrato",
@@ -176,7 +197,7 @@ export function StaffActions({
 
   if (transitions.length === 0 && !canMarkSpecial && !canScheduleVisit) return null;
 
-  const spec = open ? FORMS[open.to] : undefined;
+  const spec = open ? formFor(ticket.status, open.to) : undefined;
 
   return (
     <>
@@ -196,7 +217,7 @@ export function StaffActions({
               size="lg"
               variant={transition.to === "NO_PROCEDE" ? "danger" : index === 0 ? "primary" : "secondary"}
               disabled={busy}
-              onClick={() => (FORMS[transition.to] ? setOpen(transition) : void run(transition))}
+              onClick={() => (formFor(ticket.status, transition.to) ? setOpen(transition) : void run(transition))}
             >
               {running === transition && !open ? "Guardando…" : transition.action}
             </Button>

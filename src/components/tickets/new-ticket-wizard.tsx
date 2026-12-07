@@ -81,11 +81,18 @@ interface FormState {
 
 type Errors = Partial<Record<keyof FormState, string>>;
 
+/**
+ * Ingreso de un requerimiento. El propietario elige entre sus viviendas; el superadministrador
+ * (`ADMIN`) puede ingresarlo a nombre de cualquier unidad (por ejemplo, un aviso por teléfono):
+ * elige obra y unidad, y el historial registra que lo ingresó él.
+ */
 export function NewTicketWizard() {
   const router = useRouter();
   const { user } = useSession();
   const api = useDataApi();
   const userId = user?.id;
+  const onBehalf = user?.role === "ADMIN";
+  const backHref = onBehalf ? "/admin/requerimientos" : "/propietario";
   const agentDraft = useSyncExternalStore(
     subscribeToAgentDraft,
     getAgentDraftSnapshot,
@@ -93,8 +100,10 @@ export function NewTicketWizard() {
   );
 
   const { data: units } = useQuery(
-    useCallback(async (): Promise<Unit[]> => (userId ? api.getUnitsForUser(userId) : []), [api, userId]),
+    useCallback(async (): Promise<Unit[]> => (!userId ? [] : onBehalf ? api.getUnits() : api.getUnitsForUser(userId)), [api, userId, onBehalf]),
   );
+  const { data: users } = useQuery(useCallback(async () => (onBehalf ? api.getUsers() : []), [api, onBehalf]));
+  const [projectChoice, setProjectChoice] = useState("");
   const { data: projects } = useQuery(api.getProjects);
   const { data: categories } = useQuery(api.getCategories);
   const { data: responsibles } = useQuery(api.getUnitResponsibles);
@@ -117,6 +126,10 @@ export function NewTicketWizard() {
 
   // Con una sola vivienda no hace falta elegir: se preselecciona.
   const unitId = form.unitId || (units?.length === 1 ? units[0].id : "");
+  const projectId = onBehalf ? projectChoice || (units?.find((item) => item.id === unitId)?.projectId ?? "") : "";
+  const projectsWithUnits = (projects ?? []).filter((item) => units?.some((candidate) => candidate.projectId === item.id)).toSorted((a, b) => a.name.localeCompare(b.name, "es"));
+  const projectUnits = (units ?? []).filter((item) => item.projectId === projectId);
+  const ownerName = (target: Unit | undefined) => (target?.ownerId ? users?.find((item) => item.id === target.ownerId)?.name ?? "Propietario registrado" : "Sin propietario");
   const unit = units?.find((item) => item.id === unitId);
   const project = projects?.find((item) => item.id === unit?.projectId);
   const category = categories?.find((item) => item.id === form.categoryId);
@@ -170,7 +183,7 @@ export function NewTicketWizard() {
         rejectionReason: null,
       });
       clearAgentDraft();
-      router.replace(`/propietario/tickets/${ticket.id}?creado=1`);
+      router.replace(onBehalf ? `/admin/requerimientos/${ticket.id}` : `/propietario/tickets/${ticket.id}?creado=1`);
     } catch (error) {
       setSubmitError(remoteSyncMessage(error) ?? "No pudimos enviar tu requerimiento. Intenta nuevamente.");
       setSubmitting(false);
@@ -184,7 +197,7 @@ export function NewTicketWizard() {
       <header className="-mx-4 -mt-6 border-b border-line-soft bg-surface px-4 pb-4 pt-4 sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-3">
           {step === 0 ? (
-            <Link href="/propietario" aria-label="Volver a mis requerimientos" onClick={clearAgentDraft} className="flex h-9 w-9 items-center justify-center rounded-md text-accent hover:bg-accent-soft">
+            <Link href={backHref} aria-label={onBehalf ? "Volver a requerimientos" : "Volver a mis requerimientos"} onClick={clearAgentDraft} className="flex h-9 w-9 items-center justify-center rounded-md text-accent hover:bg-accent-soft">
               <ChevronLeftIcon />
             </Link>
           ) : (
@@ -208,7 +221,38 @@ export function NewTicketWizard() {
       <section className="pt-6" aria-live="polite">
         {step === 0 && (
           <StepBody title="¿Dónde está el problema?">
-            {units === undefined ? (
+            {onBehalf ? (
+              units === undefined || projects === undefined ? (
+                <Loading />
+              ) : (
+                <div className="flex flex-col gap-4">
+                  <p className="rounded-md bg-accent-soft p-3 text-sm text-ink">
+                    Ingresas este requerimiento a nombre de la unidad (por ejemplo, un aviso por teléfono o correo). El historial registra que lo ingresaste tú.
+                  </p>
+                  <Select
+                    label="Obra"
+                    name="project"
+                    value={projectId}
+                    onChange={(event) => {
+                      setProjectChoice(event.target.value);
+                      update("unitId", "");
+                    }}
+                  >
+                    <option value="" disabled>Selecciona la obra</option>
+                    {projectsWithUnits.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </Select>
+                  <Select label="Unidad" name="unit" value={unitId} error={errors.unitId} disabled={!projectId} onChange={(event) => update("unitId", event.target.value)}>
+                    <option value="" disabled>{projectId ? "Selecciona la unidad" : "Primero elige la obra"}</option>
+                    {projectUnits.map((item) => <option key={item.id} value={item.id}>{unitLabel(item)}</option>)}
+                  </Select>
+                  {unit && (
+                    <p className={cn("text-sm", unit.ownerId ? "text-ink-secondary" : "text-ink-meta")}>
+                      {unit.ownerId ? `Titular: ${ownerName(unit)}` : "Sin propietario"}
+                    </p>
+                  )}
+                </div>
+              )
+            ) : units === undefined ? (
               <Loading />
             ) : units.length === 0 ? (
               <p className="text-sm text-ink-secondary">

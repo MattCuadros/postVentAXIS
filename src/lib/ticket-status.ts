@@ -75,6 +75,10 @@ export const TRANSITIONS: Record<TicketStatus, Transition[]> = {
   EN_RECEPCION: [
     { to: "CERRADO", roles: ["PROPIETARIO"], action: "Recibir conforme", requiresComment: false },
     { to: "PROGRAMADO", roles: ["PROPIETARIO"], action: "No estoy conforme", requiresComment: true },
+    // El superadministrador registra la respuesta que el propietario dio fuera de la app (acta
+    // firmada, correo, llamada), dejando constancia de cómo la dio.
+    { to: "CERRADO", roles: ["ADMIN"], action: "Registrar conformidad del propietario", requiresComment: true },
+    { to: "PROGRAMADO", roles: ["ADMIN"], action: "Registrar que no está conforme", requiresComment: true },
   ],
   CERRADO: [],
   NO_PROCEDE: [],
