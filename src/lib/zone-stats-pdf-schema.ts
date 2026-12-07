@@ -3,7 +3,7 @@ import { STATS_PERIODS } from "@/lib/zone-stats";
 import { STATUS_LABEL } from "@/lib/ticket-status";
 
 const labelCount = z.object({ id: z.string().max(180), label: z.string().max(180), count: z.number().int().nonnegative().max(100_000) });
-const row = z.object({ folio: z.string().max(60), unit: z.string().max(100), days: z.number().nonnegative().max(100_000), status: z.enum(Object.keys(STATUS_LABEL) as [keyof typeof STATUS_LABEL, ...(keyof typeof STATUS_LABEL)[]]) });
+const row = z.object({ folio: z.string().max(60), project: z.string().max(180), unit: z.string().max(100), category: z.string().max(180), createdAt: z.string().max(40), days: z.number().nonnegative().max(100_000), status: z.enum(Object.keys(STATUS_LABEL) as [keyof typeof STATUS_LABEL, ...(keyof typeof STATUS_LABEL)[]]) });
 export const reportPdfContextSchema = z.object({
   encargado: z.string().max(180),
   filters: z.object({ period: z.enum(STATS_PERIODS), zoneId: z.string().max(100), projectId: z.string().max(100), categoryId: z.string().max(100), crewId: z.string().max(100), status: z.enum(["TODOS", "ABIERTOS", "CERRADOS", "NO_PROCEDE", "CASOS_ESPECIALES"]) }),

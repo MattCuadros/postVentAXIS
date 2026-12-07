@@ -8,7 +8,7 @@ import { POST } from "@/app/api/reports/pdf/route";
 describe("informe PDF de estadísticas", () => {
   it("produce un PDF válido sin datos personales de propietarios", async () => {
     const stats = computeZoneStats({ ...DEFAULT_FILTERS, period: "TODO" }, { tickets, history: statusHistory, units, projects, categories, crews }, new Date("2026-10-05T12:00:00Z"));
-    const payload = reportPdfContextSchema.parse({ encargado: users[1].name, filters: { ...DEFAULT_FILTERS, period: "TODO" }, filterNames: { zone: zones[0].name, project: "Todas", category: "Todos", crew: "Todos" }, stats: { ...stats, start: stats.start?.toISOString() ?? null, end: stats.end.toISOString(), rows: stats.rows.map((item) => ({ folio: item.ticket.folio, unit: item.unit?.number ?? "Sin unidad", days: item.days, status: item.ticket.status })) } });
+    const payload = reportPdfContextSchema.parse({ encargado: users[1].name, filters: { ...DEFAULT_FILTERS, period: "TODO" }, filterNames: { zone: zones[0].name, project: "Todas", category: "Todos", crew: "Todos" }, stats: { ...stats, start: stats.start?.toISOString() ?? null, end: stats.end.toISOString(), rows: stats.rows.map((item) => ({ folio: item.ticket.folio, project: item.project, unit: item.unit?.number ?? "Sin unidad", category: item.category, createdAt: item.ticket.createdAt, days: item.days, status: item.ticket.status })) } });
     const response = await POST(new Request("http://localhost/api/reports/pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }));
     const bytes = new Uint8Array(await response.arrayBuffer());
     expect(response.status).toBe(200);
