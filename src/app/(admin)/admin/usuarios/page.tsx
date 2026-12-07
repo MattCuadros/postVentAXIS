@@ -69,7 +69,7 @@ export default function UsuariosPage() {
     .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
 
   function detail(user: User): string {
-    if (user.role === "ADMIN") return "Todas las zonas";
+    if (user.role === "ADMIN") return "Encargado zonal de todas las zonas";
     if (user.role === "ADMIN_OBRA") {
       return projects?.filter((project) => user.projectIds.includes(project.id)).map((project) => project.name).join(", ") || "Sin obras";
     }

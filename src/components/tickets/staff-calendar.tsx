@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi } from "@/data/api";
 import { useSession } from "@/data/session-context";
+import { useStaffScope } from "@/data/use-staff-scope";
 import { useQuery } from "@/data/use-query";
 import { AGENDA_DURATION, agendaRange, buildAgenda, googleCalendarUrl, splitLocal, type AgendaItem } from "@/lib/calendar";
 import { formatDateAndTime, todayIso, unitLabel } from "@/lib/format";
@@ -37,7 +38,7 @@ function subscribeToViewport(onChange: () => void): () => void {
 export function StaffCalendar() {
   const { user } = useSession();
   const api = useDataApi();
-  const zoneIds = user?.zoneIds;
+  const { zoneIds, isAdmin } = useStaffScope();
   const isMobile = useSyncExternalStore(
     subscribeToViewport,
     () => window.matchMedia("(max-width: 767px)").matches,
@@ -133,7 +134,7 @@ export function StaffCalendar() {
     <div className="pb-8">
       <PageHeader
         title="Calendario"
-        subtitle="Visitas inspectivas y trabajos programados de tus zonas. Arrastra un evento pendiente para reagendarlo."
+        subtitle={`Visitas inspectivas y trabajos programados de ${isAdmin ? "todas las zonas" : "tus zonas"}. Arrastra un evento pendiente para reagendarlo.`}
         actions={
           <div className="w-full sm:w-64">
             <Select label="Obra" name="calendar-project" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)}>
@@ -239,6 +240,7 @@ interface EventDetailProps {
 }
 
 function EventDetail({ item, unit, projects, users, crews }: EventDetailProps) {
+  const { ticketBase } = useStaffScope();
   const ticket = item.ticket;
   const project = projects.find((candidate) => candidate.id === unit?.projectId);
   const owner = users.find((candidate) => candidate.id === unit?.ownerId);
@@ -281,7 +283,7 @@ function EventDetail({ item, unit, projects, users, crews }: EventDetailProps) {
         <a href={googleUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName({ variant: "secondary" })}>
           Agregar a Google Calendar
         </a>
-        <Link href={`/encargado/tickets/${ticket.id}`} className={buttonClassName()}>
+        <Link href={`${ticketBase}/${ticket.id}`} className={buttonClassName()}>
           Ver requerimiento
         </Link>
       </div>

@@ -43,19 +43,23 @@ export function ProjectInsightsView() {
   const [period, setPeriod] = useState<Period>("TODO");
   const [includeExamples, setIncludeExamples] = useIncludeExamples();
 
+  // El superadministrador ve los indicadores de cualquier obra; el administrador de obra, solo las suyas.
+  const isAdmin = user?.role === "ADMIN";
   const myProjects = useMemo(
-    () => (projects ?? []).filter((project) => user?.projectIds.includes(project.id)),
-    [projects, user],
+    () => (projects ?? []).filter((project) => isAdmin || user?.projectIds.includes(project.id)),
+    [projects, user, isAdmin],
   );
 
   const insights = useMemo(() => {
     if (!tickets || !units || !categories || !crews || !history || !user) return undefined;
-    const scope = projectFilter ? [projectFilter] : user.projectIds;
+    const scope = projectFilter ? [projectFilter] : myProjects.map((project) => project.id);
     const scoped = ticketsOfProjects(ticketsForStats(tickets, includeExamples), units, scope, period);
     return computeProjectInsights({ tickets: scoped, units, categories, crews, history });
-  }, [ticketsForStats, tickets, units, categories, crews, history, user, projectFilter, period, includeExamples]);
+  }, [ticketsForStats, tickets, units, categories, crews, history, user, projectFilter, period, includeExamples, myProjects]);
 
-  const subtitle = myProjects.length === 0
+  const subtitle = isAdmin
+    ? "Vista del administrador de obra, para todas las obras. Sin datos personales de propietarios."
+    : myProjects.length === 0
     ? "No tienes obras asignadas. Pide al administrador que te asigne tus obras."
     : `Solo lectura · ${myProjects.map((project) => project.name).join(", ")}`;
   const personRole = projectFilter
