@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Vercel Web Analytics e informe PDF con tabla y gráficos",
-      "inicio": "2026-12-08T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-07T16:19:48.142Z",
+    "completadoEn": "2026-12-07T17:48:24.178Z",
     "novedades": [
-      "Corrección del envío del informe por correo"
+      "Vercel Web Analytics e informe PDF con tabla y gráficos"
     ]
   }
 }
