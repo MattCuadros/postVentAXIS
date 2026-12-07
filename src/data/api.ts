@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { isRemoteSession, planSync, pushSync } from "@/data/remote";
+import { isRemoteSession, planPromotion, planSync, pushSync, RemoteSyncError, type PromotionSummary } from "@/data/remote";
 import { applyTransition, reducer, type DataAction } from "@/data/store";
 import { useDataContext } from "@/data/store-context";
 import { delay } from "@/lib/delay";
@@ -492,6 +492,21 @@ export function useDataApi() {
     return unit;
   }, [commit, state.projects, state.units]);
 
+  /**
+   * Pasa a datos reales (Supabase) una obra que hoy está solo en este navegador, con sus unidades,
+   * propietarios, responsables y requerimientos. Requiere sesión real del superadministrador.
+   */
+  const promoteProject = useCallback(async (projectId: string): Promise<PromotionSummary> => {
+    const current = latest.current;
+    if (!isRemoteSession(current)) throw new RemoteSyncError("SIN_PERMISO", "sin sesión real");
+    const { pending, summary } = planPromotion(current, projectId);
+    if (pending) {
+      await pushSync(pending);
+      await refreshRemote();
+    }
+    return summary;
+  }, [refreshRemote]);
+
   /** Guarda (o quita, con null) el representante de la obra. Solo el superadministrador. */
   const setProjectRepresentative = useCallback(async (projectId: string, representative: ProjectRepresentative | null): Promise<void> => {
     await simulatedLatency();
@@ -562,6 +577,7 @@ export function useDataApi() {
     updateUnit,
     setProjectUnitDates,
     setProjectRepresentative,
+    promoteProject,
     createCrew,
     createUser,
     updateUser,
@@ -573,6 +589,7 @@ export function useDataApi() {
     updateUnit,
     setProjectUnitDates,
     setProjectRepresentative,
+    promoteProject,
     createUser,
     getCategories,
     getCrews,

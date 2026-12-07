@@ -13,7 +13,9 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ContentSkeleton } from "@/components/ui/skeleton";
 import { useDataApi } from "@/data/api";
+import { remoteSyncMessage } from "@/data/remote";
 import { useSession } from "@/data/session-context";
+import { useExampleData } from "@/data/use-example-data";
 import { useQuery } from "@/data/use-query";
 import { formatLongDate, unitLabel } from "@/lib/format";
 import { formatCoordinates, mapsUrl } from "@/lib/geo";
@@ -32,6 +34,9 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   const [editingUnitId, setEditingUnitId] = useState<string | null>(null);
   const [responsiblesUnitId, setResponsiblesUnitId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { isExampleProject } = useExampleData();
+  const [promoting, setPromoting] = useState(false);
+  const [promoteError, setPromoteError] = useState<string | null>(null);
 
   if (projects === undefined || user === null) return <ContentSkeleton label="Cargando obra…" />;
 
@@ -78,6 +83,48 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       />
 
       {notice && <Notice tone="success" className="mt-5" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+
+      {user.role === "ADMIN" && isExampleProject(project.id) && (
+        <section aria-label="Obra solo en este navegador" className="mt-5 rounded-lg border border-line-soft bg-surface p-5 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-2xl">
+              <p className="font-bold text-ink">Esta obra está solo en este navegador</p>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Por eso aparece como Ejemplo y no la ven los encargados ni suma en estadísticas. Pásala a datos reales para guardarla en el servidor con sus unidades, propietarios, responsables y requerimientos.
+              </p>
+            </div>
+            <Button
+              disabled={promoting}
+              onClick={async () => {
+                if (!window.confirm(`¿Pasar ${project.name} a datos reales? Se guardan en el servidor la obra, sus ${projectUnits.length} unidades y sus propietarios, y la verán los encargados de ${zone?.name ?? "la zona"}.`)) return;
+                setPromoting(true);
+                setPromoteError(null);
+                try {
+                  const summary = await api.promoteProject(project.id);
+                  setNotice(
+                    `${project.name} ya es una obra real: ${summary.units} ${summary.units === 1 ? "unidad" : "unidades"}, ${summary.owners} ${summary.owners === 1 ? "propietario" : "propietarios"}` +
+                      (summary.responsibles > 0 ? `, ${summary.responsibles} ${summary.responsibles === 1 ? "responsable" : "responsables"}` : "") +
+                      (summary.tickets > 0 ? ` y ${summary.tickets} ${summary.tickets === 1 ? "requerimiento" : "requerimientos"}` : "") +
+                      "." +
+                      (summary.skippedTickets > 0 ? ` ${summary.skippedTickets} ${summary.skippedTickets === 1 ? "requerimiento quedó" : "requerimientos quedaron"} solo en este navegador porque usan personal o equipos de ejemplo.` : ""),
+                  );
+                } catch (error) {
+                  setPromoteError(
+                    error instanceof Error && error.message.includes("sin sesión real")
+                      ? "Para pasarla a datos reales, ingresa con tu cuenta (Google o correo y contraseña), no desde la pantalla de pruebas."
+                      : remoteSyncMessage(error) ?? "No pudimos pasar la obra a datos reales. Inténtalo nuevamente.",
+                  );
+                } finally {
+                  setPromoting(false);
+                }
+              }}
+            >
+              {promoting ? "Guardando en el servidor…" : "Pasar a datos reales"}
+            </Button>
+          </div>
+          {promoteError && <p role="alert" className="mt-3 text-sm text-danger">{promoteError}</p>}
+        </section>
+      )}
 
       <ProjectRepresentativeCard project={project} canEdit={user.role === "ADMIN"} onSaved={setNotice} />
 

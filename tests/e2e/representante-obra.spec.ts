@@ -33,3 +33,13 @@ test("el encargado ve el representante en el requerimiento; el propietario no", 
   await expect(page.getByRole("heading").first()).toBeVisible();
   await expect(page.getByText("Patricia Lagos")).toHaveCount(0);
 });
+
+test("una obra que está solo en el navegador ofrece pasarla a datos reales (requiere sesión real)", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  await page.goto("/admin/obras/p-bosque");
+  const section = page.getByRole("region", { name: "Obra solo en este navegador" });
+  await expect(section.getByText("Esta obra está solo en este navegador")).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await section.getByRole("button", { name: "Pasar a datos reales" }).click();
+  await expect(section.getByText("Para pasarla a datos reales, ingresa con tu cuenta (Google o correo y contraseña), no desde la pantalla de pruebas.")).toBeVisible();
+});
