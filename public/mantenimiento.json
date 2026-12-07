@@ -1,5 +1,12 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Distintivo en el menú cuando hay solicitudes de acceso",
+      "inicio": "2026-12-08T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
     "completadoEn": "2026-12-07T14:46:03.768Z",
     "novedades": [
