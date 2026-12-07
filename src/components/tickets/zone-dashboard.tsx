@@ -144,7 +144,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
         start: ctx.stats.start?.toISOString() ?? null, end: ctx.stats.end.toISOString(), ingresados: ctx.stats.ingresados, abiertos: ctx.stats.abiertos, atrasados: ctx.stats.atrasados, cerradosEnPeriodo: ctx.stats.cerradosEnPeriodo,
         avgDaysToVisit: ctx.stats.avgDaysToVisit, avgDaysToClose: ctx.stats.avgDaysToClose, enRecepcion: ctx.stats.enRecepcion, noProcede: ctx.stats.noProcede, cerrados: ctx.stats.cerrados, casosEspeciales: ctx.stats.casosEspeciales, reclasificados: ctx.stats.reclasificados, ownerRejections: ctx.stats.ownerRejections,
         byStatus: ctx.stats.byStatus, byCategory: ctx.stats.byCategory, byProject: ctx.stats.byProject, byCrew: ctx.stats.byCrew,
-        rows: ctx.stats.rows.map((row) => ({ folio: row.ticket.folio, unit: row.unit ? unitLabel(row.unit) : "Sin unidad", days: row.days, status: row.ticket.status })),
+        rows: ctx.stats.rows.map((row) => ({ folio: row.ticket.folio, project: row.project, unit: row.unit ? unitLabel(row.unit) : "Sin unidad", category: row.category, createdAt: row.ticket.createdAt, days: row.days, status: row.ticket.status })),
       },
     }) });
     if (!response.ok) throw new Error("No se pudo generar el informe PDF");
