@@ -6,6 +6,7 @@ import { periodStart, type CountRow, type Period } from "@/lib/metrics";
 import { isClosed } from "@/lib/ticket-status";
 import type { Ticket, TicketCategory, TicketStatusHistory, Unit, WorkCrew, WorkCrewType } from "@/types/domain";
 import { unitFields } from "@/lib/project-types";
+import { unitLabel } from "@/lib/format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,7 +33,10 @@ export interface ProjectInsights {
   byTower: CountRow[];
   /** "Torre A · piso 7" / "Casas" con su cantidad, de mayor a menor. */
   byFloor: CountRow[];
-  receptionDates: { provisional: CountRow[]; municipal: CountRow[] };
+  /** Días promedio entre ingreso y cierre conforme, por origen de la falla (de más lento a más rápido). */
+  closeDaysByCategory: CountRow[];
+  /** Unidades con dos o más requerimientos en el período (fallas que se repiten). */
+  repeatUnits: CountRow[];
   crews: CrewPerformance[];
   byCrewType: Record<WorkCrewType, Omit<CrewPerformance, "id" | "name" | "type">>;
 }
@@ -75,8 +79,7 @@ export function computeProjectInsights({ tickets, units, categories, crews, hist
   const rejections = (ticket: Ticket) =>
     history.filter((entry) => entry.ticketId === ticket.id && entry.from === "EN_RECEPCION" && entry.to === "PROGRAMADO").length;
   const closed = tickets.filter((ticket) => ticket.status === "CERRADO");
-  const inScopeUnitIds = new Set(tickets.map((ticket) => ticket.unitId));
-  const scopedUnits = units.filter((unit) => inScopeUnitIds.has(unit.id));
+  const categoryName = (ticket: Ticket) => categories.find((item) => item.id === ticket.categoryId)?.name ?? "Sin categoría";
 
   const locationOf = (ticket: Ticket) => units.find((unit) => unit.id === ticket.unitId);
   const towerLabel = (unit: Unit | undefined) => {
@@ -134,10 +137,17 @@ export function computeProjectInsights({ tickets, units, categories, crews, hist
     byCategory: countBy(tickets.map((ticket) => categories.find((item) => item.id === ticket.categoryId)?.name ?? "Sin categoría")),
     byTower: countBy(tickets.map((ticket) => towerLabel(locationOf(ticket)))),
     byFloor: countBy(tickets.map((ticket) => floorLabel(locationOf(ticket)))),
-    receptionDates: {
-      provisional: countBy(scopedUnits.map((unit) => unit.provisionalDeliveryDate ?? "Pendiente")),
-      municipal: countBy(scopedUnits.map((unit) => unit.municipalReceptionDate ?? "Pendiente")),
-    },
+    closeDaysByCategory: [...new Set(closed.map(categoryName))]
+      .map((label) => {
+        const group = closed.filter((ticket) => categoryName(ticket) === label);
+        const avg = average(group.map(daysToClose)) ?? 0;
+        return { id: label, label: `${label} (${group.length} ${group.length === 1 ? "cerrado" : "cerrados"})`, count: Math.round(avg * 10) / 10 };
+      })
+      .toSorted((a, b) => b.count - a.count || a.label.localeCompare(b.label, "es")),
+    repeatUnits: countBy(tickets.map((ticket) => {
+      const unit = locationOf(ticket);
+      return unit ? unitLabel(unit) : "Sin unidad";
+    })).filter((row) => row.count >= 2),
     crews: crewRows,
     byCrewType,
   };

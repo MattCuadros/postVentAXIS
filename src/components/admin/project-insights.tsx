@@ -116,8 +116,27 @@ export function ProjectInsightsView() {
           </div>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <InsightCard title="Fecha Recepción Provisoria" rows={insights.receptionDates.provisional} empty={insights.total === 0}><CategoryBars data={insights.receptionDates.provisional.slice(0, 10)} /></InsightCard>
-            <InsightCard title="Fecha Recepción Final Municipal" rows={insights.receptionDates.municipal} empty={insights.total === 0}><CategoryBars data={insights.receptionDates.municipal.slice(0, 10)} /></InsightCard>
+            <InsightCard
+              title="Días promedio de cierre por origen"
+              description="Qué especialidades tardan más en quedar resueltas: dónde reforzar equipos o revisar subcontratos."
+              valueLabel="Días promedio"
+              rows={insights.closeDaysByCategory}
+              empty={insights.total === 0}
+            >
+              {insights.closeDaysByCategory.length === 0
+                ? <p className="py-10 text-center text-sm text-ink-secondary">Aún no hay requerimientos cerrados en este período.</p>
+                : <CategoryBars data={insights.closeDaysByCategory.slice(0, 10)} />}
+            </InsightCard>
+            <InsightCard
+              title="Unidades con fallas repetidas"
+              description="Unidades con dos o más requerimientos: posibles problemas de fondo que conviene revisar en terreno."
+              rows={insights.repeatUnits}
+              empty={insights.total === 0}
+            >
+              {insights.repeatUnits.length === 0
+                ? <p className="py-10 text-center text-sm text-ink-secondary">Ninguna unidad tiene más de un requerimiento en este período.</p>
+                : <CategoryBars data={insights.repeatUnits.slice(0, 10)} />}
+            </InsightCard>
           </div>
 
           <section className="mt-6 rounded-lg border border-line-soft bg-surface p-6 shadow-card">
@@ -144,28 +163,29 @@ export function ProjectInsightsView() {
   );
 }
 
-function InsightCard({ title, rows, empty, children }: { title: string; rows: CountRow[]; empty: boolean; children: ReactNode }) {
+function InsightCard({ title, description, valueLabel = "Requerimientos", rows, empty, children }: { title: string; description?: string; valueLabel?: string; rows: CountRow[]; empty: boolean; children: ReactNode }) {
   return (
     <section className="rounded-lg border border-line-soft bg-surface p-6 shadow-card">
       <h2 className="text-lg text-ink">{title}</h2>
+      {description && <p className="mt-1 text-sm text-ink-secondary">{description}</p>}
       <div className="mt-4">
         {empty ? <p className="py-10 text-center text-sm text-ink-secondary">Sin requerimientos en este período.</p> : children}
       </div>
-      {!empty && (
+      {!empty && rows.length > 0 && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-bold text-accent">Ver como tabla</summary>
           <table className="mt-3 w-full text-left">
             <thead>
               <tr className="border-b border-line-soft">
                 <th scope="col" className="py-2 font-bold text-ink">Detalle</th>
-                <th scope="col" className="py-2 text-right font-bold text-ink">Requerimientos</th>
+                <th scope="col" className="py-2 text-right font-bold text-ink">{valueLabel}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id} className="border-b border-line-soft last:border-b-0">
                   <td className="py-2 text-ink">{row.label}</td>
-                  <td className="py-2 text-right tabular-nums text-ink">{row.count}</td>
+                  <td className="py-2 text-right tabular-nums text-ink">{new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 }).format(row.count)}</td>
                 </tr>
               ))}
             </tbody>
