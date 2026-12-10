@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { signInWithPassword, type SignInFailure } from "@/data/auth";
 import { isGoogleLoginAvailable, signInWithGoogle } from "@/data/google-auth";
+import { isGoogleLoginConfigured } from "@/lib/supabase/config";
 import { isTestMode } from "@/lib/app-mode";
 import { googleLoginErrorMessage, parseGoogleLoginError, type GoogleLoginError } from "@/lib/google-auth";
 import { fieldErrors, loginSchema } from "@/lib/schemas";
@@ -62,7 +63,8 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState<Failure | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [googleAvailable, setGoogleAvailable] = useState(false);
+  // El botón aparece de inmediato si Google está configurado; se oculta si la verificación dice que no.
+  const [googleAvailable, setGoogleAvailable] = useState(isGoogleLoginConfigured());
   const [googleBusy, setGoogleBusy] = useState(false);
   const [googleError, setGoogleError] = useState<GoogleLoginError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);

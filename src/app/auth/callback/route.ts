@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { readLinkResult, type GoogleLoginError } from "@/lib/google-auth";
+import { ROLE_HOME } from "@/lib/role-home";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -53,5 +54,11 @@ export async function GET(request: Request) {
     await supabase.auth.signOut();
     return fail(result.error);
   }
-  return NextResponse.redirect(new URL("/auth/listo", url.origin));
+  // Directo a la sección del perfil (sin pasar por /auth/listo): el servidor ya validó quién es y
+  // deja las cookies de sesión que usa la app; los datos se cargan una sola vez al abrir la sección.
+  const response = NextResponse.redirect(new URL(ROLE_HOME[result.role], url.origin));
+  const options = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
+  response.cookies.set("pv_user_id", result.userId, options);
+  response.cookies.set("pv_role", result.role, options);
+  return response;
 }
