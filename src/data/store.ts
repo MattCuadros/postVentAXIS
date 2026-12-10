@@ -156,7 +156,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
         to: action.ticket.status,
         changedById: action.ticket.createdById,
         comment: null,
-        actorCapacity: creator && createdUnit ? actorCapacityFor(creator, createdUnit, state.unitResponsibles) : null,
+        actorCapacity: creator && createdUnit ? actorCapacityFor(creator, createdUnit, state.unitResponsibles, state.units) : null,
         createdAt: action.ticket.createdAt,
       };
 
@@ -190,7 +190,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
         to: action.to,
         changedById: action.changedById,
         comment: action.comment ?? null,
-        actorCapacity: transitionedUnit ? actorCapacityFor(changedBy, transitionedUnit, state.unitResponsibles) : null,
+        actorCapacity: transitionedUnit ? actorCapacityFor(changedBy, transitionedUnit, state.unitResponsibles, state.units) : null,
         createdAt: action.changedAt,
       };
 

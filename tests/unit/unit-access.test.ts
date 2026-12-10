@@ -80,7 +80,7 @@ describe("capacityOf / actorCapacityFor", () => {
   it("Titular para el titular; Familiar (nota) y Administrador del comité para responsables", () => {
     expect(capacityOf(titular, unitWithOwner, responsibles)).toBe("Titular");
     expect(capacityOf(hijo, unitWithOwner, responsibles)).toBe("Familiar (hijo)");
-    expect(capacityOf(comite, unitWithOwner, responsibles)).toBe("Administrador del comité");
+    expect(capacityOf(comite, unitWithOwner, responsibles)).toBe("Administrador del comité o del edificio");
   });
 
   it("actorCapacityFor es null para quien no es propietario ni tiene acceso", () => {
@@ -105,5 +105,37 @@ describe("canManageResponsibles", () => {
 
   it("el propietario no puede", () => {
     expect(canManageResponsibles(titular, unitWithOwner, [project])).toBe(false);
+  });
+});
+
+describe("administrador del comité o del edificio: toda la obra", () => {
+  const otherUnit: Unit = { ...unitWithOwner, id: "un-9", number: "1201", ownerId: null };
+  const otherProject: Unit = { ...unitNoOwner, id: "un-10", projectId: "p-3" };
+  const units = [unitWithOwner, otherUnit, otherProject];
+  const wide: UnitResponsible[] = [
+    { id: "ur-9", unitId: "un-1", userId: comite.id, relation: "ADMIN_COMITE", relationNote: null, canSignConformity: true, createdAt: "2026-01-01T00:00:00Z", createdById: encargadoCentro.id },
+    { id: "ur-10", unitId: "un-1", userId: hijo.id, relation: "FAMILIAR", relationNote: "hijo", canSignConformity: true, createdAt: "2026-01-01T00:00:00Z", createdById: encargadoCentro.id },
+  ];
+
+  it("asignado en una unidad, ve, ingresa y firma en todas las unidades de esa obra (y no en otras obras)", () => {
+    expect(unitsForUser(comite, units, wide).map((unit) => unit.id)).toEqual(["un-1", "un-9"]);
+    expect(hasAccessToUnit(comite, otherUnit, wide, units)).toBe(true);
+    expect(canSignForUnit(comite, otherUnit, wide, units)).toBe(true);
+    expect(hasAccessToUnit(comite, otherProject, wide, units)).toBe(false);
+    expect(someoneCanSign(otherUnit, wide, units)).toBe(true);
+    expect(capacityOf(comite, otherUnit, wide, units)).toBe("Administrador del comité o del edificio");
+    expect(actorCapacityFor(comite, otherUnit, wide, units)).toBe("Administrador del comité o del edificio");
+  });
+
+  it("un familiar sigue limitado a su unidad", () => {
+    expect(hasAccessToUnit(hijo, otherUnit, wide, units)).toBe(false);
+    expect(unitsForUser(hijo, units, wide).map((unit) => unit.id)).toEqual(["un-1"]);
+  });
+
+  it("sin permiso de firma, accede a toda la obra pero no firma", () => {
+    const noSign = wide.map((item) => (item.id === "ur-9" ? { ...item, canSignConformity: false } : item));
+    expect(hasAccessToUnit(comite, otherUnit, noSign, units)).toBe(true);
+    expect(canSignForUnit(comite, otherUnit, noSign, units)).toBe(false);
+    expect(someoneCanSign(otherUnit, noSign, units)).toBe(false);
   });
 });

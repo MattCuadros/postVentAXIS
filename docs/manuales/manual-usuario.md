@@ -146,7 +146,9 @@ Notas:
 
 ## Responsables de la unidad
 
-Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
+Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del comité o del edificio) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
+
+El **administrador del comité o del edificio** actúa por todo el recinto: basta asignarlo en una unidad para que pueda ver, ingresar y (si puede firmar) firmar requerimientos de **todas las unidades de esa obra**. En las demás unidades aparece como responsable de «toda la obra».
 
 ## Representante de la obra
 

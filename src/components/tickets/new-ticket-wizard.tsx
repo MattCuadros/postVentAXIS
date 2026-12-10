@@ -268,7 +268,7 @@ export function NewTicketWizard() {
                       <span className="block font-bold text-ink">{unitLabel(item)}</span>
                       <span className="block text-sm text-ink-secondary">
                         {projects?.find((p) => p.id === item.projectId)?.name}
-                        {user && responsibles && units.length > 1 && ` · ${capacityOf(user, item, responsibles)}`}
+                        {user && responsibles && units.length > 1 && ` · ${capacityOf(user, item, responsibles, units)}`}
                       </span>
                     </ChoiceCard>
                   ))}

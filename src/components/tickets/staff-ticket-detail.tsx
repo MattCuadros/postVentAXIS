@@ -156,7 +156,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
                 onSpecialCase={handleSpecialCase}
                 onVisitScheduled={setNotice}
                 transitionBlock={
-                  responsibles && !someoneCanSign(unit, responsibles)
+                  responsibles && !someoneCanSign(unit, responsibles, units)
                     ? {
                         to: "EN_RECEPCION",
                         message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
