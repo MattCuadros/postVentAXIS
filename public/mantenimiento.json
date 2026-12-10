@@ -1,5 +1,12 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Indicadores con enlace al detalle e ingreso más rápido",
+      "inicio": "2026-12-11T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
     "completadoEn": "2026-12-08T12:22:34.778Z",
     "novedades": [
