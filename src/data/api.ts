@@ -529,6 +529,12 @@ export function useDataApi() {
     return crew;
   }, [commit]);
 
+  /** Crea o actualiza varios equipos de una vez (registro de subcontratos del cierre de obra). */
+  const upsertCrews = useCallback(async (crews: WorkCrew[]): Promise<void> => {
+    await simulatedLatency();
+    if (crews.length > 0) await commit({ type: "UPSERT_CREWS", crews });
+  }, [commit]);
+
   const createUser = useCallback(async (input: CreateUserInput): Promise<User> => {
     await simulatedLatency();
     const user: User = { ...input, id: crypto.randomUUID() };
@@ -579,10 +585,12 @@ export function useDataApi() {
     setProjectRepresentative,
     promoteProject,
     createCrew,
+    upsertCrews,
     createUser,
     updateUser,
   }), [
     createCrew,
+    upsertCrews,
     createProject,
     createTicket,
     createUnit,

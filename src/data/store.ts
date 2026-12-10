@@ -122,6 +122,8 @@ export type DataAction =
     }
   | { type: "DELETE_RESPONSIBLE"; responsibleId: string; actingUserId: string }
   | { type: "CREATE_CREW"; crew: WorkCrew }
+  /** Crea o reemplaza equipos por id (importación del registro de subcontratos). */
+  | { type: "UPSERT_CREWS"; crews: WorkCrew[] }
   | { type: "CREATE_USER"; user: User }
   | { type: "UPSERT_USER"; user: User }
   | { type: "UPDATE_USER"; userId: string; changes: Partial<Omit<User, "id">> }
@@ -334,6 +336,12 @@ export function reducer(state: DataState, action: DataAction): DataState {
 
     case "CREATE_CREW":
       return { ...state, crews: [...state.crews, action.crew] };
+    case "UPSERT_CREWS": {
+      const incoming = new Map(action.crews.map((crew) => [crew.id, crew]));
+      const kept = state.crews.map((crew) => incoming.get(crew.id) ?? crew);
+      const added = action.crews.filter((crew) => !state.crews.some(({ id }) => id === crew.id));
+      return { ...state, crews: [...kept, ...added] };
+    }
     case "CREATE_USER":
       return { ...state, users: [...state.users, action.user] };
     case "UPSERT_USER": {

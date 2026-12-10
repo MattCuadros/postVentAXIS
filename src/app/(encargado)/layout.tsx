@@ -9,6 +9,7 @@ const NAVIGATION = [
   { href: "/encargado/calendario", label: "Calendario" },
   { href: "/encargado/documentos", label: "Cargar documento" },
   { href: "/encargado/equipos", label: "Equipos de trabajo" },
+  { href: "/encargado/cierre", label: "Cierre de obra" },
   { href: "/encargado/solicitudes", label: "Solicitudes", badge: "solicitudes" as const },
 ];
 

@@ -7,7 +7,7 @@ import { ProjectRepresentativeCard } from "@/components/admin/project-representa
 import { UnitForm } from "@/components/admin/unit-form";
 import { UnitImporter } from "@/components/admin/unit-importer";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -75,6 +75,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         }
         actions={
           <>
+            <Link href={`/admin/cierre/${project.id}`} className={buttonClassName({ variant: "secondary" })}>Cierre de obra</Link>
             {projectUnits.length > 0 && <Button variant="secondary" onClick={() => setDialog("dates")}>Fechas de la obra</Button>}
             <Button variant="secondary" onClick={() => setDialog("import")}>Importar unidades (CSV)</Button>
             <Button onClick={() => setDialog("add")}>Agregar unidad</Button>

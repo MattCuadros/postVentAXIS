@@ -177,9 +177,24 @@ En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Pu
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
 
+## Cierre de obra
+
+En **Cierre de obra** consultas y descargas los documentos de calidad que el equipo de obra cargó al cierre (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
+
 # 6. Administrador de obra
 
-En **Indicadores de obra** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
+En **Indicadores** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
+
+## Cierre de obra
+
+En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al terminar cada obra. Cada documento muestra su estado: **Pendiente**, **Por revisar** (cargado), **Observado** (el superadministrador indica qué corregir; carga una versión nueva), **Aprobado** o **No aplica**.
+
+1. Entra a la obra con **Ver checklist**.
+2. En cada documento, presiona **Cargar archivo** (PDF, Excel, Word, DWG, ZIP o imagen, hasta 50 MB). Puedes cargar varios archivos por documento.
+3. Si un documento no corresponde a la obra, presiona **No aplica** y escribe el motivo.
+4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda) y cárgala. Sube también el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
+
+Puedes quitar un archivo mientras no esté aprobado.
 
 # 7. Superadministrador
 
@@ -197,6 +212,7 @@ El superadministrador ve todas las zonas y **también es encargado zonal de toda
 | Calendario | El calendario del encargado zonal, con las visitas y trabajos de todas las zonas. |
 | Cargar documento | La carga de correos, OI, OT o informes del encargado zonal, para cualquier zona. |
 | Indicadores de obra | La vista del administrador de obra, para todas las obras. |
+| Cierre de obra | Avance del checklist de cierre de cada obra. En cada obra **apruebas** u **observas** (con comentario) los archivos cargados, importas el registro de subcontratos a Equipos de trabajo y, en **Documentos que se piden**, agregas, editas o desactivas documentos de la lista (la misma para todas las obras). También se abre desde el detalle de la obra con **Cierre de obra**. |
 
 En el detalle de un requerimiento tienes las mismas acciones del encargado zonal (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
 
