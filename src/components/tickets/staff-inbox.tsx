@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
@@ -15,6 +16,9 @@ import { isClosed, MAIN_FLOW, STATUS_LABEL } from "@/lib/ticket-status";
 import type { Ticket, TicketStatus } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
 import { useExampleData } from "@/data/use-example-data";
+import { createdOnOrAfter, DEFAULT_INBOX_FILTERS, parseInboxFilters } from "@/lib/inbox-filters";
+import { PROJECT_TYPE_LABEL } from "@/lib/project-types";
+import type { ProjectType } from "@/types/domain";
 
 const OPEN = "ABIERTOS";
 const ALL = "TODOS";
@@ -30,6 +34,8 @@ interface Row {
   category: string;
   crew: string;
   zoneId: string;
+  categoryId: string;
+  projectType: string;
   owner: string;
   days: number;
 }
@@ -61,9 +67,16 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
   const { data: zones } = useQuery(api.getZones);
   const { data: users } = useQuery(api.getUsers);
 
+  // Filtros iniciales desde la URL (los indicadores llevan aquí con el detalle ya filtrado).
+  const searchParams = useSearchParams();
+  const [initial] = useState(() => parseInboxFilters(searchParams));
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<StatusFilter>(OPEN);
-  const [zone, setZone] = useState("");
+  const [status, setStatus] = useState<StatusFilter>(initial.status as StatusFilter);
+  const [zone, setZone] = useState(initial.zoneId);
+  const [category, setCategory] = useState(initial.categoryId);
+  const [from, setFrom] = useState(initial.from);
+  const [projectType, setProjectType] = useState(initial.projectType);
+  const [hideExamples, setHideExamples] = useState(initial.hideExamples);
 
   const rows = useMemo<Row[] | undefined>(() => {
     if (!tickets || !units || !projects || !categories || !crews || !users) return undefined;
@@ -78,6 +91,8 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
         category: categories.find((item) => item.id === ticket.categoryId)?.name ?? "—",
         crew: crews.find((item) => item.id === ticket.crewId)?.name ?? "Sin asignar",
         zoneId: project?.zoneId ?? "",
+        categoryId: ticket.categoryId,
+        projectType: project?.type ?? "",
         owner: users.find((item) => item.id === unit?.ownerId)?.name ?? "",
         days: daysOpen(ticket, now),
       };
@@ -92,10 +107,19 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
       if (status === SPECIAL && row.ticket.specialCase === null) return false;
       if (status !== OPEN && status !== ALL && row.ticket.status !== status) return false;
       if (zone && row.zoneId !== zone) return false;
+      if (category && row.categoryId !== category) return false;
+      if (projectType && row.projectType !== projectType) return false;
+      if (!createdOnOrAfter(row.ticket.createdAt, from)) return false;
+      if (hideExamples && isExampleTicket(row.ticket)) return false;
       if (!term) return true;
       return [row.ticket.folio, row.place, row.unit, row.owner].some((value) => value.toLocaleLowerCase("es").includes(term));
     });
-  }, [rows, search, status, zone]);
+  }, [rows, search, status, zone, category, projectType, from, hideExamples, isExampleTicket]);
+  const extraFilters = [
+    from && { key: "from", label: `Ingresados desde el ${from.split("-").reverse().join("-")}`, clear: () => setFrom("") },
+    projectType && { key: "type", label: `Tipo de obra: ${PROJECT_TYPE_LABEL[projectType as ProjectType] ?? projectType}`, clear: () => setProjectType("") },
+    hideExamples && { key: "examples", label: "Sin datos de ejemplo", clear: () => setHideExamples(false) },
+  ].filter((item): item is { key: string; label: string; clear: () => void } => Boolean(item));
 
   const openCount = rows?.filter((row) => !isClosed(row.ticket.status)).length ?? 0;
   const newCount = rows?.filter((row) => row.ticket.status === "INGRESADO").length ?? 0;
@@ -123,7 +147,7 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
         actions={<span aria-hidden className="mb-1 hidden h-1 w-24 rounded-pill bg-brand-orange sm:block" />}
       />
 
-      <div className="mt-6 grid gap-4 rounded-lg border border-line-soft bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[1fr_12rem_12rem]">
+      <div className="mt-6 grid gap-4 rounded-lg border border-line-soft bg-surface p-4 shadow-card sm:p-5 md:grid-cols-[1fr_12rem_12rem_12rem]">
         <Input
           label="Buscar"
           name="search"
@@ -142,6 +166,27 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
           {myZones.length !== 1 && <option value="">{allZones ? "Todas las zonas" : "Todas mis zonas"}</option>}
           {myZones.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </Select>
+        <Select label="Origen" name="category" value={category} onChange={(event) => setCategory(event.target.value)}>
+          <option value="">Todos los orígenes</option>
+          {(categories ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </Select>
+        {(extraFilters.length > 0 || category || zone || status !== DEFAULT_INBOX_FILTERS.status) && (
+          <div className="flex flex-wrap items-center gap-2 md:col-span-4">
+            {extraFilters.map((item) => (
+              <span key={item.key} className="inline-flex items-center gap-1 rounded-pill bg-accent-soft py-1 pl-3 pr-1 text-xs font-semibold text-accent">
+                {item.label}
+                <button type="button" aria-label={`Quitar filtro: ${item.label}`} className="rounded-pill px-1.5 hover:bg-accent/10" onClick={item.clear}>×</button>
+              </span>
+            ))}
+            <button
+              type="button"
+              className="text-xs font-bold text-accent hover:underline"
+              onClick={() => { setStatus(OPEN); setZone(""); setCategory(""); setFrom(""); setProjectType(""); setHideExamples(false); }}
+            >
+              Quitar filtros
+            </button>
+          </div>
+        )}
       </div>
 
       {filtered === undefined ? (
