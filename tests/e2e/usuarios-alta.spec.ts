@@ -14,9 +14,9 @@ test("el superadministrador da de alta un encargado con correo de Google Workspa
   await page.getByLabel("Rol", { exact: true }).selectOption("ENCARGADO");
   await page.getByRole("dialog").getByText("Postventa Centro", { exact: true }).click();
   await page.getByRole("button", { name: "Crear usuario" }).click();
-  await expect(page.getByText(/Prueba Workspace creado como encargado/i)).toBeVisible();
+  await expect(page.getByText(/Prueba Workspace creado como Jefe PostVenta\./)).toBeVisible();
   // Desde la pantalla de pruebas el alta queda solo en este navegador: es de ejemplo.
-  await expect(page.getByRole("row", { name: /Prueba Workspace Ejemplo prueba\.workspace@axisdc\.cl .* Encargado Postventa Centro/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Prueba Workspace Ejemplo prueba\.workspace@axisdc\.cl .* Jefe PostVenta Postventa Centro/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Nuevo usuario" }).click();
   await page.getByLabel("Nombre completo").fill("Duplicado");
@@ -27,7 +27,7 @@ test("el superadministrador da de alta un encargado con correo de Google Workspa
 
   await page.goto("/admin/estadisticas");
   await page.getByLabel("Zona").selectOption({ label: "Postventa Centro" });
-  await expect(page.getByText(/Encargado: Rodrigo Pérez, Prueba Workspace/)).toBeVisible();
+  await expect(page.getByText(/Jefe PostVenta: Rodrigo Pérez, Prueba Workspace/)).toBeVisible();
 });
 
 test("editar tu propio usuario sigue sin permitir cambiarte el rol", async ({ page, context }) => {

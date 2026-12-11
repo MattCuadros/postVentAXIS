@@ -103,6 +103,24 @@ export interface WorkCrew {
   zoneId: string;
   /** Obras que atiende el equipo dentro de su zona base. */
   projectIds: string[];
+  /** Subcontratos: datos del registro de cierre de obra (opcionales; los internos no los usan). */
+  rut?: string | null;
+  specialty?: string | null;
+  email?: string | null;
+  /** Última evaluación final de subcontratista (formulario AXIS-SGC, al cierre de obra). */
+  evaluation?: SubcontractEvaluation | null;
+}
+
+export type SubcontractCategory = "A" | "B" | "C" | "D";
+
+export interface SubcontractEvaluation {
+  /** Fecha ISO (YYYY-MM-DD) de la evaluación. */
+  date: string | null;
+  /** Nota final de 1,0 a 7,0. */
+  grade: number | null;
+  category: SubcontractCategory | null;
+  /** ¿Recomienda volver a contratarlo? */
+  recommended: boolean | null;
 }
 
 /** Límites de captura, validados en el cliente antes de subir (y luego en el backend). */

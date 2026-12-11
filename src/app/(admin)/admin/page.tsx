@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { CategoryBars } from "@/components/admin/category-bars";
 import { StatTile } from "@/components/admin/stat-tile";
@@ -11,7 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDataApi } from "@/data/api";
 import { useQuery } from "@/data/use-query";
 import { exportTicketsToExcel } from "@/lib/export-tickets";
-import { computeIndicators, PERIOD_LABEL, type CountRow, type Period } from "@/lib/metrics";
+import { inboxQuery, localDay, type InboxFilters } from "@/lib/inbox-filters";
+import { computeIndicators, PERIOD_LABEL, periodStart, type CountRow, type Period } from "@/lib/metrics";
 import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import { ExampleToggle } from "@/components/ui/example-badge";
 import { useIncludeExamples } from "@/data/use-include-examples";
@@ -36,6 +39,19 @@ export default function IndicadoresPage() {
   const [projectType, setProjectType] = useState("");
   const [exporting, setExporting] = useState(false);
   const [includeExamples, setIncludeExamples] = useIncludeExamples();
+  const router = useRouter();
+
+  /** Detalle en Requerimientos con los mismos filtros que el indicador (período, tipo de obra, ejemplos). */
+  const detailHref = (extra: Partial<InboxFilters>, sincePeriod = true) => {
+    const start = periodStart(period);
+    return `/admin/requerimientos${inboxQuery({
+      status: "TODOS",
+      from: sincePeriod && start ? localDay(start) : "",
+      projectType,
+      hideExamples: !includeExamples,
+      ...extra,
+    })}`;
+  };
 
   const indicators = useMemo(() => {
     if (!tickets || !history || !units || !projects || !zones || !categories) return undefined;
@@ -103,10 +119,10 @@ export default function IndicadoresPage() {
       ) : (
         <>
           <section aria-label="Resumen" className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatTile label={period === "MES" ? "Ingresados este mes" : `Ingresados · ${PERIOD_LABEL[period].toLowerCase()}`} value={String(indicators.created)} />
-            <StatTile label="Abiertos ahora" value={String(indicators.open)} />
-            <StatTile label="Esperando conformidad de Propietario / Administrador" value={String(indicators.awaitingOwner)} tone="action" />
-            <StatTile label="Casos especiales" value={String(indicators.specialCases)} />
+            <StatTile label={period === "MES" ? "Ingresados este mes" : `Ingresados · ${PERIOD_LABEL[period].toLowerCase()}`} value={String(indicators.created)} onSelect={() => router.push(detailHref({}))} />
+            <StatTile label="Abiertos ahora" value={String(indicators.open)} onSelect={() => router.push(detailHref({ status: "ABIERTOS" }, false))} />
+            <StatTile label="Esperando conformidad de Propietario / Administrador" value={String(indicators.awaitingOwner)} tone="action" onSelect={() => router.push(detailHref({ status: "EN_RECEPCION" }, false))} />
+            <StatTile label="Casos especiales" value={String(indicators.specialCases)} onSelect={() => router.push(detailHref({ status: "CASOS_ESPECIALES" }, false))} />
             <StatTile
               label="Días promedio de cierre"
               value={indicators.avgDaysToClose === null ? "—" : oneDecimal.format(indicators.avgDaysToClose)}
@@ -114,11 +130,11 @@ export default function IndicadoresPage() {
           </section>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <ChartCard title="Requerimientos por zona" rows={indicators.byZone} empty={indicators.created === 0}>
-              <ZoneChart data={indicators.byZone} />
+            <ChartCard title="Requerimientos por zona" rows={indicators.byZone} empty={indicators.created === 0} hrefFor={(row) => detailHref({ zoneId: row.id })}>
+              <ZoneChart data={indicators.byZone} onSelect={(row) => router.push(detailHref({ zoneId: row.id }))} />
             </ChartCard>
-            <ChartCard title="Fallas más frecuentes" rows={indicators.byCategory} empty={indicators.byCategory.length === 0}>
-              <CategoryBars data={indicators.byCategory} />
+            <ChartCard title="Fallas más frecuentes" rows={indicators.byCategory} empty={indicators.byCategory.length === 0} hrefFor={(row) => detailHref({ categoryId: row.id })}>
+              <CategoryBars data={indicators.byCategory} hrefFor={(row) => detailHref({ categoryId: row.id })} />
             </ChartCard>
           </div>
         </>
@@ -128,10 +144,11 @@ export default function IndicadoresPage() {
 }
 
 /** Tarjeta de gráfico con su vista de tabla (el dato nunca queda solo en el color o la forma). */
-function ChartCard({ title, rows, empty, children }: { title: string; rows: CountRow[]; empty: boolean; children: ReactNode }) {
+function ChartCard({ title, rows, empty, hrefFor, children }: { title: string; rows: CountRow[]; empty: boolean; hrefFor?: (row: CountRow) => string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-line-soft bg-surface p-6 shadow-card">
+    <section aria-label={title} className="rounded-lg border border-line-soft bg-surface p-6 shadow-card">
       <h2 className="text-lg text-ink">{title}</h2>
+      {hrefFor && <p className="mt-0.5 text-xs text-ink-meta">Haz clic en una barra para ver el detalle.</p>}
       <div className="mt-4">
         {empty ? <p className="py-10 text-center text-sm text-ink-secondary">Sin requerimientos en este período.</p> : children}
       </div>
@@ -148,7 +165,11 @@ function ChartCard({ title, rows, empty, children }: { title: string; rows: Coun
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id} className="border-b border-line-soft last:border-b-0">
-                  <td className="py-2 text-ink">{row.label}</td>
+                  <td className="py-2 text-ink">
+                    {hrefFor && row.count > 0
+                      ? <Link href={hrefFor(row)} className="font-bold text-accent underline underline-offset-2">{row.label}</Link>
+                      : row.label}
+                  </td>
                   <td className="py-2 text-right tabular-nums text-ink">{row.count}</td>
                 </tr>
               ))}

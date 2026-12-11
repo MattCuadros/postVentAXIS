@@ -70,7 +70,7 @@ export function accessRequestMail(name: string | null, email: string, origin: st
     paragraphs: [
       `${who} intentó ingresar a PostventAXIS con su cuenta de Google y quiere conectarse.`,
       ...(phone ? [`Teléfono: ${phone.number}${phone.verified ? " (correo y teléfono confirmados con código)" : " (sin verificar)"}.`] : []),
-      "Para habilitarlo, entra a Usuarios, revisa la solicitud y asígnale su perfil (encargado zonal, administrador de obra, superadministrador o propietario).",
+      "Para habilitarlo, entra a Usuarios, revisa la solicitud y asígnale su perfil (Jefe PostVenta, administrador de obra, superadministrador o propietario).",
     ],
     link: { label: "Revisar solicitudes", href: `${origin}/admin/usuarios` },
   };

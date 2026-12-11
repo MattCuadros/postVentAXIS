@@ -15,7 +15,7 @@ type ViewOption = "ADMIN" | Exclude<Role, "ADMIN">;
 
 const VIEW_LABEL: Record<ViewOption, string> = {
   ADMIN: "Superadministrador",
-  ENCARGADO: "Encargado zonal",
+  ENCARGADO: "Jefe PostVenta",
   ADMIN_OBRA: "Administrador de obra",
   PROPIETARIO: "Propietario",
 };
@@ -114,7 +114,7 @@ export function ViewAsBanner() {
   const unit = state.units.find((item) => item.id === viewUnitId);
   const project = state.projects.find((item) => item.id === unit?.projectId);
   const detail = viewAs === "ENCARGADO"
-    ? "Encargado zonal de todas las zonas"
+    ? "Jefe PostVenta de todas las zonas"
     : viewAs === "ADMIN_OBRA"
       ? "Administrador de obra de todas las obras"
       : unit && user?.role === "PROPIETARIO" && user.id === unit.ownerId

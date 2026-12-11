@@ -1,6 +1,7 @@
 /**
  * Fuente única de verdad para quién puede ver, reportar y firmar por una unidad: el titular
- * (`Unit.ownerId`) y sus responsables (`UnitResponsible[]`: familiares, representante, comité).
+ * (`Unit.ownerId`) y sus responsables (`UnitResponsible[]`: familiares, representante, comité o administración del edificio, que vale
+ * para toda la obra).
  * Funciones puras, usadas tanto por la interfaz como por la capa `src/data/`.
  */
 import type { Project, ResponsibleRelation, Unit, UnitResponsible, User } from "@/types/domain";
@@ -8,7 +9,7 @@ import type { Project, ResponsibleRelation, Unit, UnitResponsible, User } from "
 export const RESPONSIBLE_RELATION_LABEL: Record<ResponsibleRelation, string> = {
   FAMILIAR: "Familiar",
   REPRESENTANTE: "Representante",
-  ADMIN_COMITE: "Administrador del comité",
+  ADMIN_COMITE: "Administrador del recinto o presidente del comité",
   OTRO: "Otro",
 };
 
@@ -17,38 +18,57 @@ export function relationNeedsNote(relation: ResponsibleRelation): boolean {
   return relation === "FAMILIAR" || relation === "OTRO";
 }
 
-function responsiblesOfUnit(unitId: string, responsibles: UnitResponsible[]): UnitResponsible[] {
-  return responsibles.filter((item) => item.unitId === unitId);
+/**
+ * El administrador del recinto o presidente del comité actúa por todo el recinto: asignado en cualquier
+ * unidad de la obra, puede ver, ingresar y (si se le permite firmar) firmar requerimientos de
+ * todas las unidades de esa obra. Igual que `has_access_to_unit()` en Supabase (migración 0018).
+ */
+export function isProjectWide(relation: ResponsibleRelation): boolean {
+  return relation === "ADMIN_COMITE";
 }
 
-/** Unidades donde la persona es titular o responsable. */
+/**
+ * Responsables que valen para la unidad: los asignados a ella y los administradores del comité
+ * asignados en otra unidad de la misma obra (requiere `units` para saber la obra de cada una).
+ */
+export function effectiveResponsibles(unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): UnitResponsible[] {
+  const projectOf = new Map(units.map((item) => [item.id, item.projectId]));
+  return responsibles.filter((item) => item.unitId === unit.id
+    || (isProjectWide(item.relation) && projectOf.get(item.unitId) === unit.projectId));
+}
+
+/** Unidades donde la persona es titular o responsable (el comité: todas las de su obra). */
 export function unitsForUser(user: User, units: Unit[], responsibles: UnitResponsible[]): Unit[] {
-  const responsibleUnitIds = new Set(responsibles.filter((item) => item.userId === user.id).map((item) => item.unitId));
-  return units.filter((unit) => unit.ownerId === user.id || responsibleUnitIds.has(unit.id));
+  const mine = responsibles.filter((item) => item.userId === user.id);
+  const responsibleUnitIds = new Set(mine.map((item) => item.unitId));
+  const projectOf = new Map(units.map((item) => [item.id, item.projectId]));
+  const wideProjects = new Set(mine.filter((item) => isProjectWide(item.relation)).map((item) => projectOf.get(item.unitId)));
+  return units.filter((unit) => unit.ownerId === user.id || responsibleUnitIds.has(unit.id) || wideProjects.has(unit.projectId));
 }
 
 /** true si la persona puede ver y reportar requerimientos de esa unidad (titular o cualquier responsable). */
-export function hasAccessToUnit(user: User, unit: Unit, responsibles: UnitResponsible[]): boolean {
+export function hasAccessToUnit(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
   if (unit.ownerId === user.id) return true;
-  return responsiblesOfUnit(unit.id, responsibles).some((item) => item.userId === user.id);
+  return effectiveResponsibles(unit, responsibles, units).some((item) => item.userId === user.id);
 }
 
 /** true si puede firmar la conformidad: el titular, o un responsable con `canSignConformity`. */
-export function canSignForUnit(user: User, unit: Unit, responsibles: UnitResponsible[]): boolean {
+export function canSignForUnit(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
   if (unit.ownerId === user.id) return true;
-  return responsiblesOfUnit(unit.id, responsibles).some((item) => item.userId === user.id && item.canSignConformity);
+  return effectiveResponsibles(unit, responsibles, units).some((item) => item.userId === user.id && item.canSignConformity);
 }
 
 /** true si al menos una persona (titular o responsable) puede firmar la conformidad de la unidad. */
-export function someoneCanSign(unit: Unit, responsibles: UnitResponsible[]): boolean {
+export function someoneCanSign(unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
   if (unit.ownerId !== null) return true;
-  return responsiblesOfUnit(unit.id, responsibles).some((item) => item.canSignConformity);
+  return effectiveResponsibles(unit, responsibles, units).some((item) => item.canSignConformity);
 }
 
-/** "Titular" o la calidad del responsable ("Familiar (hijo)", "Administrador del comité"). */
-export function capacityOf(user: User, unit: Unit, responsibles: UnitResponsible[]): string {
+/** "Titular" o la calidad del responsable ("Familiar (hijo)", "Administrador del recinto o presidente del comité"). */
+export function capacityOf(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): string {
   if (unit.ownerId === user.id) return "Titular";
-  const responsible = responsiblesOfUnit(unit.id, responsibles).find((item) => item.userId === user.id);
+  const own = effectiveResponsibles(unit, responsibles, units).filter((item) => item.userId === user.id);
+  const responsible = own.find((item) => item.unitId === unit.id) ?? own[0];
   if (!responsible) return "Titular";
   const label = RESPONSIBLE_RELATION_LABEL[responsible.relation];
   return relationNeedsNote(responsible.relation) && responsible.relationNote ? `${label} (${responsible.relationNote})` : label;
@@ -58,10 +78,10 @@ export function capacityOf(user: User, unit: Unit, responsibles: UnitResponsible
  * Calidad de quien actuó, para guardar en el historial como texto fijo; null si esa persona no
  * es propietaria ni responsable de la unidad (ej. personal Axis, que no tiene "calidad").
  */
-export function actorCapacityFor(user: User, unit: Unit, responsibles: UnitResponsible[]): string | null {
+export function actorCapacityFor(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): string | null {
   if (user.role !== "PROPIETARIO") return null;
-  if (!hasAccessToUnit(user, unit, responsibles)) return null;
-  return capacityOf(user, unit, responsibles);
+  if (!hasAccessToUnit(user, unit, responsibles, units)) return null;
+  return capacityOf(user, unit, responsibles, units);
 }
 
 /** Solo el superadministrador y el encargado de la zona de la unidad pueden gestionar sus responsables. */

@@ -9,7 +9,7 @@ test("el superadministrador navega como encargado zonal y vuelve", async ({ page
   await page.goto("/admin");
   await page.getByLabel("Ver como", { exact: true }).selectOption("ENCARGADO");
   await expect(page).toHaveURL(/\/encargado$/);
-  await expect(page.getByRole("status").filter({ hasText: "Estás viendo PostventAXIS como Encargado zonal de todas las zonas" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Estás viendo PostventAXIS como Jefe PostVenta de todas las zonas" })).toBeVisible();
   // Menú del encargado, no el del superadministrador.
   const nav = page.getByRole("navigation", { name: "Navegación del encargado" });
   await expect(nav.getByRole("link", { name: "Solicitudes" })).toBeVisible();

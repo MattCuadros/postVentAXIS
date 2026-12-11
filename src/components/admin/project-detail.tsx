@@ -7,7 +7,7 @@ import { ProjectRepresentativeCard } from "@/components/admin/project-representa
 import { UnitForm } from "@/components/admin/unit-form";
 import { UnitImporter } from "@/components/admin/unit-importer";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -75,6 +75,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         }
         actions={
           <>
+            <Link href={`/admin/cierre/${project.id}`} className={buttonClassName({ variant: "secondary" })}>Cierre de obra</Link>
             {projectUnits.length > 0 && <Button variant="secondary" onClick={() => setDialog("dates")}>Fechas de la obra</Button>}
             <Button variant="secondary" onClick={() => setDialog("import")}>Importar unidades (CSV)</Button>
             <Button onClick={() => setDialog("add")}>Agregar unidad</Button>
@@ -90,13 +91,13 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
             <div className="max-w-2xl">
               <p className="font-bold text-ink">Esta obra está solo en este navegador</p>
               <p className="mt-1 text-sm text-ink-secondary">
-                Por eso aparece como Ejemplo y no la ven los encargados ni suma en estadísticas. Pásala a datos reales para guardarla en el servidor con sus unidades, propietarios, responsables y requerimientos.
+                Por eso aparece como Ejemplo y no la ven los Jefes PostVenta ni suma en estadísticas. Pásala a datos reales para guardarla en el servidor con sus unidades, propietarios, responsables y requerimientos.
               </p>
             </div>
             <Button
               disabled={promoting}
               onClick={async () => {
-                if (!window.confirm(`¿Pasar ${project.name} a datos reales? Se guardan en el servidor la obra, sus ${projectUnits.length} unidades y sus propietarios, y la verán los encargados de ${zone?.name ?? "la zona"}.`)) return;
+                if (!window.confirm(`¿Pasar ${project.name} a datos reales? Se guardan en el servidor la obra, sus ${projectUnits.length} unidades y sus propietarios, y la verán los Jefes PostVenta de ${zone?.name ?? "la zona"}.`)) return;
                 setPromoting(true);
                 setPromoteError(null);
                 try {

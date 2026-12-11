@@ -107,7 +107,7 @@ function RepresentativeForm({ project, onCancel, onSaved }: { project: Project; 
       </div>
       <Input label="Teléfono" name="rep-phone" type="tel" inputMode="tel" placeholder="+56 9 1234 5678" value={values.phone} error={errors.phone} onChange={set("phone")} />
       <Input label="Correo" name="rep-email" type="email" inputMode="email" value={values.email} error={errors.email} onChange={set("email")} />
-      <p className="-mt-2 text-xs text-ink-meta">Indica al menos un teléfono o un correo. Lo ven solo el superadministrador y el encargado de la zona.</p>
+      <p className="-mt-2 text-xs text-ink-meta">Indica al menos un teléfono o un correo. Lo ven solo el superadministrador y el Jefe PostVenta de la zona.</p>
       {failure && <p role="alert" className="text-sm text-danger">{failure}</p>}
       <div className="flex flex-wrap justify-between gap-2">
         {current ? (

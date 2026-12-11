@@ -9,10 +9,10 @@ Sistema de postventa y garantías inmobiliarias para **Axis Desarrollos Construc
 ## Qué hace cada rol
 
 - **Propietario** (móvil): ve sus requerimientos, ingresa uno nuevo en 4 pasos (vivienda, tipo de problema, descripción con fotos, confirmación) y da su conformidad o la rechaza con un motivo.
-- **Encargado zonal**: bandeja de su zona, detalle con historial, y registro de cada paso: asignar equipo, visita inspectiva, programación, ejecución, solicitud de recepción o "no procede".
+- **Jefe PostVenta**: bandeja de su zona, detalle con historial, y registro de cada paso: asignar equipo, visita inspectiva, programación, ejecución, solicitud de recepción o "no procede".
 - **Superadministrador**: indicadores con exportación a Excel, requerimientos de todas las zonas, usuarios (alta, edición, desactivación e importación desde Excel), obras con su ubicación y unidades (con importación CSV) y equipos de trabajo.
 
-Usuarios de ejemplo: Carolina Fuentes (superadmin), Rodrigo Pérez (encargado Zona Centro), Andrés Muñoz (propietario). El menú de usuario permite restablecer los datos de ejemplo.
+Usuarios de ejemplo: Carolina Fuentes (superadmin), Rodrigo Pérez (Jefe PostVenta Zona Centro), Andrés Muñoz (propietario). El menú de usuario permite restablecer los datos de ejemplo.
 
 ## Desarrollo
 

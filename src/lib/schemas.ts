@@ -17,7 +17,7 @@ export const projectSchema = z.object({
   coordinates: z
     .string()
     .trim()
-    .min(1, "La ubicación es obligatoria: la usan los encargados para llegar a la obra.")
+    .min(1, "La ubicación es obligatoria: la usan los Jefes PostVenta para llegar a la obra.")
     .refine((value) => parseCoordinates(value) !== null, "No reconocemos esas coordenadas. Pega algo como -33.4489, -70.6693."),
 });
 
@@ -87,13 +87,13 @@ export const userSchema = z
     name: requiredText("El nombre"),
     email: z.string().trim().toLowerCase().email("Correo no válido."),
     phone: requiredText("El teléfono"),
-    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Encargado, Administrador de obra o Superadministrador)." }),
+    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Jefe PostVenta, Administrador de obra o Superadministrador)." }),
     zoneIds: z.array(z.string()),
     projectIds: z.array(z.string()).default([]),
   })
   .superRefine((user, context) => {
     if (user.role === "ENCARGADO" && user.zoneIds.length === 0) {
-      context.addIssue({ code: "custom", path: ["zoneIds"], message: "Un encargado necesita al menos una zona." });
+      context.addIssue({ code: "custom", path: ["zoneIds"], message: "Un Jefe PostVenta necesita al menos una zona." });
     }
     if (user.role === "ADMIN_OBRA" && user.projectIds.length === 0) {
       context.addIssue({ code: "custom", path: ["projectIds"], message: "Un administrador de obra necesita al menos una obra." });

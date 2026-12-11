@@ -210,7 +210,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
     <div className="pb-8">
       <PageHeader
         title="Estadísticas"
-        subtitle={`${zoneName || allZonesLabel}${zoneEncargados ? ` · Encargado: ${zoneEncargados}` : ""} · ${range}`}
+        subtitle={`${zoneName || allZonesLabel}${zoneEncargados ? ` · Jefe PostVenta: ${zoneEncargados}` : ""} · ${range}`}
         actions={
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Button variant="secondary" disabled={pdfBusy || !stats} onClick={handlePdfDownload}>{pdfBusy ? "Preparando PDF…" : "Descargar PDF"}</Button>

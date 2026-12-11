@@ -17,7 +17,7 @@ Dirección de la aplicación: **https://post-vent-axis.vercel.app**
 | Perfil | Qué hace |
 |---|---|
 | Propietario o administrador | Ingresa requerimientos de sus unidades, sigue su avance y da (o no) su conformidad al trabajo. |
-| Encargado zonal | Atiende los requerimientos de su zona: revisión, visita inspectiva, equipo, programación, ejecución y recepción. |
+| Jefe PostVenta | Atiende los requerimientos de su zona: revisión, visita inspectiva, equipo, programación, ejecución y recepción. |
 | Administrador de obra | Consulta indicadores de sus obras, en modo solo lectura y sin datos personales. |
 | Superadministrador | Ve todas las zonas, gestiona usuarios, obras, unidades y equipos, y revisa indicadores y estadísticas. |
 
@@ -50,7 +50,7 @@ Si no usas Google:
 1. En la pantalla de ingreso presiona **Crear cuenta**.
 2. Completa nombre y apellido, correo, teléfono y una contraseña (al menos 8 caracteres, con letras y números).
 3. Te llega un correo con un enlace: ábrelo **desde el mismo navegador** para confirmar tu correo.
-4. La aplicación envía tu solicitud de acceso. El superadministrador (o el encargado de tu zona, si eres propietario) te da de alta y te llega un correo avisándote.
+4. La aplicación envía tu solicitud de acceso. El superadministrador (o el Jefe PostVenta de tu zona, si eres propietario) te da de alta y te llega un correo avisándote.
 
 Después ingresas con tu **correo y contraseña** en la pantalla de ingreso.
 
@@ -99,7 +99,7 @@ Al entrar ves la lista de requerimientos de tus unidades, con su folio, fecha y 
 | Estado | Qué significa |
 |---|---|
 | Ingresado | Recibimos tu requerimiento. |
-| En revisión | El encargado zonal lo está revisando. |
+| En revisión | El Jefe PostVenta lo está revisando. |
 | Visita inspectiva | Se registró la visita para diagnosticar la falla. |
 | Equipo asignado | Un equipo de Axis o un subcontrato quedó a cargo. |
 | Trabajo programado | El trabajo tiene fecha. |
@@ -115,9 +115,9 @@ Cuando el estado es **Esperando conformidad**, entra al requerimiento y elige:
 - **Recibir conforme:** cierra el requerimiento.
 - **No estoy conforme:** escribe el motivo; el requerimiento vuelve a programarse.
 
-Si la unidad tiene varios responsables (por ejemplo, familiares o el administrador del comité), solo quienes tienen permiso de firma pueden dar la conformidad.
+Si la unidad tiene varios responsables (por ejemplo, familiares o el administrador del recinto o presidente del comité), solo quienes tienen permiso de firma pueden dar la conformidad.
 
-# 5. Encargado zonal
+# 5. Jefe PostVenta
 
 ## Bandeja de requerimientos
 
@@ -146,7 +146,9 @@ Notas:
 
 ## Responsables de la unidad
 
-Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
+Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del recinto o presidente del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
+
+El **administrador del recinto o presidente del comité** actúa por todo el recinto: basta asignarlo en una unidad para que pueda ver, ingresar y (si puede firmar) firmar requerimientos de **todas las unidades de esa obra**. En las demás unidades aparece como responsable de «toda la obra».
 
 ## Representante de la obra
 
@@ -177,36 +179,52 @@ En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Pu
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
 
+## Cierre de obra
+
+En **Cierre de obra** consultas y descargas los documentos de calidad que el equipo de obra cargó al cierre (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
+
 # 6. Administrador de obra
 
-En **Indicadores de obra** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
+En **Indicadores** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
+
+## Cierre de obra
+
+En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al terminar cada obra. Cada documento muestra su estado: **Pendiente**, **Por revisar** (cargado), **Observado** (el superadministrador indica qué corregir; carga una versión nueva), **Aprobado** o **No aplica**.
+
+1. Entra a la obra con **Ver checklist**.
+2. En cada documento, presiona **Cargar archivo** (PDF, Excel, Word, DWG, ZIP o imagen, hasta 50 MB). Puedes cargar varios archivos por documento.
+3. Si un documento no corresponde a la obra, presiona **No aplica** y escribe el motivo.
+4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda) y cárgala. Sube también el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
+
+Puedes quitar un archivo mientras no esté aprobado.
 
 # 7. Superadministrador
 
-El superadministrador ve todas las zonas y **también es encargado zonal de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
+El superadministrador ve todas las zonas y **también es Jefe PostVenta de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
 
 | Sección | Qué permite |
 |---|---|
 | Indicadores | Resumen general por período y tipo de obra, con exportación a Excel. |
-| Estadísticas por zona | El mismo tablero del encargado zonal, para todas las zonas o una en particular (muestra su encargado). |
+| Estadísticas por zona | El mismo tablero del Jefe PostVenta, para todas las zonas o una en particular (muestra su Jefe PostVenta). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
-| Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (encargado) u obras (administrador de obra). |
+| Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (Jefe PostVenta) u obras (administrador de obra). |
 | Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
 | Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
-| Calendario | El calendario del encargado zonal, con las visitas y trabajos de todas las zonas. |
-| Cargar documento | La carga de correos, OI, OT o informes del encargado zonal, para cualquier zona. |
+| Calendario | El calendario del Jefe PostVenta, con las visitas y trabajos de todas las zonas. |
+| Cargar documento | La carga de correos, OI, OT o informes del Jefe PostVenta, para cualquier zona. |
 | Indicadores de obra | La vista del administrador de obra, para todas las obras. |
+| Cierre de obra | Avance del checklist de cierre de cada obra. En cada obra **apruebas** u **observas** (con comentario) los archivos cargados, importas el registro de subcontratos a Equipos de trabajo y, en **Documentos que se piden**, agregas, editas o desactivas documentos de la lista (la misma para todas las obras). También se abre desde el detalle de la obra con **Cierre de obra**. |
 
-En el detalle de un requerimiento tienes las mismas acciones del encargado zonal (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
+En el detalle de un requerimiento tienes las mismas acciones del Jefe PostVenta (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
 
 ## Ver la aplicación como otro perfil
 
-En el encabezado, **Ver como** te permite navegar como **Encargado zonal** (todas las zonas), **Administrador de obra** (todas las obras) o **Propietario** (eliges obra y unidad, y ves la app como su titular). Verás solo el menú y las pantallas de ese perfil, y una franja azul te recuerda en qué modo estás. Lo que hagas queda registrado a tu nombre. Para volver, elige **Superadministrador** o presiona **Volver a superadministrador**.
+En el encabezado, **Ver como** te permite navegar como **Jefe PostVenta** (todas las zonas), **Administrador de obra** (todas las obras) o **Propietario** (eliges obra y unidad, y ves la app como su titular). Verás solo el menú y las pantallas de ese perfil, y una franja azul te recuerda en qué modo estás. Lo que hagas queda registrado a tu nombre. Para volver, elige **Superadministrador** o presiona **Volver a superadministrador**.
 
 ## Pasar una obra a datos reales
 
-Si una obra aparece con el distintivo **EJEMPLO** porque se creó o importó solo en tu navegador, en su detalle verás **Pasar a datos reales**. Al confirmarlo se guardan en el servidor la obra, sus unidades, sus propietarios y responsables, y sus requerimientos; desde ese momento la ven los encargados de la zona y suma en las estadísticas. Debes haber ingresado con tu cuenta (no desde la pantalla de pruebas).
+Si una obra aparece con el distintivo **EJEMPLO** porque se creó o importó solo en tu navegador, en su detalle verás **Pasar a datos reales**. Al confirmarlo se guardan en el servidor la obra, sus unidades, sus propietarios y responsables, y sus requerimientos; desde ese momento la ven los Jefes PostVenta de la zona y suma en las estadísticas. Debes haber ingresado con tu cuenta (no desde la pantalla de pruebas).
 
 ## Registrar la conformidad del propietario
 
@@ -215,11 +233,11 @@ Cuando un requerimiento está en **Esperando conformidad** y el propietario resp
 - **Registrar conformidad del propietario:** cierra el requerimiento.
 - **Registrar que no está conforme:** vuelve a Trabajo programado para reprogramarlo.
 
-En ambos casos debes indicar cómo respondió el propietario; queda en el historial que lo registraste tú. El encargado zonal no tiene esta opción.
+En ambos casos debes indicar cómo respondió el propietario; queda en el historial que lo registraste tú. El Jefe PostVenta no tiene esta opción.
 
 ## Solicitudes de acceso
 
-Cuando hay solicitudes pendientes, **Usuarios** muestra en el menú un distintivo rojo con la cantidad (en el encargado zonal, **Solicitudes**). Cuando alguien entra con Google o crea su cuenta con correo y contraseña y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
+Cuando hay solicitudes pendientes, **Usuarios** muestra en el menú un distintivo rojo con la cantidad (en el Jefe PostVenta, **Solicitudes**). Cuando alguien entra con Google o crea su cuenta con correo y contraseña y aún no tiene usuario, te llega un correo y su solicitud aparece arriba en **Usuarios**, en **Solicitudes de acceso**:
 
 1. Presiona **Dar de alta**: el formulario se abre con su nombre, correo y teléfono. La solicitud indica si confirmó su correo y teléfono con código.
 2. Elige su perfil (y sus zonas u obras, si corresponde).
@@ -231,7 +249,7 @@ Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
 
 1. Entra a **Usuarios** y presiona **Nuevo usuario**.
 2. Completa nombre, correo y teléfono.
-3. Elige el perfil. Si es encargado, marca sus zonas; si es administrador de obra, sus obras.
+3. Elige el perfil. Si es Jefe PostVenta, marca sus zonas; si es administrador de obra, sus obras.
 4. Presiona **Crear usuario**.
 
 Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no solo correos @axisdc.cl). El alta debe hacerla un superadministrador que haya ingresado con Google.

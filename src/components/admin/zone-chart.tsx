@@ -14,11 +14,20 @@ const SURFACE_SECONDARY = "#F2F2F2";
  * Columnas por zona: una sola serie (magnitud), un solo tono. Cada columna lleva su valor
  * en la punta, así que no hace falta eje Y; el tooltip se activa en toda la franja.
  */
-export function ZoneChart({ data }: { data: CountRow[] }) {
+export function ZoneChart({ data, onSelect }: { data: CountRow[]; onSelect?: (row: CountRow) => void }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 28, right: 8, bottom: 0, left: 8 }}>
+        <BarChart
+          data={data}
+          margin={{ top: 28, right: 8, bottom: 0, left: 8 }}
+          // Clic en la franja de una zona (no solo en la barra): lleva al detalle filtrado.
+          onClick={onSelect ? (state) => {
+            const index = Number(state?.activeTooltipIndex);
+            if (Number.isInteger(index) && data[index] && data[index].count > 0) onSelect(data[index]);
+          } : undefined}
+          style={onSelect ? { cursor: "pointer" } : undefined}
+        >
           <XAxis
             dataKey="label"
             tickLine={false}
@@ -38,6 +47,7 @@ export function ZoneChart({ data }: { data: CountRow[] }) {
                   <p className="text-ink-secondary">
                     {row.count} {row.count === 1 ? "requerimiento" : "requerimientos"}
                   </p>
+                  {onSelect && row.count > 0 && <p className="mt-1 text-xs font-bold text-accent">Clic para ver el detalle</p>}
                 </div>
               );
             }}

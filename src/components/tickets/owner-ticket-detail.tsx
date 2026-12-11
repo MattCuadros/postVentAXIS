@@ -22,7 +22,7 @@ import { useExampleData } from "@/data/use-example-data";
 
 const DONE_MESSAGE: Partial<Record<Ticket["status"], string>> = {
   CERRADO: "¡Gracias! Registramos tu conformidad y cerramos el requerimiento.",
-  PROGRAMADO: "Registramos tu observación. El encargado coordinará un nuevo trabajo contigo.",
+  PROGRAMADO: "Registramos tu observación. El Jefe PostVenta coordinará un nuevo trabajo contigo.",
 };
 
 const COMMENT_COPY = {
@@ -60,7 +60,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
   }
 
   // El propietario y sus responsables ven los tickets de esa vivienda; nadie más.
-  if (ticket === undefined || unit === undefined || !hasAccessToUnit(user, unit, responsibles)) {
+  if (ticket === undefined || unit === undefined || !hasAccessToUnit(user, unit, responsibles, units)) {
     return (
       <div className="rounded-lg border border-line-soft bg-surface p-6 text-center shadow-card">
         <p className="font-bold text-ink">No encontramos este requerimiento</p>
@@ -75,7 +75,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
   const category = categories?.find((item) => item.id === ticket.categoryId);
   const crew = crews?.find((item) => item.id === ticket.crewId);
   // Solo se aclara la calidad cuando no es el titular: la mayoría de las veces no aporta nada nuevo.
-  const capacity = capacityOf(user, unit, responsibles);
+  const capacity = capacityOf(user, unit, responsibles, units);
   const meta = [category?.name, ticket.room, unitLabel(unit), capacity !== "Titular" ? capacity : null, `Ingresado el ${formatLongDate(ticket.createdAt)}`]
     .filter(Boolean)
     .join(" · ");
@@ -127,7 +127,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
         <StatusTimeline status={ticket.status} history={history ?? []} labels={OWNER_STATUS_LABEL} />
       </section>
 
-      {ticket.status === "EN_RECEPCION" && canSignForUnit(user, unit, responsibles) ? (
+      {ticket.status === "EN_RECEPCION" && canSignForUnit(user, unit, responsibles, units) ? (
         <BottomBar>
           <TransitionActions
             ticket={ticket}

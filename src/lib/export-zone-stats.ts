@@ -41,7 +41,7 @@ export async function buildZoneStatsWorkbook({ stats, filters, filterNames, enca
     [
       ["Estadísticas de postventa · PostventAXIS"],
       [],
-      ["Encargado", encargado],
+      ["Jefe PostVenta", encargado],
       ["Período", `${STATS_PERIOD_LABEL[filters.period]} (${range})`],
       ["Zona", filterNames.zone],
       ["Obra", filterNames.project],
@@ -127,6 +127,6 @@ export function zoneStatsSummary({ stats, filters, filterNames, encargado }: Exp
   ];
   return {
     subject: `Estadísticas PostventAXIS · ${zone} · ${project} · ${STATS_PERIOD_LABEL[filters.period]}`,
-    text: ["Informe de estadísticas PostventAXIS", `Zona: ${zone}`, `Obra: ${project}`, `Origen: ${filterNames.category || "Todos"}`, `Equipo: ${filterNames.crew || "Todos"}`, `Estado: ${STATUS_GROUP_LABEL[filters.status]}`, `Período: ${STATS_PERIOD_LABEL[filters.period]} (${range})`, "", ...metrics.map(([label, value]) => `${label}: ${value}`), "", `Encargado: ${encargado}`, `Generado: ${new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" }).format(stats.end)}`, "Generado desde PostventAXIS"].join("\n"),
+    text: ["Informe de estadísticas PostventAXIS", `Zona: ${zone}`, `Obra: ${project}`, `Origen: ${filterNames.category || "Todos"}`, `Equipo: ${filterNames.crew || "Todos"}`, `Estado: ${STATUS_GROUP_LABEL[filters.status]}`, `Período: ${STATS_PERIOD_LABEL[filters.period]} (${range})`, "", ...metrics.map(([label, value]) => `${label}: ${value}`), "", `Jefe PostVenta: ${encargado}`, `Generado: ${new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" }).format(stats.end)}`, "Generado desde PostventAXIS"].join("\n"),
   };
 }

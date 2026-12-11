@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useDataApi } from "@/data/api";
 import { useQuery } from "@/data/use-query";
-import { canManageResponsibles, RESPONSIBLE_RELATION_LABEL, relationNeedsNote } from "@/lib/unit-access";
+import { canManageResponsibles, effectiveResponsibles, isProjectWide, RESPONSIBLE_RELATION_LABEL, relationNeedsNote } from "@/lib/unit-access";
+import { unitLabel } from "@/lib/format";
 import { ownerLabel } from "@/lib/project-types";
 import type { ResponsibleRelation, Unit, UnitResponsible, User } from "@/types/domain";
 import { remoteSyncMessage } from "@/data/remote";
@@ -29,10 +30,15 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
   const { data: allResponsibles } = useQuery(api.getUnitResponsibles);
   const { data: users } = useQuery(api.getUsers);
   const { data: projects } = useQuery(api.getProjects);
+  const { data: units } = useQuery(api.getUnits);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const responsibles = allResponsibles?.filter((item) => item.unitId === unit.id) ?? [];
+  // Administradores del recinto o presidentes del comité asignados en otra unidad de la obra: valen aquí también.
+  const fromProject = allResponsibles
+    ? effectiveResponsibles(unit, allResponsibles, units ?? []).filter((item) => item.unitId !== unit.id && !responsibles.some((own) => own.userId === item.userId))
+    : [];
   const titular = users?.find((item) => item.id === unit.ownerId);
   const project = projects?.find((item) => item.id === unit.projectId);
   const person = project ? ownerLabel(project.type) : "Propietario / Administrador";
@@ -74,6 +80,7 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
                   <p className="text-sm font-bold text-ink">{person?.name ?? "—"}</p>
                   <p className="text-xs text-ink-meta">
                     {relationNeedsNote(responsible.relation) && responsible.relationNote ? `${label} (${responsible.relationNote})` : label}
+                    {isProjectWide(responsible.relation) && " · toda la obra"}
                     {" · "}
                     {responsible.canSignConformity ? "Puede firmar" : "No firma"}
                   </p>
@@ -88,6 +95,23 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
                     </button>
                   </div>
                 )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {fromProject.length > 0 && (
+        <ul aria-label="Responsables de toda la obra" className="flex flex-col divide-y divide-line-soft">
+          {fromProject.filter((item, index, list) => list.findIndex((other) => other.userId === item.userId) === index).map((responsible) => {
+            const person = users?.find((item) => item.id === responsible.userId);
+            const origin = units?.find((item) => item.id === responsible.unitId);
+            return (
+              <li key={responsible.id} className="py-2.5 first:pt-0 last:pb-0">
+                <p className="text-sm font-bold text-ink">{person?.name ?? "—"}</p>
+                <p className="text-xs text-ink-meta">
+                  {RESPONSIBLE_RELATION_LABEL[responsible.relation]} · toda la obra{origin ? ` (asignado en ${unitLabel(origin)})` : ""} · {responsible.canSignConformity ? "Puede firmar" : "No firma"}
+                </p>
               </li>
             );
           })}
@@ -205,7 +229,16 @@ function AddResponsibleForm({
       )}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Select label="Calidad" name="responsible-relation" value={relation} onChange={(event) => setRelation(event.target.value as ResponsibleRelation)}>
+        <Select
+          label="Calidad"
+          name="responsible-relation"
+          value={relation}
+          onChange={(event) => {
+            const next = event.target.value as ResponsibleRelation;
+            setRelation(next);
+            if (isProjectWide(next)) setCanSign(true);
+          }}
+        >
           {RELATIONS.map((item) => <option key={item} value={item}>{RESPONSIBLE_RELATION_LABEL[item]}</option>)}
         </Select>
         {relationNeedsNote(relation) && (
@@ -218,6 +251,12 @@ function AddResponsibleForm({
           />
         )}
       </div>
+
+      {isProjectWide(relation) && (
+        <p className="mt-3 text-sm text-ink-secondary">
+          Actúa por todo el recinto: podrá ver, ingresar y firmar requerimientos de todas las unidades de la obra, no solo de esta.
+        </p>
+      )}
 
       <label className="mt-3 flex items-center gap-2 text-sm text-ink">
         <input type="checkbox" checked={canSign} onChange={(event) => setCanSign(event.target.checked)} />

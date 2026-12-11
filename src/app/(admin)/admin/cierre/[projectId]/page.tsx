@@ -1,0 +1,6 @@
+import { ClosingProjectView } from "@/components/admin/closing-checklist";
+
+export default async function CierreObraDetallePage({ params }: PageProps<"/admin/cierre/[projectId]">) {
+  const { projectId } = await params;
+  return <ClosingProjectView projectId={projectId} basePath="/admin/cierre" />;
+}
