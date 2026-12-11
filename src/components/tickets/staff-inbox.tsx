@@ -18,6 +18,8 @@ import { ExampleBadge } from "@/components/ui/example-badge";
 import { useExampleData } from "@/data/use-example-data";
 import { createdOnOrAfter, DEFAULT_INBOX_FILTERS, parseInboxFilters } from "@/lib/inbox-filters";
 import { PROJECT_TYPE_LABEL } from "@/lib/project-types";
+import { StaffSummary } from "@/components/tickets/staff-summary";
+import { useIncludeExamples } from "@/data/use-include-examples";
 import type { ProjectType } from "@/types/domain";
 
 const OPEN = "ABIERTOS";
@@ -45,11 +47,14 @@ interface StaffInboxProps {
   basePath: string;
   /** Admin: todas las zonas. Encargado: solo las suyas. */
   allZones?: boolean;
+  /** Pantalla de inicio del Jefe PostVenta: resumen y agenda de hoy sobre la tabla. */
+  summary?: { calendarHref: string };
 }
 
 /** Bandeja de requerimientos del equipo Axis (encargado por zona, admin global). */
-export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
-  const { isExampleTicket } = useExampleData();
+export function StaffInbox({ basePath, allZones = false, summary }: StaffInboxProps) {
+  const { isExampleTicket, ticketsForStats } = useExampleData();
+  const [includeExamples] = useIncludeExamples();
   const { user } = useSession();
   const api = useDataApi();
   const zoneIds = user?.zoneIds;
@@ -121,6 +126,8 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
     hideExamples && { key: "examples", label: "Sin datos de ejemplo", clear: () => setHideExamples(false) },
   ].filter((item): item is { key: string; label: string; clear: () => void } => Boolean(item));
 
+  const statsTickets = useMemo(() => (tickets ? ticketsForStats(tickets, includeExamples) : undefined), [tickets, ticketsForStats, includeExamples]);
+
   const openCount = rows?.filter((row) => !isClosed(row.ticket.status)).length ?? 0;
   const newCount = rows?.filter((row) => row.ticket.status === "INGRESADO").length ?? 0;
   const receptionCount = rows?.filter((row) => row.ticket.status === "EN_RECEPCION").length ?? 0;
@@ -188,6 +195,19 @@ export function StaffInbox({ basePath, allZones = false }: StaffInboxProps) {
           </div>
         )}
       </div>
+
+      {summary && tickets && statsTickets && units && projects && categories && (
+        <StaffSummary
+          statsTickets={statsTickets}
+          agendaTickets={tickets}
+          units={units}
+          projects={projects}
+          categories={categories}
+          basePath={basePath}
+          calendarHref={summary.calendarHref}
+          examplesLeftOut={statsTickets.length < tickets.length}
+        />
+      )}
 
       {filtered === undefined ? (
         <>
