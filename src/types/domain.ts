@@ -22,7 +22,8 @@ export type TicketStatus =
   | "NO_PROCEDE";
 
 export type ProjectType = "HABITACIONAL_EXTENSION" | "HABITACIONAL_ALTURA" | "RETAIL" | "INSTITUCIONAL" | "URBANIZACION" | "OFICINAS" | "INDUSTRIAL";
-export type UnitType = "CASA" | "DEPARTAMENTO" | "LOCAL" | "OFICINA" | "RECINTO" | "SECTOR";
+/** ESPACIO_COMUN: quincho, sala multiuso, piscina…; sin propietario, lo gestiona solo el comité (migración 0019). */
+export type UnitType = "CASA" | "DEPARTAMENTO" | "LOCAL" | "OFICINA" | "RECINTO" | "SECTOR" | "ESPACIO_COMUN";
 export type WorkCrewType = "INTERNO" | "SUBCONTRATO";
 
 export interface GeoPoint {

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useDataApi } from "@/data/api";
 import { useQuery } from "@/data/use-query";
-import { canManageResponsibles, effectiveResponsibles, isProjectWide, RESPONSIBLE_RELATION_LABEL, relationNeedsNote } from "@/lib/unit-access";
+import { canManageResponsibles, effectiveResponsibles, isCommonArea, isProjectWide, RESPONSIBLE_RELATION_LABEL, relationAllowedForUnit, relationNeedsNote } from "@/lib/unit-access";
 import { unitLabel } from "@/lib/format";
 import { ownerLabel } from "@/lib/project-types";
 import type { ResponsibleRelation, Unit, UnitResponsible, User } from "@/types/domain";
@@ -64,10 +64,20 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div>
-        <p className="text-xs font-bold text-ink-secondary">{person}</p>
-        <p className="text-sm text-ink">{titular ? `${titular.name} · ${titular.email}` : `Sin ${person.toLocaleLowerCase("es")}`}</p>
-      </div>
+      {isCommonArea(unit) ? (
+        <div>
+          <p className="text-xs font-bold text-ink-secondary">Espacio común</p>
+          <p className="text-sm text-ink">Sin {person.toLocaleLowerCase("es")}: lo gestiona solo el administrador del recinto o presidente del comité. Nadie más ve ni ingresa requerimientos aquí.</p>
+          {fromProject.length === 0 && responsibles.length === 0 && (
+            <p className="mt-1 text-sm font-bold text-warning">Aún no hay administrador del recinto o comité en esta obra: asígnalo para que pueda ingresar y firmar.</p>
+          )}
+        </div>
+      ) : (
+        <div>
+          <p className="text-xs font-bold text-ink-secondary">{person}</p>
+          <p className="text-sm text-ink">{titular ? `${titular.name} · ${titular.email}` : `Sin ${person.toLocaleLowerCase("es")}`}</p>
+        </div>
+      )}
 
       {responsibles.length > 0 && (
         <ul className="flex flex-col divide-y divide-line-soft">
@@ -155,7 +165,7 @@ function AddResponsibleForm({
   const [mode, setMode] = useState<"existing" | "new">("existing");
   const [userId, setUserId] = useState("");
   const [newPerson, setNewPerson] = useState({ name: "", email: "", phone: "" });
-  const [relation, setRelation] = useState<ResponsibleRelation>("FAMILIAR");
+  const [relation, setRelation] = useState<ResponsibleRelation>(isCommonArea(unit) ? "ADMIN_COMITE" : "FAMILIAR");
   const [relationNote, setRelationNote] = useState("");
   const [canSign, setCanSign] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -239,7 +249,7 @@ function AddResponsibleForm({
             if (isProjectWide(next)) setCanSign(true);
           }}
         >
-          {RELATIONS.map((item) => <option key={item} value={item}>{RESPONSIBLE_RELATION_LABEL[item]}</option>)}
+          {RELATIONS.filter((item) => relationAllowedForUnit(unit, item)).map((item) => <option key={item} value={item}>{RESPONSIBLE_RELATION_LABEL[item]}</option>)}
         </Select>
         {relationNeedsNote(relation) && (
           <Input

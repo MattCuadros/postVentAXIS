@@ -57,7 +57,7 @@ export const CLOSING_DOC_STATUS_LABEL: Record<ClosingDocumentStatus, string> = {
 };
 
 /** Máximo por archivo (lo valida también la base de datos). */
-export const MAX_CLOSING_MB = 50;
+export const MAX_CLOSING_MB = 20;
 
 /** Ítem del registro de subcontratos: además del archivo, se importa a "Equipos de trabajo". */
 export const SUBCONTRACT_REGISTER_ITEM = "registro-subcontratos";

@@ -1,5 +1,5 @@
 import { emptyRemoteIndex, REMOTE_COLLECTIONS, remoteIndexOf, type RemoteIndex, type RemoteSnapshot } from "@/data/remote";
-import { actorCapacityFor, canManageResponsibles } from "@/lib/unit-access";
+import { actorCapacityFor, canManageResponsibles, hasAccessToUnit, isCommonArea, relationAllowedForUnit } from "@/lib/unit-access";
 import { canTransition, MAIN_FLOW } from "@/lib/ticket-status";
 import {
   categories,
@@ -149,6 +149,9 @@ export function reducer(state: DataState, action: DataAction): DataState {
     case "CREATE_TICKET": {
       const creator = state.users.find(({ id }) => id === action.ticket.createdById);
       const createdUnit = state.units.find(({ id }) => id === action.ticket.unitId);
+      if (creator?.role === "PROPIETARIO" && createdUnit && !hasAccessToUnit(creator, createdUnit, state.unitResponsibles, state.units)) {
+        throw new Error("Not authorized to report on this unit");
+      }
       const historyEntry: TicketStatusHistory = {
         id: action.historyId,
         ticketId: action.ticket.id,
@@ -281,7 +284,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
     case "CREATE_PROJECT":
       return { ...state, projects: [...state.projects, action.project] };
     case "CREATE_UNIT":
-      return { ...state, units: [...state.units, action.unit] };
+      return { ...state, units: [...state.units, withoutCommonAreaOwner(action.unit)] };
     case "SET_PROJECT_REPRESENTATIVE":
       return {
         ...state,
@@ -297,7 +300,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
     case "UPDATE_UNIT":
       return {
         ...state,
-        units: state.units.map((unit) => (unit.id === action.unitId ? { ...unit, ...action.changes, id: unit.id } : unit)),
+        units: state.units.map((unit) => (unit.id === action.unitId ? withoutCommonAreaOwner({ ...unit, ...action.changes, id: unit.id }) : unit)),
       };
 
     case "CREATE_RESPONSIBLE": {
@@ -306,6 +309,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
       if (!actor || !unit || !canManageResponsibles(actor, unit, state.projects)) {
         throw new Error("Not authorized to manage unit responsibles");
       }
+      if (!relationAllowedForUnit(unit, action.responsible.relation)) throw new Error("Common areas only accept the committee administrator");
       return { ...state, unitResponsibles: [...state.unitResponsibles, action.responsible] };
     }
 
@@ -316,6 +320,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
       if (!actor || !responsible || !unit || !canManageResponsibles(actor, unit, state.projects)) {
         throw new Error("Not authorized to manage unit responsibles");
       }
+      if (!relationAllowedForUnit(unit, action.changes.relation ?? responsible.relation)) throw new Error("Common areas only accept the committee administrator");
       return {
         ...state,
         unitResponsibles: state.unitResponsibles.map((item) =>
@@ -406,4 +411,9 @@ export function localPart(state: DataState): DataState {
     (local as unknown as Record<string, { id: string }[]>)[key] = (state[key] as { id: string }[]).filter((item) => !ids.has(item.id));
   }
   return local;
+}
+
+/** Un espacio común nunca tiene propietario (lo gestiona el comité; restricción también en Supabase, 0019). */
+function withoutCommonAreaOwner(unit: Unit): Unit {
+  return isCommonArea(unit) && unit.ownerId !== null ? { ...unit, ownerId: null } : unit;
 }

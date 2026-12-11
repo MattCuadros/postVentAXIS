@@ -137,7 +137,7 @@ describe("validateUnitImport: tipos permitidos por obra", () => {
   it("adapta las columnas y etiquetas de persona en obras no habitacionales", () => {
     const headers = unitTemplateHeadersForRole("Administrador");
     expect(headers).toContain("Correo administrador");
-    expect(unitTemplateExampleForProject("RETAIL").map((example) => example[0])).toEqual(["Local"]);
+    expect(unitTemplateExampleForProject("RETAIL").map((example) => example[0])).toEqual(["Local", "Espacio común"]);
     const retailRow = Object.fromEntries(headers.map((header, index) => [header, ["Local", "", "", "8", "15-10-2026", "", "", ""][index]]));
     const [result] = validateUnitImport([retailRow], [], users, "RETAIL", "Administrador");
     expect(result.errors).toEqual([]);

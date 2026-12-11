@@ -248,7 +248,7 @@ export function NewTicketWizard() {
                   </Select>
                   {unit && (
                     <p className={cn("text-sm", unit.ownerId ? "text-ink-secondary" : "text-ink-meta")}>
-                      {unit.ownerId ? `Titular: ${ownerName(unit)}` : "Sin propietario"}
+                      {unit.type === "ESPACIO_COMUN" ? "Espacio común: lo firma el administrador del recinto o comité" : unit.ownerId ? `Titular: ${ownerName(unit)}` : "Sin propietario"}
                     </p>
                   )}
                 </div>

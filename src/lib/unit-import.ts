@@ -39,6 +39,7 @@ export function unitTemplateExampleForProject(projectType: ProjectType): string[
     OFICINA: ["Oficina", "B", "12", "1203", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
     RECINTO: ["Recinto", "", "", "Pabellón Norte", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
     SECTOR: ["Sector", "", "", "Tramo 2", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
+    ESPACIO_COMUN: ["Espacio común", "", "1", "Quincho junto a piscina", "15-10-2026", "15-08-2026", "", "", "", ""],
   };
   return allowedUnitTypes(projectType).map((type) => examples[type]);
 }
@@ -73,6 +74,7 @@ function parseType(text: string): UnitType | null {
   if (value.startsWith("oficina") || value.startsWith("of." ) || value === "of") return "OFICINA";
   if (value.startsWith("recinto")) return "RECINTO";
   if (value.startsWith("sector")) return "SECTOR";
+  if (value.startsWith("espacio") || value.startsWith("area comun") || value.startsWith("comun")) return "ESPACIO_COMUN";
   return null;
 }
 
@@ -152,7 +154,8 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       const warnings: string[] = [];
       const typeText = pick(row, "Tipo");
       const detectedType = parseType(typeText);
-      const type = detectedType ?? (!typeText && allowed.length === 1 ? allowed[0] : null);
+      const privateTypes = allowed.filter((item) => item !== "ESPACIO_COMUN");
+      const type = detectedType ?? (!typeText && privateTypes.length === 1 ? privateTypes[0] : null);
       const tower = pick(row, "Torre");
       const floor = pick(row, "Piso");
       const number = pick(row, "Número");
@@ -174,8 +177,8 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
 
       const parsed = unitSchema.safeParse({
         type: type ?? "DEPARTAMENTO",
-        tower: type === "DEPARTAMENTO" || type === "OFICINA" ? tower : "",
-        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" ? floor : "",
+        tower: type === "DEPARTAMENTO" || type === "OFICINA" || type === "ESPACIO_COMUN" ? tower : "",
+        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" || type === "ESPACIO_COMUN" ? floor : "",
         number,
         ownerId: "",
         deliveryDate: deliveryDate ?? null,
@@ -194,15 +197,17 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
           ? null
           : {
               type,
-              tower: type !== "DEPARTAMENTO" && type !== "OFICINA" || tower === "" ? null : tower,
-              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
+              tower: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "ESPACIO_COMUN" || tower === "" ? null : tower,
+              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" && type !== "ESPACIO_COMUN" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
               number,
               deliveryDate,
               provisionalDeliveryDate,
               municipalReceptionDate,
             };
 
-      const ownerOutcome = resolveOwner(email, ownerName, ownerPhone, users, newOwners, person);
+      const commonArea = type === "ESPACIO_COMUN";
+      if (commonArea && (email || ownerName || ownerPhone)) warnings.push(`Un espacio común no tiene ${person}: se ignoraron sus datos. Lo gestiona el administrador del recinto o comité.`);
+      const ownerOutcome: ReturnType<typeof resolveOwner> = commonArea ? { kind: "none", warning: null } : resolveOwner(email, ownerName, ownerPhone, users, newOwners, person);
       if (ownerOutcome.kind === "error") errors.push(ownerOutcome.message);
       else if (ownerOutcome.kind === "none" && ownerOutcome.warning) warnings.push(ownerOutcome.warning);
 

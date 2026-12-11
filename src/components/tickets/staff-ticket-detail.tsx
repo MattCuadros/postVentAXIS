@@ -22,7 +22,7 @@ import { daysOpen, formatDateAndTime, formatLongDate, unitLabel } from "@/lib/fo
 import { mapsUrl } from "@/lib/geo";
 import { DOCUMENT_LABEL } from "@/lib/document-import/types";
 import { STATUS_LABEL, type Transition } from "@/lib/ticket-status";
-import { someoneCanSign } from "@/lib/unit-access";
+import { isCommonArea, someoneCanSign } from "@/lib/unit-access";
 import { ownerLabel } from "@/lib/project-types";
 import type { Ticket, TicketDocument, TicketMedia, TicketMediaStage, TicketStatusHistory } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
@@ -157,20 +157,27 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
                 onVisitScheduled={setNotice}
                 transitionBlock={
                   responsibles && !someoneCanSign(unit, responsibles, units)
-                    ? {
-                        to: "EN_RECEPCION",
-                        message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
-                        actionLabel: `Asignar ${personLower}`,
-                        onAction: () => setAssigningOwner(true),
-                      }
+                    ? isCommonArea(unit)
+                      ? {
+                          to: "EN_RECEPCION",
+                          message: "Espacio común: asigna en la obra un administrador del recinto o presidente del comité con permiso de firma para solicitar la recepción.",
+                        }
+                      : {
+                          to: "EN_RECEPCION",
+                          message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
+                          actionLabel: `Asignar ${personLower}`,
+                          onAction: () => setAssigningOwner(true),
+                        }
                     : undefined
                 }
               />
             </div>
           </Panel>
 
-          <Panel title={person}>
-            {owner ? (
+          <Panel title={isCommonArea(unit) ? "Espacio común" : person}>
+            {isCommonArea(unit) ? (
+              <p className="text-sm text-ink-secondary">Sin {personLower}: lo gestiona el administrador del recinto o presidente del comité (ver Responsables).</p>
+            ) : owner ? (
               <dl className="flex flex-col gap-1 text-sm">
                 <dt className="sr-only">Nombre</dt>
                 <dd className="font-bold text-ink">{owner.name}</dd>

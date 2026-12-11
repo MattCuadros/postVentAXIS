@@ -150,6 +150,8 @@ Desde el detalle del requerimiento puedes agregar, editar o quitar responsables 
 
 El **administrador del recinto o presidente del comité** actúa por todo el recinto: basta asignarlo en una unidad para que pueda ver, ingresar y (si puede firmar) firmar requerimientos de **todas las unidades de esa obra**. En las demás unidades aparece como responsable de «toda la obra».
 
+**Espacios comunes.** Una obra puede tener espacios comunes (quincho, sala multiuso, piscina…): se agregan en el detalle de la obra con «Agregar unidad», tipo «Espacio común», indicando el lugar específico y, si corresponde, torre y piso. No tienen propietario: solo el administrador del recinto o presidente del comité de esa obra los ve, ingresa requerimientos y firma su conformidad. Los propietarios y sus familiares no los ven. El personal Axis puede ingresar un requerimiento de espacio común a nombre del comité (por ejemplo, si llegó por correo).
+
 ## Representante de la obra
 
 En el detalle de cada requerimiento (tarjeta **Vivienda**) y en el calendario ves el **representante de la obra**: el contacto del edificio, condominio o comunidad para coordinar visitas. Lo registra el superadministrador.
