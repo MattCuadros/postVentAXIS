@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Indicadores con enlace al detalle, ingreso más rápido, checklist de cierre de obra, comité para todo el recinto y perfil Jefe PostVenta",
-      "inicio": "2026-12-12T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-08T12:22:34.778Z",
+    "completadoEn": "2026-12-11T17:40:58.643Z",
     "novedades": [
-      "Indicadores de obra: cierre por origen y fallas repetidas"
+      "Indicadores con enlace al detalle, ingreso más rápido, checklist de cierre de obra, comité para todo el recinto y perfil Jefe PostVenta"
     ]
   }
 }
