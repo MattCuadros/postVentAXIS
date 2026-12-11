@@ -9,6 +9,9 @@ import { hasGoogleSession } from "@/data/google-auth";
 import { STORAGE_BUCKET, STORAGE_PREFIX } from "@/data/remote";
 import {
   BASE_CLOSING_ITEMS,
+  closingItemAcceptsFile,
+  MAX_REGISTER_MB,
+  SUBCONTRACT_REGISTER_ITEM,
   closingDocumentLink,
   DRIVE_LINK_PREFIX,
   type ClosingDocument,
@@ -50,6 +53,9 @@ const ERROR_MESSAGE: Record<string, string> = {
   NO_EXISTE: "El documento ya no existe. Actualiza la página.",
   ARCHIVO_GRANDE: `El archivo supera ${MAX_CLOSING_MB} MB.`,
   ARCHIVO: "No pudimos subir el archivo. Revisa tu conexión e inténtalo nuevamente.",
+  SOLO_ENLACE: "Este documento se entrega como enlace de Google Drive.",
+  SOLO_PLANILLA: "El registro de subcontratos debe ser la planilla Excel (.xlsx, .xls o .csv).",
+  PLANILLA_GRANDE: `La planilla supera ${MAX_REGISTER_MB} MB. Revisa que sea solo el registro, sin imágenes.`,
   ENLACE_INVALIDO: "Debe ser un enlace de Google Drive (drive.google.com o docs.google.com).",
 };
 
@@ -138,6 +144,11 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<Record<
 }
 
 export async function uploadClosingDocument(real: boolean, projectId: string, itemId: string, file: File, actorId: string): Promise<void> {
+  if (!closingItemAcceptsFile(itemId)) throw new ClosingError("SOLO_ENLACE");
+  if (itemId === SUBCONTRACT_REGISTER_ITEM) {
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) throw new ClosingError("SOLO_PLANILLA");
+    if (file.size > MAX_REGISTER_MB * 1024 * 1024) throw new ClosingError("PLANILLA_GRANDE");
+  }
   if (file.size > MAX_CLOSING_MB * 1024 * 1024) throw new ClosingError("ARCHIVO_GRANDE");
   const id = crypto.randomUUID();
   if (real) {

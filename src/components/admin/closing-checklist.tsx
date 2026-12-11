@@ -33,7 +33,7 @@ import {
   canReviewClosing,
   canUploadClosing,
   CLOSING_DOC_STATUS_LABEL,
-  CLOSING_FILE_UPLOADS_ENABLED,
+  closingItemAcceptsFile,
   closingDocumentLink,
   DRIVE_LINK_KIND_LABEL,
   parseDriveLink,
@@ -47,7 +47,8 @@ import {
   type ClosingItemState,
   formatFileSize,
   itemState,
-  MAX_CLOSING_MB,
+  MAX_REGISTER_MB,
+  REGISTER_FILE_ACCEPT,
   sortedItems,
   SUBCONTRACT_REGISTER_ITEM,
 } from "@/lib/closing";
@@ -406,20 +407,20 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
                       ) : (
                         docs.length === 0 && <Button variant="secondary" disabled={busy !== null} onClick={() => { setComment(""); setPending({ kind: "na", item }); }}>No aplica</Button>
                       )}
-                      <Button disabled={busy !== null} onClick={() => setLinkItem(item)}>
+                      <Button variant={isRegister ? "secondary" : "primary"} disabled={busy !== null} onClick={() => setLinkItem(item)}>
                         {busy === `ln-${item.id}` ? "Guardando…" : "Agregar enlace de Drive"}
                       </Button>
-                      {CLOSING_FILE_UPLOADS_ENABLED && (
-                      <Button variant="secondary" disabled={busy !== null} onClick={() => fileInputs.current[item.id]?.click()}>
-                        {busy === `up-${item.id}` ? "Subiendo…" : "Cargar archivo"}
+                      {closingItemAcceptsFile(item.id) && (
+                      <Button variant={isRegister ? "primary" : "secondary"} disabled={busy !== null} onClick={() => fileInputs.current[item.id]?.click()}>
+                        {busy === `up-${item.id}` ? "Subiendo…" : isRegister ? "Cargar planilla" : "Cargar archivo"}
                       </Button>
                       )}
-                      {CLOSING_FILE_UPLOADS_ENABLED && <input
+                      {closingItemAcceptsFile(item.id) && <input
                         ref={(element) => { fileInputs.current[item.id] = element; }}
                         type="file"
                         className="sr-only"
                         aria-label={`Archivo para ${item.label}`}
-                        accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,.dwg,.zip,.jpg,.jpeg,.png"
+                        accept={isRegister ? REGISTER_FILE_ACCEPT : ".pdf,.xlsx,.xls,.csv,.doc,.docx,.dwg,.zip,.jpg,.jpeg,.png"}
                         onChange={(event) => {
                           const file = event.target.files?.[0];
                           event.target.value = "";
@@ -499,9 +500,8 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
       </ul>
       <p className="mt-4 text-xs text-ink-meta">
         Los documentos quedan en el Google Drive de Axis; aquí se guarda solo el enlace. Quien revisa lo abre o lo descarga desde Drive con su cuenta Axis DC.
-        {CLOSING_FILE_UPLOADS_ENABLED && ` Archivos subidos: hasta ${MAX_CLOSING_MB} MB.`}
+        {` La excepción es el registro de subcontratos: la planilla Excel (hasta ${MAX_REGISTER_MB} MB) se carga aquí mismo para importar los equipos de trabajo.`}
         {!real && " Obra de ejemplo: los registros quedan solo en este navegador."}
-        {items.some((entry) => entry.id === SUBCONTRACT_REGISTER_ITEM) && canImport && " Para cargar el registro de subcontratos a Equipos de trabajo, usa «Importar planilla» con el Excel descargado de Drive."}
       </p>
 
       <Dialog open={linkItem !== null} title={linkItem ? `Enlace de Drive · ${linkItem.label}` : "Enlace de Drive"} onClose={() => setLinkItem(null)}>

@@ -132,6 +132,15 @@ export const MAX_CLOSING_MB = 20;
 /** Ítem del registro de subcontratos: además del archivo, se importa a "Equipos de trabajo". */
 export const SUBCONTRACT_REGISTER_ITEM = "registro-subcontratos";
 
+/** El registro de subcontratos (Excel, liviano) sí se sube directo, para importarlo desde la misma página. */
+export const MAX_REGISTER_MB = 5;
+export const REGISTER_FILE_ACCEPT = ".xlsx,.xls,.csv";
+
+/** Si el ítem admite subir el archivo directo (además del enlace de Drive). */
+export function closingItemAcceptsFile(itemId: string): boolean {
+  return CLOSING_FILE_UPLOADS_ENABLED || itemId === SUBCONTRACT_REGISTER_ITEM;
+}
+
 /** Lista base (igual a la semilla de la migración 0017). El superadministrador la ajusta. */
 export const BASE_CLOSING_ITEMS: ClosingItem[] = [
   { id: "evaluacion-subcontratos", label: "Evaluación final de subcontratistas", description: "Formulario AXIS-SGC firmado por el administrador de obra, uno por subcontrato.", sort: 10, active: true },

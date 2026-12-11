@@ -174,10 +174,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             </div>
           </Panel>
 
-          <Panel title={isCommonArea(unit) ? "Espacio común" : person}>
-            {isCommonArea(unit) ? (
-              <p className="text-sm text-ink-secondary">Sin {personLower}: lo gestiona el administrador del recinto o presidente del comité (ver Responsables).</p>
-            ) : owner ? (
+          {!isCommonArea(unit) && (
+          <Panel title={person}>
+            {owner ? (
               <dl className="flex flex-col gap-1 text-sm">
                 <dt className="sr-only">Nombre</dt>
                 <dd className="font-bold text-ink">{owner.name}</dd>
@@ -195,12 +194,13 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
               </>
             )}
           </Panel>
+          )}
 
           <Panel title="Responsables">
             <UnitResponsibles unit={unit} actingUser={user} />
           </Panel>
 
-          <Panel title="Vivienda">
+          <Panel title={isCommonArea(unit) ? "Espacio común" : "Vivienda"}>
             <p className="text-sm font-bold text-ink">{unitLabel(unit)} · {project.name}</p>
             <p className="text-sm text-ink-secondary">{project.address}, {project.commune}</p>
             {zone && <p className="text-sm text-ink-secondary">{zone.name}</p>}

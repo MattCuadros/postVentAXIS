@@ -42,6 +42,13 @@ test("el administrador de obra carga documentos de cierre y el superadministrado
   await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
   await expect(actas.getByText("No aplica: Se entregan por la inmobiliaria")).toBeVisible();
 
+  // El registro de subcontratos (Excel liviano) sí se carga directo en la página.
+  const registro = page.getByRole("listitem", { name: "Registro de subcontratos" });
+  await registro.getByLabel("Archivo para Registro de subcontratos").setInputFiles({ name: "registro.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await expect(page.getByText("El registro de subcontratos debe ser la planilla Excel (.xlsx, .xls o .csv).")).toBeVisible();
+  await registro.getByLabel("Archivo para Registro de subcontratos").setInputFiles({ name: "registro.csv", mimeType: "text/csv", buffer: Buffer.from(`\uFEFF${REGISTER}`) });
+  await expect(registro.getByText("registro.csv")).toBeVisible();
+  await expect(registro.getByRole("button", { name: "Importar a Equipos de trabajo" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Aprobar" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Importar planilla" })).toHaveCount(0);
 
@@ -56,9 +63,7 @@ test("el administrador de obra carga documentos de cierre y el superadministrado
   await expect(planosAdmin.getByText("Aprobado", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/2 de 8 documentos listos/)).toBeVisible();
 
-  // El registro de subcontratos se importa desde el Excel (descargado de Drive) con «Importar planilla».
-  await page.getByRole("listitem", { name: "Registro de subcontratos" }).getByLabel("Planilla de subcontratos para importar")
-    .setInputFiles({ name: "registro.csv", mimeType: "text/csv", buffer: Buffer.from(`\uFEFF${REGISTER}`) });
+  await page.getByRole("listitem", { name: "Registro de subcontratos" }).getByRole("button", { name: "Importar a Equipos de trabajo" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText(/1 subcontrato para Edificio Mirador Central: 1 nuevo/)).toBeVisible();
   await dialog.getByRole("button", { name: /^Importar/ }).click();

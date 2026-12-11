@@ -183,7 +183,7 @@ En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zo
 
 ## Cierre de obra
 
-En **Cierre de obra** consultas los documentos de calidad que el equipo de obra entregó al cierre (cada uno se abre en el Google Drive de Axis con **Abrir en Drive**, con tu cuenta Axis DC) (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** descarga el Excel desde Drive y usa **Importar planilla**: cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
+En **Cierre de obra** consultas los documentos de calidad que el equipo de obra entregó al cierre (cada uno se abre en el Google Drive de Axis con **Abrir en Drive**, con tu cuenta Axis DC) (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
 
 # 6. Administrador de obra
 
@@ -196,7 +196,7 @@ En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al
 1. Entra a la obra con **Ver checklist**.
 2. Los archivos se guardan en el **Google Drive de Axis**, en la carpeta de la obra según la estructura del sistema de gestión de calidad. Súbelos allí, abre **Compartir**, deja el acceso general en **Axis DC: cualquier persona de este grupo con el vínculo** y copia el enlace. En la app, en cada documento presiona **Agregar enlace de Drive**, escribe el nombre, pega el enlace (de un archivo o de una carpeta) y confirma que está compartido con Axis DC. Puedes agregar varios enlaces por documento.
 3. Si un documento no corresponde a la obra, presiona **No aplica** y escribe el motivo.
-4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda), guárdala en Drive y agrega su enlace. Haz lo mismo con el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
+4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda), y cárgala con **Cargar planilla** (Excel o CSV, hasta 5 MB): es el único documento que se sube directo, para que el superadministrador o el Jefe PostVenta lo importen a Equipos de trabajo desde la misma página. Haz lo mismo con el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
 
 Puedes quitar un archivo mientras no esté aprobado.
 
