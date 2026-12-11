@@ -87,14 +87,14 @@ export function RoleHeader() {
 
   function subtitle(current: User): string {
     // El superadministrador también es encargado zonal de todas las zonas (puede hacer lo mismo).
-    if (current.role === "ADMIN") return "Superadministrador · Encargado zonal de todas las zonas";
+    if (current.role === "ADMIN") return "Superadministrador · Jefe PostVenta de todas las zonas";
     if (current.role === "ADMIN_OBRA") {
       const names = state.projects.filter((project) => current.projectIds.includes(project.id)).map((project) => project.name);
       return ["Administrador de obra", ...names].join(" · ");
     }
     if (current.role === "ENCARGADO") {
       const names = state.zones.filter((zone) => current.zoneIds.includes(zone.id)).map((zone) => zone.name);
-      return ["Encargado", ...names].join(" · ");
+      return ["Jefe PostVenta", ...names].join(" · ");
     }
     return state.units.filter((unit) => unit.ownerId === current.id).map(unitLabel).join(" · ");
   }

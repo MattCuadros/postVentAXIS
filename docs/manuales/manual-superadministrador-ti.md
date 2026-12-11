@@ -26,7 +26,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | Marca | Manual de Uso de Marca AXIS 2024 | public/brand/formato-axis (tokens, logo, reglas). |
 | Validación | zod 4 | Formularios y cuerpos de las rutas de servidor. |
 | Gráficos | recharts 3 | Indicadores y estadísticas. |
-| Calendario | FullCalendar 6.1 | Calendario del encargado zonal. |
+| Calendario | FullCalendar 6.1 | Calendario del Jefe PostVenta. |
 | Excel | SheetJS (xlsx) 0.20.3 | Importadores y exportaciones, carga bajo demanda. |
 | PDF | pdfjs-dist 6 (lectura), pdf-lib (informes), tesseract.js 7 (OCR) | Carga de documentos e informe de estadísticas. |
 | Correo | nodemailer 10 | Envío del informe de estadísticas por SMTP (opcional). |
@@ -38,7 +38,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 
 ## Aplicación
 
-- **Rutas por perfil:** (propietario), (encargado), (adminobra) y (admin) son grupos de rutas. src/proxy.ts decide el acceso: sin sesión todo va a /login; cada perfil solo entra a su sección.
+- **Rutas por perfil:** (propietario), (Jefe PostVenta), (adminobra) y (admin) son grupos de rutas. src/proxy.ts decide el acceso: sin sesión todo va a /login; cada perfil solo entra a su sección.
 - **Capa de datos:** src/data/store.ts es un reducer puro con todo el estado; src/data/api.ts expone las operaciones (crear requerimiento, transiciones, importar documento, altas). Cada escritura sobre datos reales se envía primero a Supabase (sync_entities, que valida permisos) y luego se relee (load_state, filtrado por RLS); el código está en src/data/remote.ts. src/data/persistence.ts guarda en localStorage solo los datos de ejemplo.
 - **Reglas de negocio:** máquina de estados en src/lib/ticket-status.ts; acceso a unidades y firma de conformidad en src/lib/unit-access.ts; tipos de obra en src/lib/project-types.ts; estadísticas en src/lib/zone-stats.ts (la pantalla, el Excel y el PDF usan los mismos cálculos).
 - **Datos de ejemplo:** todo lo que viene de src/mocks/data.ts se marca "Ejemplo" y no suma en estadísticas (src/lib/example-data.ts).
@@ -57,8 +57,8 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | /solicitud | Solicitud de acceso: teléfono y código enviado al correo. |
 | /registro | Crear cuenta con correo y contraseña (Supabase Auth); el enlace de confirmación lleva a la solicitud de acceso. |
 | /restablecer | Recuperar la contraseña con un enlace al correo. |
-| /encargado/solicitudes | El encargado zonal da de alta solicitudes como propietario. |
-| /admin/nuevo-requerimiento, /admin/calendario, /admin/documentos, /admin/indicadores-obra | Fase 3: el superadministrador hace lo de los demás perfiles (y es encargado zonal de todas las zonas) desde su sección. |
+| /encargado/solicitudes | El Jefe PostVenta da de alta solicitudes como propietario. |
+| /admin/nuevo-requerimiento, /admin/calendario, /admin/documentos, /admin/indicadores-obra | Fase 3: el superadministrador hace lo de los demás perfiles (y es Jefe PostVenta de todas las zonas) desde su sección. |
 | /perfil | Mi perfil: datos, foto de perfil y cambio de teléfono con código al correo (todos los perfiles). |
 | GET /api/verification/config | Indica si la verificación por código está disponible. |
 | POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |
@@ -85,12 +85,12 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0009_telefono_y_verificacion | Teléfono y verificación en las solicitudes; tabla verification_codes (solo servidor). |
 | 0010_cambio_telefono | app_settings y update_my_phone() (cambio de teléfono sin código mientras la verificación no esté configurada). |
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
-| 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el encargado zonal también lista y cierra solicitudes. |
+| 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el Jefe PostVenta también lista y cierra solicitudes. |
 | 0013_foto_de_perfil | users.avatar_url, update_my_avatar() y políticas de Storage para avatars/<uid>.jpg. |
-| 0016_representante_obra | Tabla project_representatives (contacto del edificio o comunidad), visible solo para superadministrador y encargado de la zona; load_state y sync_entities lo leen y guardan. |
-| 0017_cierre_de_obra | Checklist de cierre: closing_items (lista base de 8 documentos), closing_documents y closing_not_applicable; funciones closing_add_document, closing_review_document, closing_delete_document, closing_set_not_applicable y closing_save_item; archivos en Storage cierre/<obra>/<id> (carga el administrador de obra de esa obra o el superadministrador; leen además los encargados de la zona). work_crews suma rut, specialty, email y la evaluación final (fecha, nota, categoría, recomienda), que load_state y sync_entities leen y guardan. |
-| 0018_comite_toda_la_obra | has_access_to_unit(): el administrador del comité o del edificio (ADMIN_COMITE) asignado en una unidad accede a todas las unidades de esa obra (lectura RLS y escritura de sync_entities). |
-| 0015_encargado_solo_aprueba | El encargado zonal puede aprobar solicitudes (como propietario); rechazar queda solo para el superadministrador. |
+| 0016_representante_obra | Tabla project_representatives (contacto del edificio o comunidad), visible solo para superadministrador y Jefe PostVenta de la zona; load_state y sync_entities lo leen y guardan. |
+| 0017_cierre_de_obra | Checklist de cierre: closing_items (lista base de 8 documentos), closing_documents y closing_not_applicable; funciones closing_add_document, closing_review_document, closing_delete_document, closing_set_not_applicable y closing_save_item; archivos en Storage cierre/<obra>/<id> (carga el administrador de obra de esa obra o el superadministrador; leen además los Jefes PostVenta de la zona). work_crews suma rut, specialty, email y la evaluación final (fecha, nota, categoría, recomienda), que load_state y sync_entities leen y guardan. |
+| 0018_comite_toda_la_obra | has_access_to_unit(): el administrador del recinto o presidente del comité (ADMIN_COMITE) asignado en una unidad accede a todas las unidades de esa obra (lectura RLS y escritura de sync_entities). |
+| 0015_encargado_solo_aprueba | El Jefe PostVenta puede aprobar solicitudes (como propietario); rechazar queda solo para el superadministrador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Es la base de la fase 1, que la app ya usa. |
@@ -102,7 +102,7 @@ Los archivos de 0005 y 0006 están en supabase/migrations. Cualquier cambio de e
 | Perfil | Lee | Escribe (sync_entities) |
 |---|---|---|
 | Superadministrador | Todo | Todo; no puede quitarse su propio perfil ni desactivarse. |
-| Encargado zonal | Obras, unidades, equipos y requerimientos de sus zonas; propietarios vinculados | Unidades, equipos, requerimientos, historial y responsables de sus zonas; solo registra propietarios. No crea obras. |
+| Jefe PostVenta | Obras, unidades, equipos y requerimientos de sus zonas; propietarios vinculados | Unidades, equipos, requerimientos, historial y responsables de sus zonas; solo registra propietarios. No crea obras. |
 | Propietario | Sus unidades y requerimientos | Ingresar requerimientos de sus unidades y dar o rechazar la conformidad. |
 | Administrador de obra | Sus obras, sin datos personales | Nada (solo lectura). |
 
@@ -181,7 +181,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 | # | Ítem | Estado | Prioridad |
 |---|---|---|---|
 | 1 | Fase 1: datos reales en Supabase (requerimientos, obras, unidades, equipos, historial, fotos y documentos compartidos entre usuarios). | Lista (diciembre 2026) | Alta |
-| 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el encargado zonal, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
+| 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el Jefe PostVenta, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
 | 3 | Fase 3: el superadministrador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
 | 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |
 | 4b | Validar el teléfono por SMS (requiere un proveedor, por ejemplo Twilio). Hoy el código llega al correo. | Por decidir | Media |
@@ -194,7 +194,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 
 ## Decisiones abiertas
 
-- ¿El encargado zonal puede aprobar cualquier perfil o solo propietarios de su zona?
+- ¿El Jefe PostVenta puede aprobar cualquier perfil o solo propietarios de su zona?
 - ¿El ingreso con Google sigue limitado a @axisdc.cl y los propietarios usan correo y contraseña?
 - ¿El superadministrador ingresa requerimientos a nombre de un propietario?
 

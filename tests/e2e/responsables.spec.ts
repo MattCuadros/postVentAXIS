@@ -35,7 +35,7 @@ test("el administrador del comité ve todas las unidades de las obras donde est�
   await page.goto("/propietario/nuevo");
   await expect(page.getByText("Edificio Mirador Central").first()).toBeVisible();
   await expect(page.getByText("Condominio Los Robles")).toBeVisible();
-  await expect(page.getByText("Administrador del comité o del edificio")).toHaveCount(4);
+  await expect(page.getByText("Administrador del recinto o presidente del comité")).toHaveCount(4);
 });
 
 test("el administrador del comité firma la conformidad de otra unidad de su obra", async ({ page, context }) => {
@@ -43,12 +43,12 @@ test("el administrador del comité firma la conformidad de otra unidad de su obr
   await page.goto("/propietario");
   await patchRecord(page, "tickets", "t-4", { status: "EN_RECEPCION" });
   await page.goto("/propietario/tickets/t-4");
-  await expect(page.getByText("Administrador del comité o del edificio").first()).toBeVisible();
+  await expect(page.getByText("Administrador del recinto o presidente del comité").first()).toBeVisible();
   await page.getByRole("button", { name: "Recibir conforme" }).click();
   await expect(page.getByText(/Registramos tu conformidad/)).toBeVisible();
   const state = (await savedState(page)).state;
   const entry = state.statusHistory.findLast((item: { ticketId: string }) => item.ticketId === "t-4");
-  expect(entry.actorCapacity).toBe("Administrador del comité o del edificio");
+  expect(entry.actorCapacity).toBe("Administrador del recinto o presidente del comité");
 });
 
 test("quitar un responsable le quita el acceso de inmediato", async ({ page, context }) => {

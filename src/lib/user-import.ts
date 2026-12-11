@@ -5,15 +5,15 @@ import type { Project, Role, Zone } from "@/types/domain";
 /** Nombre visible del rol. Único lugar donde cambiar "Superadministrador" si vuelve a pedirse. */
 export const ROLE_LABEL: Record<Role, string> = {
   PROPIETARIO: "Propietario",
-  ENCARGADO: "Encargado",
+  ENCARGADO: "Jefe PostVenta",
   ADMIN_OBRA: "Administrador de obra",
   ADMIN: "Superadministrador",
 };
 
-/** Plural para los filtros por rol ("Encargados", "Administradores de obra"). */
+/** Plural para los filtros por rol ("Jefes PostVenta", "Administradores de obra"). */
 export const ROLE_LABEL_PLURAL: Record<Role, string> = {
   PROPIETARIO: "Propietarios",
-  ENCARGADO: "Encargados",
+  ENCARGADO: "Jefes PostVenta",
   ADMIN_OBRA: "Administradores de obra",
   ADMIN: "Superadministradores",
 };
@@ -23,7 +23,7 @@ export const TEMPLATE_HEADERS = ["Nombre", "Correo", "Teléfono", "Rol", "Zonas"
 
 export const TEMPLATE_EXAMPLE = [
   ["María González", "mgonzalez@correo.cl", "+56 9 1234 5678", "Propietario", "", ""],
-  ["Pedro Soto", "psoto@axisdc.cl", "+56 9 8765 4321", "Encargado", "Postventa Centro, Postventa Sur", ""],
+  ["Pedro Soto", "psoto@axisdc.cl", "+56 9 8765 4321", "Jefe PostVenta", "Postventa Centro, Postventa Sur", ""],
   ["Lucía Pérez", "lperez@axisdc.cl", "+56 9 2468 1357", "Administrador de obra", "", "MIR"],
 ];
 
@@ -50,7 +50,8 @@ export interface ImportRow {
 function parseRole(text: string): Role | null {
   const value = normalize(text);
   if (value.startsWith("propietari")) return "PROPIETARIO";
-  if (value.startsWith("encargad")) return "ENCARGADO";
+  // "Encargado" es el nombre anterior del perfil: se sigue aceptando en planillas antiguas.
+  if (value.startsWith("jefe") || value.startsWith("encargad")) return "ENCARGADO";
   if (/^admin(istrador)?s+des+obra|^admins*obra/.test(value)) return "ADMIN_OBRA";
   if (value.startsWith("admin") || value.startsWith("superadmin")) return "ADMIN";
   return null;

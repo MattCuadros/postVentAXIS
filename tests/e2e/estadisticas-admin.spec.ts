@@ -23,7 +23,7 @@ test("el superadministrador ve las estadísticas de cada zona con los mismos fil
   const total = counts.at(-1)!;
 
   await page.getByLabel("Zona").selectOption({ label: "Postventa Centro" });
-  await expect(page.getByText(/Encargado: Rodrigo Pérez/)).toBeVisible();
+  await expect(page.getByText(/Jefe PostVenta: Rodrigo Pérez/)).toBeVisible();
   const centro = Number(await value("Ingresados en el período").innerText());
   expect(centro).toBeGreaterThan(0);
   expect(centro).toBeLessThanOrEqual(total);
@@ -33,7 +33,7 @@ test("el superadministrador ve las estadísticas de cada zona con los mismos fil
   const book = XLSX.read(await (await download.createReadStream()).toArray().then((parts) => Buffer.concat(parts)));
   expect(book.SheetNames).toEqual(["Resumen", "Tendencia", "Por estado", "Por origen", "Por obra", "Por equipo", "Requerimientos"]);
   expect(XLSX.utils.sheet_to_json(book.Sheets.Requerimientos)).toHaveLength(centro);
-  expect(XLSX.utils.sheet_to_csv(book.Sheets.Resumen)).toContain("Encargado,Rodrigo Pérez");
+  expect(XLSX.utils.sheet_to_csv(book.Sheets.Resumen)).toContain("Jefe PostVenta,Rodrigo Pérez");
 
   await page.locator("main table tbody tr a").first().click();
   await expect(page).toHaveURL(/\/admin\/requerimientos\/[^/]+$/);

@@ -80,7 +80,7 @@ describe("capacityOf / actorCapacityFor", () => {
   it("Titular para el titular; Familiar (nota) y Administrador del comité para responsables", () => {
     expect(capacityOf(titular, unitWithOwner, responsibles)).toBe("Titular");
     expect(capacityOf(hijo, unitWithOwner, responsibles)).toBe("Familiar (hijo)");
-    expect(capacityOf(comite, unitWithOwner, responsibles)).toBe("Administrador del comité o del edificio");
+    expect(capacityOf(comite, unitWithOwner, responsibles)).toBe("Administrador del recinto o presidente del comité");
   });
 
   it("actorCapacityFor es null para quien no es propietario ni tiene acceso", () => {
@@ -108,7 +108,7 @@ describe("canManageResponsibles", () => {
   });
 });
 
-describe("administrador del comité o del edificio: toda la obra", () => {
+describe("administrador del recinto o presidente del comité: toda la obra", () => {
   const otherUnit: Unit = { ...unitWithOwner, id: "un-9", number: "1201", ownerId: null };
   const otherProject: Unit = { ...unitNoOwner, id: "un-10", projectId: "p-3" };
   const units = [unitWithOwner, otherUnit, otherProject];
@@ -123,8 +123,8 @@ describe("administrador del comité o del edificio: toda la obra", () => {
     expect(canSignForUnit(comite, otherUnit, wide, units)).toBe(true);
     expect(hasAccessToUnit(comite, otherProject, wide, units)).toBe(false);
     expect(someoneCanSign(otherUnit, wide, units)).toBe(true);
-    expect(capacityOf(comite, otherUnit, wide, units)).toBe("Administrador del comité o del edificio");
-    expect(actorCapacityFor(comite, otherUnit, wide, units)).toBe("Administrador del comité o del edificio");
+    expect(capacityOf(comite, otherUnit, wide, units)).toBe("Administrador del recinto o presidente del comité");
+    expect(actorCapacityFor(comite, otherUnit, wide, units)).toBe("Administrador del recinto o presidente del comité");
   });
 
   it("un familiar sigue limitado a su unidad", () => {

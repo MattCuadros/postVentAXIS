@@ -69,7 +69,7 @@ export default function UsuariosPage() {
     .toSorted((a, b) => a.name.localeCompare(b.name, "es"));
 
   function detail(user: User): string {
-    if (user.role === "ADMIN") return "Encargado zonal de todas las zonas";
+    if (user.role === "ADMIN") return "Jefe PostVenta de todas las zonas";
     if (user.role === "ADMIN_OBRA") {
       return projects?.filter((project) => user.projectIds.includes(project.id)).map((project) => project.name).join(", ") || "Sin obras";
     }
@@ -112,7 +112,7 @@ export default function UsuariosPage() {
     <div className="pb-8">
       <PageHeader
         title="Usuarios"
-        subtitle="Propietarios, encargados zonales y administradores."
+        subtitle="Propietarios, Jefes PostVenta y administradores."
         actions={
           <>
             <Button variant="secondary" onClick={() => openDialog("import")}>Importar desde Excel</Button>
@@ -251,7 +251,7 @@ export default function UsuariosPage() {
               setRequestToApprove(null);
               const created = user.role === "PROPIETARIO"
                 ? `${user.name} creado. Asígnale su vivienda desde Obras y unidades.`
-                : `${user.name} creado como ${ROLE_LABEL[user.role].toLowerCase()}.`;
+                : `${user.name} creado como ${user.role === "ENCARGADO" ? ROLE_LABEL[user.role] : ROLE_LABEL[user.role].toLowerCase()}.`;
               setNotice(created);
               if (fromRequest) setNotice(created + (await notifyApproved(user)));
             }}

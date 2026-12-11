@@ -63,7 +63,7 @@ export async function buildZoneStatsPdf(ctx: { stats: { start: string | Date | n
   text(page, `${filterNames.zone || "Todas mis zonas"}  |  ${filterNames.project || "Todas las obras"}  |  ${STATS_PERIOD_LABEL[filters.period]}`, 36, y, 10, { f: bold, maxWidth: headerWidth }); y -= 13;
   const range = start ? `${start.toLocaleDateString("es-CL")} al ${end.toLocaleDateString("es-CL")}` : `Hasta el ${end.toLocaleDateString("es-CL")}`;
   text(page, `Periodo: ${range}  |  Origen: ${filterNames.category || "Todos"}  |  Equipo: ${filterNames.crew || "Todos"}  |  Estado: ${filters.status}`, 36, y, 8.5, { maxWidth: headerWidth }); y -= 11;
-  text(page, `Encargado: ${encargado}  |  Generado: ${new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" }).format(end)}`, 36, y, 8.5, { maxWidth: headerWidth });
+  text(page, `Jefe PostVenta: ${encargado}  |  Generado: ${new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" }).format(end)}`, 36, y, 8.5, { maxWidth: headerWidth });
   y -= 14;
 
   // Ocho indicadores en una fila.

@@ -18,7 +18,7 @@ Objetivo: entender **para qué** sirve la funcionalidad y **hasta dónde** llega
 Elige hasta 3 de estos temas, los que más afecten el diseño:
 
 1. **Objetivo:** qué problema resuelve o qué decisión permite tomar (ej.: coordinar visitas, medir plazos, evitar llamadas).
-2. **Quién lo usa y quién lo ve:** superadministrador, encargado zonal, propietario/administrador, administrador de obra. Ojo con los datos personales: el administrador de obra nunca ve nombres, correos ni teléfonos de propietarios.
+2. **Quién lo usa y quién lo ve:** superadministrador, Jefe PostVenta, propietario/administrador, administrador de obra. Ojo con los datos personales: el administrador de obra nunca ve nombres, correos ni teléfonos de propietarios.
 3. **Alcance:** qué entra y qué queda fuera de esta versión (ej.: un solo contacto o varios; solo mostrar o también editar; se aplica a obras existentes o solo nuevas; ¿hay que avisar por correo?).
 4. **Datos reales:** si debe guardarse en Supabase (compartido entre equipos) o basta en la interfaz.
 5. **Despliegue:** si va al merge de las 04:00 (por defecto) o lo necesita de inmediato.

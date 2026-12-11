@@ -35,7 +35,7 @@ export function UnitResponsibles({ unit, actingUser }: UnitResponsiblesProps) {
   const [error, setError] = useState<string | null>(null);
 
   const responsibles = allResponsibles?.filter((item) => item.unitId === unit.id) ?? [];
-  // Administradores del comité o del edificio asignados en otra unidad de la obra: valen aquí también.
+  // Administradores del recinto o presidentes del comité asignados en otra unidad de la obra: valen aquí también.
   const fromProject = allResponsibles
     ? effectiveResponsibles(unit, allResponsibles, units ?? []).filter((item) => item.unitId !== unit.id && !responsibles.some((own) => own.userId === item.userId))
     : [];

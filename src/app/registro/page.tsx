@@ -67,7 +67,7 @@ export default function RegisterPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          <p className="text-sm text-ink">Crea tu cuenta y solicita acceso. El superadministrador o el encargado de tu zona te dará de alta.</p>
+          <p className="text-sm text-ink">Crea tu cuenta y solicita acceso. El superadministrador o el Jefe PostVenta de tu zona te dará de alta.</p>
           <Input label="Nombre y apellido" autoComplete="name" {...field("name")} />
           <Input label="Correo" type="email" inputMode="email" autoComplete="email" {...field("email")} />
           <Input label="Teléfono" type="tel" inputMode="tel" autoComplete="tel" placeholder="+56 9 1234 5678" {...field("phone")} />

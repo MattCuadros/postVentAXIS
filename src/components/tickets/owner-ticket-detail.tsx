@@ -22,7 +22,7 @@ import { useExampleData } from "@/data/use-example-data";
 
 const DONE_MESSAGE: Partial<Record<Ticket["status"], string>> = {
   CERRADO: "¡Gracias! Registramos tu conformidad y cerramos el requerimiento.",
-  PROGRAMADO: "Registramos tu observación. El encargado coordinará un nuevo trabajo contigo.",
+  PROGRAMADO: "Registramos tu observación. El Jefe PostVenta coordinará un nuevo trabajo contigo.",
 };
 
 const COMMENT_COPY = {

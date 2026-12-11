@@ -9,7 +9,7 @@ import type { Project, ResponsibleRelation, Unit, UnitResponsible, User } from "
 export const RESPONSIBLE_RELATION_LABEL: Record<ResponsibleRelation, string> = {
   FAMILIAR: "Familiar",
   REPRESENTANTE: "Representante",
-  ADMIN_COMITE: "Administrador del comité o del edificio",
+  ADMIN_COMITE: "Administrador del recinto o presidente del comité",
   OTRO: "Otro",
 };
 
@@ -19,7 +19,7 @@ export function relationNeedsNote(relation: ResponsibleRelation): boolean {
 }
 
 /**
- * El administrador del comité o del edificio actúa por todo el recinto: asignado en cualquier
+ * El administrador del recinto o presidente del comité actúa por todo el recinto: asignado en cualquier
  * unidad de la obra, puede ver, ingresar y (si se le permite firmar) firmar requerimientos de
  * todas las unidades de esa obra. Igual que `has_access_to_unit()` en Supabase (migración 0018).
  */
@@ -64,7 +64,7 @@ export function someoneCanSign(unit: Unit, responsibles: UnitResponsible[], unit
   return effectiveResponsibles(unit, responsibles, units).some((item) => item.canSignConformity);
 }
 
-/** "Titular" o la calidad del responsable ("Familiar (hijo)", "Administrador del comité o del edificio"). */
+/** "Titular" o la calidad del responsable ("Familiar (hijo)", "Administrador del recinto o presidente del comité"). */
 export function capacityOf(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): string {
   if (unit.ownerId === user.id) return "Titular";
   const own = effectiveResponsibles(unit, responsibles, units).filter((item) => item.userId === user.id);

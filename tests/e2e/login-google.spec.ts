@@ -60,7 +60,7 @@ test("tras validar la cuenta, el perfil del directorio queda en este navegador y
   await page.goto("/auth/listo");
   await page.waitForURL(/\/encargado$/);
   await expect(page.getByText("Ana Directorio").first()).toBeVisible();
-  await expect(page.getByText("Encargado · Postventa Sur")).toBeVisible();
+  await expect(page.getByText("Jefe PostVenta · Postventa Sur")).toBeVisible();
   const cookies = Object.fromEntries((await context.cookies()).map((cookie) => [cookie.name, cookie.value]));
   expect(cookies.pv_user_id).toBe("dir-ana");
   expect(cookies.pv_role).toBe("ENCARGADO");
