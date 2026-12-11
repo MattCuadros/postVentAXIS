@@ -219,7 +219,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
           </Panel>
 
           <Panel title="Equipo y fechas">
-            <InfoRow label="Equipo" value={crew ? `${crew.name} · ${crew.contactName} · ${crew.phone}` : "Sin asignar"} />
+            <InfoRow label="Equipo" value={crew ? `${crew.name}${crew.specialty ? ` (${crew.specialty})` : ""} · ${crew.contactName} · ${crew.phone}` : "Sin asignar"} />
             <InfoRow label="Visita inspectiva" value={ticket.visitDate ? formatDateAndTime(ticket.visitDate, ticket.visitTime) : "—"} />
             <InfoRow label="Trabajo programado" value={ticket.scheduledDate ? formatDateAndTime(ticket.scheduledDate, ticket.scheduledTime) : "—"} />
           </Panel>

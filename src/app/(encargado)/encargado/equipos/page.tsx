@@ -93,6 +93,12 @@ function CrewCards({
           <li key={crew.id} className="rounded-lg border border-line-soft bg-surface p-4 shadow-card">
             <p className="font-bold text-ink">{crew.name}</p>
             <p className="text-xs text-ink-secondary">{CREW_TYPE_LABEL[crew.type]}</p>
+            {crew.type === "SUBCONTRATO" && (
+              <p className="mt-1 text-sm text-ink">
+                <span className="font-bold">Especialidad:</span>{" "}
+                {crew.specialty ? crew.specialty : <span className="text-ink-meta">Sin especialidad registrada</span>}
+              </p>
+            )}
             <p className="mt-2 text-sm text-ink">{crew.contactName}</p>
             <a
               href={"tel:" + crew.phone.replace(/\s/g, "")}

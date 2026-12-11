@@ -110,6 +110,7 @@ export const crewSchema = z.object({
   phone: requiredText("El teléfono"),
   zoneId: z.string().min(1, "Elige la zona."),
   projectIds: z.array(z.string()),
+  specialty: z.string().trim().max(120, "Usa 120 caracteres como máximo.").transform((value) => value || null),
 });
 
 /** Primer mensaje de error por campo, para mostrar bajo cada input. */

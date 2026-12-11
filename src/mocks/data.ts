@@ -72,7 +72,7 @@ export const unitResponsibles: UnitResponsible[] = [
 
 export const crews: WorkCrew[] = [
   { id: "w-int-centro", name: "Cuadrilla Postventa Centro", type: "INTERNO", contactName: "Jaime Lagos", phone: "+56 9 6666 6666", zoneId: "z-centro", projectIds: ["p-mirador"] },
-  { id: "w-sub-ventanas", name: "Ventanas del Pacífico Ltda.", type: "SUBCONTRATO", contactName: "Marcela Vidal", phone: "+56 9 7777 7777", zoneId: "z-centro", projectIds: ["p-mirador"] },
+  { id: "w-sub-ventanas", name: "Ventanas del Pacífico Ltda.", type: "SUBCONTRATO", contactName: "Marcela Vidal", phone: "+56 9 7777 7777", zoneId: "z-centro", projectIds: ["p-mirador"], specialty: "Ventanas y cristales de aluminio" },
   { id: "w-int-austral", name: "Cuadrilla Postventa Austral", type: "INTERNO", contactName: "Rodrigo Barría", phone: "+56 9 9191 9191", zoneId: "z-austral", projectIds: ["p-altobulnes"] },
   { id: "w-int-sur", name: "Cuadrilla Postventa Sur", type: "INTERNO", contactName: "Pablo Cárdenas", phone: "+56 9 8888 8888", zoneId: "z-sur", projectIds: ["p-bosque"] },
 ];

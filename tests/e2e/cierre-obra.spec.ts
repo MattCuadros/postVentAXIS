@@ -70,7 +70,9 @@ test("el administrador de obra carga documentos de cierre y el superadministrado
   await expect(page.getByText("Equipos de trabajo actualizados: 1 subcontrato nuevo y 0 actualizados.")).toBeVisible();
 
   await page.goto("/admin/equipos");
-  await expect(page.getByText("Pinturas del Sur SpA")).toBeVisible();
+  const card = page.getByRole("listitem").filter({ hasText: "Pinturas del Sur SpA" });
+  await expect(card).toContainText("Especialidad: Pintura");
+  await expect(page.getByRole("listitem").filter({ hasText: "Ventanas del Pacífico Ltda." }).first()).toContainText("Especialidad: Ventanas y cristales de aluminio");
 
   await page.goto("/admin/cierre");
   await expect(page.getByRole("progressbar", { name: "Avance del cierre de Edificio Mirador Central" })).toHaveAttribute("aria-valuenow", "25");

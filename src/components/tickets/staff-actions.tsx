@@ -719,7 +719,7 @@ function CrewOption({
       />
       <span className="block font-bold text-ink">{crew.name}</span>
       <span className="block text-xs text-ink-secondary">
-        {CREW_TYPE_LABEL[crew.type]} · {crew.contactName} · {crew.phone}
+        {CREW_TYPE_LABEL[crew.type]}{crew.specialty ? ` · ${crew.specialty}` : ""} · {crew.contactName} · {crew.phone}
       </span>
     </label>
   );
