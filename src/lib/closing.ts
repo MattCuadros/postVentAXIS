@@ -22,8 +22,13 @@ export interface ClosingDocument {
   itemId: string;
   fileName: string;
   size: number;
-  /** "sb:cierre/<obra>/<id>" en Supabase Storage, o "local:<id>" (IndexedDB) en datos de ejemplo. */
+  /**
+   * "link:<url>" (enlace al Google Drive de Axis, lo habitual), "sb:cierre/<obra>/<id>" (archivo subido a
+   * Supabase Storage) o "local:<id>" (archivo de ejemplo en IndexedDB).
+   */
   file: string;
+  /** true si está en Supabase (obra real); false si es de ejemplo y vive en este navegador. */
+  remote: boolean;
   uploadedById: string;
   uploadedAt: string;
   status: ClosingDocumentStatus;
@@ -55,6 +60,71 @@ export const CLOSING_DOC_STATUS_LABEL: Record<ClosingDocumentStatus, string> = {
   APROBADO: "Aprobado",
   OBSERVADO: "Observado",
 };
+
+/**
+ * Los documentos de cierre se entregan como enlace al Google Drive de Axis (estructura del sistema de
+ * gestión de calidad), sin ocupar Supabase. La subida directa de archivos queda apagada como posible
+ * función futura; los ya subidos se siguen viendo.
+ */
+export const CLOSING_FILE_UPLOADS_ENABLED = false;
+
+export const DRIVE_LINK_PREFIX = "link:";
+
+export type DriveLinkKind = "ARCHIVO" | "CARPETA" | "DOCUMENTO" | "PLANILLA" | "PRESENTACION";
+
+export const DRIVE_LINK_KIND_LABEL: Record<DriveLinkKind, string> = {
+  ARCHIVO: "Archivo de Google Drive",
+  CARPETA: "Carpeta de Google Drive",
+  DOCUMENTO: "Documento de Google",
+  PLANILLA: "Hoja de cálculo de Google",
+  PRESENTACION: "Presentación de Google",
+};
+
+export type DriveLinkResult =
+  | { ok: true; url: string; kind: DriveLinkKind; id: string }
+  | { ok: false; message: string };
+
+/**
+ * Valida un enlace de Google Drive o Docs y lo deja limpio (https, sin espacios). Acepta archivos
+ * (/file/d/<id>, open?id=<id>), carpetas (/drive/folders/<id>, también /drive/u/0/folders/<id>) y
+ * documentos, planillas y presentaciones de Google. No verifica permisos: eso se confirma en Drive.
+ */
+export function parseDriveLink(text: string): DriveLinkResult {
+  const value = text.trim();
+  if (!value) return { ok: false, message: "Pega el enlace de Google Drive." };
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { ok: false, message: "No es un enlace válido. Cópialo desde Google Drive con «Copiar enlace»." };
+  }
+  if (url.protocol !== "https:" || (url.hostname !== "drive.google.com" && url.hostname !== "docs.google.com")) {
+    return { ok: false, message: "Debe ser un enlace de Google Drive (drive.google.com o docs.google.com)." };
+  }
+  const path = url.pathname;
+  const match = (pattern: RegExp) => path.match(pattern)?.[1] ?? null;
+  const validId = (id: string | null) => (id && /^[A-Za-z0-9_-]{10,}$/.test(id) ? id : null);
+  const candidates: [DriveLinkKind, string | null][] = url.hostname === "docs.google.com"
+    ? [
+        ["DOCUMENTO", match(/^\/document\/(?:u\/\d+\/)?d\/([^/]+)/)],
+        ["PLANILLA", match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/([^/]+)/)],
+        ["PRESENTACION", match(/^\/presentation\/(?:u\/\d+\/)?d\/([^/]+)/)],
+      ]
+    : [
+        ["ARCHIVO", match(/^\/file\/(?:u\/\d+\/)?d\/([^/]+)/)],
+        ["CARPETA", match(/^\/drive\/(?:u\/\d+\/)?folders\/([^/?]+)/)],
+        ["ARCHIVO", path === "/open" || path === "/uc" ? url.searchParams.get("id") : null],
+      ];
+  for (const [kind, id] of candidates) {
+    if (validId(id)) return { ok: true, url: url.toString().slice(0, 600), kind, id: id as string };
+  }
+  return { ok: false, message: "El enlace no apunta a un archivo ni a una carpeta de Drive. Ábrelo en Drive y usa «Compartir» › «Copiar enlace»." };
+}
+
+/** El enlace de Drive de un documento de cierre, o null si es un archivo subido. */
+export function closingDocumentLink(doc: Pick<ClosingDocument, "file">): string | null {
+  return doc.file.startsWith(DRIVE_LINK_PREFIX) ? doc.file.slice(DRIVE_LINK_PREFIX.length) : null;
+}
 
 /** Máximo por archivo (lo valida también la base de datos). */
 export const MAX_CLOSING_MB = 20;

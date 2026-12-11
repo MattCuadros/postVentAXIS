@@ -12,6 +12,7 @@ import { ContentSkeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useDataApi } from "@/data/api";
 import {
+  addClosingLink,
   closingDocumentUrl,
   closingErrorMessage,
   deleteClosingDocument,
@@ -32,6 +33,10 @@ import {
   canReviewClosing,
   canUploadClosing,
   CLOSING_DOC_STATUS_LABEL,
+  CLOSING_FILE_UPLOADS_ENABLED,
+  closingDocumentLink,
+  DRIVE_LINK_KIND_LABEL,
+  parseDriveLink,
   CLOSING_STATE_LABEL,
   closingItemId,
   closingProgress,
@@ -245,6 +250,43 @@ function ClosingItemsManager({ items, remote, onSaved }: { items: ClosingItem[];
 
 type Pending = { kind: "review"; doc: ClosingDocument } | { kind: "na"; item: ClosingItem } | null;
 
+/** Pegar el enlace de Google Drive de un documento de cierre (validado; se confirma que está compartido con Axis DC). */
+function DriveLinkForm({ item, onCancel, onSave }: { item: ClosingItem; onCancel: () => void; onSave: (link: string, name: string) => void }) {
+  const [link, setLink] = useState("");
+  const [name, setName] = useState(item.label);
+  const [shared, setShared] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const parsed = parseDriveLink(link);
+  const linkError = touched && !parsed.ok ? parsed.message : undefined;
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setTouched(true);
+        if (parsed.ok && shared && name.trim().length >= 2) onSave(parsed.url, name);
+      }}
+    >
+      <p className="text-sm text-ink-secondary">
+        Sube el archivo a la carpeta de la obra en el Google Drive de Axis (estructura del sistema de gestión de calidad) y pega aquí su enlace. Puede ser un archivo o una carpeta.
+      </p>
+      <Input label="Nombre del documento" name="drive-name" value={name} maxLength={200} onChange={(event) => setName(event.target.value)} error={touched && name.trim().length < 2 ? "Escribe un nombre." : undefined} />
+      <Input label="Enlace de Google Drive" name="drive-link" type="url" placeholder="https://drive.google.com/…" value={link}
+        onChange={(event) => setLink(event.target.value)} onBlur={() => setTouched(true)} error={linkError} />
+      {parsed.ok && <p className="-mt-2 text-xs text-success">{DRIVE_LINK_KIND_LABEL[parsed.kind]} reconocido.</p>}
+      <label className="flex items-start gap-2 text-sm text-ink">
+        <input type="checkbox" className="mt-1" checked={shared} onChange={(event) => setShared(event.target.checked)} />
+        <span>Confirmo que en Drive está compartido con <b>Axis DC</b> (Compartir › Acceso general › «Axis DC: cualquier persona de este grupo con el vínculo»).</span>
+      </label>
+      {touched && !shared && <p className="-mt-2 text-sm text-danger">Confirma que el enlace está compartido con Axis DC.</p>}
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="ghost" onClick={onCancel}>Cancelar</Button>
+        <Button type="submit">Guardar enlace</Button>
+      </div>
+    </form>
+  );
+}
+
 /** Checklist de una obra: estado de cada documento, archivos cargados, revisión y "No aplica". */
 export function ClosingProjectView({ projectId, basePath }: { projectId: string; basePath: string }) {
   const { user, actorId } = useSession();
@@ -258,6 +300,7 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [comment, setComment] = useState("");
+  const [linkItem, setLinkItem] = useState<ClosingItem | null>(null);
   const [importPlan, setImportPlan] = useState<{ parsed: SubcontractParseResult; plan: CrewUpsertPlan } | null>(null);
   const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
   const importInput = useRef<HTMLInputElement | null>(null);
@@ -363,10 +406,15 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
                       ) : (
                         docs.length === 0 && <Button variant="secondary" disabled={busy !== null} onClick={() => { setComment(""); setPending({ kind: "na", item }); }}>No aplica</Button>
                       )}
-                      <Button disabled={busy !== null} onClick={() => fileInputs.current[item.id]?.click()}>
+                      <Button disabled={busy !== null} onClick={() => setLinkItem(item)}>
+                        {busy === `ln-${item.id}` ? "Guardando…" : "Agregar enlace de Drive"}
+                      </Button>
+                      {CLOSING_FILE_UPLOADS_ENABLED && (
+                      <Button variant="secondary" disabled={busy !== null} onClick={() => fileInputs.current[item.id]?.click()}>
                         {busy === `up-${item.id}` ? "Subiendo…" : "Cargar archivo"}
                       </Button>
-                      <input
+                      )}
+                      {CLOSING_FILE_UPLOADS_ENABLED && <input
                         ref={(element) => { fileInputs.current[item.id] = element; }}
                         type="file"
                         className="sr-only"
@@ -377,7 +425,7 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
                           event.target.value = "";
                           if (file) void run(`up-${item.id}`, () => uploadClosingDocument(real, project.id, item.id, file, actorId ?? user.id), `${file.name} cargado en ${item.label}.`);
                         }}
-                      />
+                      />}
                     </>
                   )}
                   {isRegister && canImport && (
@@ -397,20 +445,27 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
 
               {docs.length > 0 && (
                 <ul className="mt-4 divide-y divide-line-soft rounded-md border border-line-soft">
-                  {docs.map((doc) => (
+                  {docs.map((doc) => {
+                    const link = closingDocumentLink(doc);
+                    const linkKind = link ? parseDriveLink(link) : null;
+                    return (
                     <li key={doc.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="break-all font-bold text-ink">{doc.fileName}</span>
                           <StateChip state={DOC_TONE[doc.status]} label={CLOSING_DOC_STATUS_LABEL[doc.status]} />
                         </div>
-                        <p className="text-xs text-ink-meta">{formatFileSize(doc.size)} · {userName(doc.uploadedById)} · {formatDateTime(doc.uploadedAt)}</p>
+                        <p className="text-xs text-ink-meta">{linkKind?.ok ? DRIVE_LINK_KIND_LABEL[linkKind.kind] : link ? "Google Drive" : formatFileSize(doc.size)} · {userName(doc.uploadedById)} · {formatDateTime(doc.uploadedAt)}</p>
                         {doc.status === "OBSERVADO" && doc.reviewComment && <p className="mt-1 text-sm text-brand-orange-ink">Observación: {doc.reviewComment}</p>}
                         {doc.status === "APROBADO" && doc.reviewedById && <p className="mt-1 text-xs text-ink-meta">Aprobado por {userName(doc.reviewedById)}</p>}
                       </div>
                       <div className="flex flex-wrap gap-3">
-                        <button type="button" className="font-bold text-accent hover:underline" onClick={() => void openDocument(doc)}>Descargar</button>
-                        {isRegister && canImport && /\.(xlsx|xls|csv)$/i.test(doc.fileName) && (
+                        {link ? (
+                          <a href={link} target="_blank" rel="noopener noreferrer" className="font-bold text-accent hover:underline">Abrir en Drive</a>
+                        ) : (
+                          <button type="button" className="font-bold text-accent hover:underline" onClick={() => void openDocument(doc)}>Descargar</button>
+                        )}
+                        {!link && isRegister && canImport && /\.(xlsx|xls|csv)$/i.test(doc.fileName) && (
                           <button type="button" className="font-bold text-accent hover:underline" onClick={() => void importFromDocument(doc)}>Importar a Equipos de trabajo</button>
                         )}
                         {canReview && doc.status !== "APROBADO" && (
@@ -434,14 +489,34 @@ export function ClosingProjectView({ projectId, basePath }: { projectId: string;
                         )}
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 text-xs text-ink-meta">Archivos de hasta {MAX_CLOSING_MB} MB (PDF, Excel, Word, planos DWG, ZIP o imágenes). {real ? "Se guardan en el servidor de Axis." : "Obra de ejemplo: los archivos quedan solo en este navegador."}</p>
+      <p className="mt-4 text-xs text-ink-meta">
+        Los documentos quedan en el Google Drive de Axis; aquí se guarda solo el enlace. Quien revisa lo abre o lo descarga desde Drive con su cuenta Axis DC.
+        {CLOSING_FILE_UPLOADS_ENABLED && ` Archivos subidos: hasta ${MAX_CLOSING_MB} MB.`}
+        {!real && " Obra de ejemplo: los registros quedan solo en este navegador."}
+        {items.some((entry) => entry.id === SUBCONTRACT_REGISTER_ITEM) && canImport && " Para cargar el registro de subcontratos a Equipos de trabajo, usa «Importar planilla» con el Excel descargado de Drive."}
+      </p>
+
+      <Dialog open={linkItem !== null} title={linkItem ? `Enlace de Drive · ${linkItem.label}` : "Enlace de Drive"} onClose={() => setLinkItem(null)}>
+        {linkItem && (
+          <DriveLinkForm
+            item={linkItem}
+            onCancel={() => setLinkItem(null)}
+            onSave={(link, name) => {
+              const current = linkItem;
+              setLinkItem(null);
+              void run(`ln-${current.id}`, () => addClosingLink(real, project.id, current.id, link, name, actorId ?? user.id), `${name.trim()} agregado en ${current.label}.`);
+            }}
+          />
+        )}
+      </Dialog>
 
       <Dialog open={pending !== null} title={pending?.kind === "review" ? "Observar documento" : "Marcar como no aplica"} onClose={() => setPending(null)}>
         {pending && (

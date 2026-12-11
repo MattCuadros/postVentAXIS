@@ -1,6 +1,7 @@
 /**
  * Adaptador del checklist de cierre de obra. Obras reales: tablas `closing_*` de Supabase (RLS y
- * funciones de la migración 0017) y archivos en el bucket privado `postventa` (`cierre/<obra>/<id>`).
+ * funciones de las migraciones 0017 y 0020). Lo habitual es un enlace al Google Drive de Axis
+ * (`link_url`); los archivos subidos antes quedan en el bucket privado `postventa` (`cierre/<obra>/<id>`).
  * Obras de ejemplo: registros en localStorage y archivos en IndexedDB, solo en este navegador.
  */
 import { loadDocumentFile, saveDocumentFile } from "@/data/document-store";
@@ -8,11 +9,14 @@ import { hasGoogleSession } from "@/data/google-auth";
 import { STORAGE_BUCKET, STORAGE_PREFIX } from "@/data/remote";
 import {
   BASE_CLOSING_ITEMS,
+  closingDocumentLink,
+  DRIVE_LINK_PREFIX,
   type ClosingDocument,
   type ClosingDocumentStatus,
   type ClosingItem,
   type ClosingNotApplicable,
   MAX_CLOSING_MB,
+  parseDriveLink,
 } from "@/lib/closing";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
@@ -46,6 +50,7 @@ const ERROR_MESSAGE: Record<string, string> = {
   NO_EXISTE: "El documento ya no existe. Actualiza la página.",
   ARCHIVO_GRANDE: `El archivo supera ${MAX_CLOSING_MB} MB.`,
   ARCHIVO: "No pudimos subir el archivo. Revisa tu conexión e inténtalo nuevamente.",
+  ENLACE_INVALIDO: "Debe ser un enlace de Google Drive (drive.google.com o docs.google.com).",
 };
 
 export function closingErrorMessage(error: unknown): string {
@@ -58,7 +63,7 @@ function readLocal(): LocalClosing {
     const raw = window.localStorage.getItem(LOCAL_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<LocalClosing>;
-      return { items: parsed.items ?? null, documents: parsed.documents ?? [], notApplicable: parsed.notApplicable ?? [] };
+      return { items: parsed.items ?? null, documents: (parsed.documents ?? []).map((doc) => ({ ...doc, remote: false })), notApplicable: parsed.notApplicable ?? [] };
     }
   } catch {
     // Sin almacenamiento disponible: se parte vacío.
@@ -71,7 +76,7 @@ function writeLocal(data: LocalClosing): void {
 }
 
 interface DocumentRow {
-  id: string; project_id: string; item_id: string; file_path: string; file_name: string; size: number;
+  id: string; project_id: string; item_id: string; file_path: string | null; link_url?: string | null; file_name: string; size: number;
   uploaded_by_id: string; uploaded_at: string; status: ClosingDocumentStatus; review_comment: string | null;
   reviewed_by_id: string | null; reviewed_at: string | null;
 }
@@ -93,7 +98,8 @@ async function loadRemote(): Promise<ClosingData | null> {
       itemId: row.item_id,
       fileName: row.file_name,
       size: Number(row.size),
-      file: STORAGE_PREFIX + row.file_path,
+      file: row.link_url ? DRIVE_LINK_PREFIX + row.link_url : STORAGE_PREFIX + row.file_path,
+      remote: true,
       uploadedById: row.uploaded_by_id,
       uploadedAt: row.uploaded_at,
       status: row.status,
@@ -153,7 +159,28 @@ export async function uploadClosingDocument(real: boolean, projectId: string, it
     ...local,
     notApplicable: local.notApplicable.filter((na) => !(na.projectId === projectId && na.itemId === itemId)),
     documents: [...local.documents, {
-      id, projectId, itemId, fileName: file.name, size: file.size, file: LOCAL_PREFIX + id, uploadedById: actorId,
+      id, projectId, itemId, fileName: file.name, size: file.size, file: LOCAL_PREFIX + id, remote: false, uploadedById: actorId,
+      uploadedAt: new Date().toISOString(), status: "CARGADO", reviewComment: null, reviewedById: null, reviewedAt: null,
+    }],
+  });
+}
+
+/** Registra un documento como enlace al Google Drive de Axis (no ocupa Supabase Storage). */
+export async function addClosingLink(real: boolean, projectId: string, itemId: string, link: string, name: string, actorId: string): Promise<void> {
+  const parsed = parseDriveLink(link);
+  if (!parsed.ok) throw new ClosingError("ENLACE_INVALIDO");
+  if (name.trim().length < 2) throw new ClosingError("DATOS_INVALIDOS");
+  const id = crypto.randomUUID();
+  if (real) {
+    await rpc("closing_add_link", { p_id: id, p_project: projectId, p_item: itemId, p_url: parsed.url, p_name: name.trim() });
+    return;
+  }
+  const local = readLocal();
+  writeLocal({
+    ...local,
+    notApplicable: local.notApplicable.filter((na) => !(na.projectId === projectId && na.itemId === itemId)),
+    documents: [...local.documents, {
+      id, projectId, itemId, fileName: name.trim().slice(0, 200), size: 0, file: DRIVE_LINK_PREFIX + parsed.url, remote: false, uploadedById: actorId,
       uploadedAt: new Date().toISOString(), status: "CARGADO", reviewComment: null, reviewedById: null, reviewedAt: null,
     }],
   });
@@ -161,7 +188,7 @@ export async function uploadClosingDocument(real: boolean, projectId: string, it
 
 export async function reviewClosingDocument(doc: ClosingDocument, status: ClosingDocumentStatus, comment: string | null, actorId: string): Promise<void> {
   if (status === "OBSERVADO" && (comment ?? "").trim().length < 5) throw new ClosingError("FALTA_COMENTARIO");
-  if (doc.file.startsWith(STORAGE_PREFIX)) {
+  if (doc.remote) {
     await rpc("closing_review_document", { p_id: doc.id, p_status: status, p_comment: comment });
     return;
   }
@@ -176,7 +203,7 @@ export async function reviewClosingDocument(doc: ClosingDocument, status: Closin
 }
 
 export async function deleteClosingDocument(doc: ClosingDocument): Promise<void> {
-  if (doc.file.startsWith(STORAGE_PREFIX)) {
+  if (doc.remote) {
     const result = await rpc("closing_delete_document", { p_id: doc.id });
     if (typeof result.path === "string") await supabaseBrowser().storage.from(STORAGE_BUCKET).remove([result.path]);
     return;
@@ -215,6 +242,8 @@ export async function saveClosingItem(real: boolean, item: ClosingItem, currentI
 
 /** URL para abrir o descargar el archivo (firmada por 1 hora si es real). */
 export async function closingDocumentUrl(doc: ClosingDocument): Promise<string | null> {
+  const link = closingDocumentLink(doc);
+  if (link) return link;
   if (doc.file.startsWith(STORAGE_PREFIX)) {
     // La ruta no lleva extensión: la descarga usa el nombre original del archivo.
     const { data, error } = await supabaseBrowser().storage.from(STORAGE_BUCKET).createSignedUrl(doc.file.slice(STORAGE_PREFIX.length), 3600, { download: doc.fileName });
