@@ -51,7 +51,7 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
   }
 
   async function handleSubmit() {
-    const result = unitSchema.safeParse({ ...values, type: selectedType });
+    const result = unitSchema.safeParse({ ...values, type: selectedType, ownerId: selectedType === "ESPACIO_COMUN" ? "" : values.ownerId });
     if (!result.success) {
       setErrors(fieldErrors(result.error));
       return;
@@ -88,13 +88,17 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
       <div className="grid gap-4 sm:grid-cols-3">
         {unitFields(selectedType).tower && <Input label="Torre" name="unit-tower" placeholder="A" value={values.tower} error={errors.tower} onChange={(event) => set("tower", event.target.value)} />}
         {unitFields(selectedType).floor && <Input label="Piso" name="unit-floor" inputMode="numeric" value={values.floor} error={errors.floor} onChange={(event) => set("floor", event.target.value)} />}
-        <Input label={unitFields(selectedType).freeText ? "Nombre" : "Número"} name="unit-number" value={values.number} error={errors.number} onChange={(event) => set("number", event.target.value)} />
+        <Input label={selectedType === "ESPACIO_COMUN" ? "Lugar específico" : unitFields(selectedType).freeText ? "Nombre" : "Número"} name="unit-number" placeholder={selectedType === "ESPACIO_COMUN" ? "Quincho junto a la piscina" : undefined} value={values.number} error={errors.number} onChange={(event) => set("number", event.target.value)} />
       </div>
+      {selectedType === "ESPACIO_COMUN" ? (
+        <p className="text-sm text-ink-secondary">Un espacio común no tiene {project ? ownerLabel(project.type).toLocaleLowerCase("es") : "propietario"}: lo gestiona solo el administrador del recinto o presidente del comité de la obra, que es quien ingresa y firma sus requerimientos. Torre y piso son opcionales.</p>
+      ) : (<>
       <Select label={project ? ownerLabel(project.type) : "Propietario / Administrador"} name="unit-owner" value={values.ownerId} error={errors.ownerId} onChange={(event) => set("ownerId", event.target.value)}>
         <option value="">Sin {project ? ownerLabel(project.type).toLocaleLowerCase("es") : "propietario / administrador"} (se completa después)</option>
         {owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.name} · {owner.email}</option>)}
       </Select>
       <p className="-mt-2 text-xs text-ink-meta">¿No aparece? Créalo primero en Usuarios.</p>
+      </>)}
       <div className="grid gap-4 sm:grid-cols-3">
         <div><Input label="Fecha Recepción Provisoria" name="unit-provisional" type="date" value={values.provisionalDeliveryDate} error={errors.provisionalDeliveryDate} onChange={(event) => set("provisionalDeliveryDate", event.target.value)} /><p className="mt-1 text-xs text-ink-meta">Déjala vacía si aún no ocurre.</p></div>
         <div><Input label="Fecha Recepción Final Municipal" name="unit-municipal" type="date" value={values.municipalReceptionDate} error={errors.municipalReceptionDate} onChange={(event) => set("municipalReceptionDate", event.target.value)} /><p className="mt-1 text-xs text-ink-meta">Déjala vacía si aún no ocurre.</p></div>

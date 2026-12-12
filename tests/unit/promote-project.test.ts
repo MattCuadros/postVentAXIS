@@ -14,7 +14,7 @@ describe("pasar una obra a datos reales", () => {
     const unitIds = state.units.filter((unit) => unit.projectId === "p-mirador").map((unit) => unit.id);
     expect(pending?.payload.projects?.map((item) => item.id)).toEqual(["p-mirador"]);
     expect(pending?.payload.units?.map((item) => item.id).toSorted()).toEqual(unitIds.toSorted());
-    const owners = state.units.filter((unit) => unit.projectId === "p-mirador").map((unit) => unit.ownerId);
+    const owners = state.units.filter((unit) => unit.projectId === "p-mirador").flatMap((unit) => (unit.ownerId ? [unit.ownerId] : []));
     expect(pending?.payload.users?.map((item) => item.id).toSorted()).toEqual([...new Set(owners)].toSorted());
     expect(summary.units).toBe(unitIds.length);
     expect(summary.owners).toBe(new Set(owners).size);

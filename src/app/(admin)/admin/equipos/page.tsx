@@ -118,6 +118,12 @@ function CrewCards({
           <li key={crew.id} className="rounded-lg border border-line-soft bg-surface p-4 shadow-card">
             <p className="font-bold text-ink">{crew.name}</p>
             <p className="text-xs text-ink-secondary">{CREW_TYPE_LABEL[crew.type]}</p>
+            {crew.type === "SUBCONTRATO" && (
+              <p className="mt-1 text-sm text-ink">
+                <span className="font-bold">Especialidad:</span>{" "}
+                {crew.specialty ? crew.specialty : <span className="text-ink-meta">Sin especialidad registrada</span>}
+              </p>
+            )}
             <p className="mt-2 text-sm text-ink">{crew.contactName} · {crew.phone}</p>
             <p className="mt-2 text-xs text-ink-meta">
               {active} {active === 1 ? "requerimiento activo" : "requerimientos activos"}
@@ -146,6 +152,7 @@ function CrewForm({
     phone: "",
     zoneId: "",
     projectIds: [] as string[],
+    specialty: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -168,7 +175,7 @@ function CrewForm({
   }
 
   async function handleSubmit() {
-    const result = crewSchema.safeParse(values);
+    const result = crewSchema.safeParse({ ...values, specialty: values.type === "SUBCONTRATO" ? values.specialty : "" });
     if (!result.success) {
       setErrors(fieldErrors(result.error));
       return;
@@ -231,6 +238,16 @@ function CrewForm({
           onChange={(event) => set("phone", event.target.value)}
         />
       </div>
+      {values.type === "SUBCONTRATO" && (
+        <Input
+          label="Especialidad o trabajo en la obra"
+          name="crew-specialty"
+          placeholder="Ej.: Ventanas de aluminio, pintura, impermeabilización"
+          value={values.specialty}
+          error={errors.specialty}
+          onChange={(event) => set("specialty", event.target.value)}
+        />
+      )}
       <fieldset>
         <legend className="mb-2 text-sm font-bold text-ink">Obras que atiende</legend>
         {values.zoneId === "" ? (

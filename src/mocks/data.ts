@@ -58,6 +58,7 @@ export const units: Unit[] = [
   { id: "un-ab-f3", projectId: "p-altobulnes", type: "CASA", tower: null, floor: null, number: "F3", ownerId: "u-prop-6", provisionalDeliveryDate: "2022-11-01", municipalReceptionDate: "2022-11-15", deliveryDate: "2022-12-01" },
   { id: "un-ab-f35", projectId: "p-altobulnes", type: "CASA", tower: null, floor: null, number: "F35", ownerId: "u-prop-7", provisionalDeliveryDate: "2023-06-01", municipalReceptionDate: "2023-06-15", deliveryDate: "2023-07-14" },
   { id: "un-4", projectId: "p-mirador", type: "DEPARTAMENTO", tower: "C", floor: 1, number: "105", ownerId: "u-prop-4", provisionalDeliveryDate: "2026-03-10", municipalReceptionDate: "2026-03-25", deliveryDate: "2026-04-10" },
+  { id: "un-mir-quincho", projectId: "p-mirador", type: "ESPACIO_COMUN", tower: null, floor: -1, number: "Quincho junto a la piscina", ownerId: null, provisionalDeliveryDate: "2026-02-15", municipalReceptionDate: "2026-03-01", deliveryDate: null },
   { id: "un-retail-1", projectId: "p-retail", type: "LOCAL", tower: null, floor: null, number: "3", ownerId: null, provisionalDeliveryDate: "2026-03-10", municipalReceptionDate: "2026-03-25", deliveryDate: null },
   { id: "un-retail-2", projectId: "p-retail", type: "LOCAL", tower: null, floor: null, number: "4", ownerId: null, provisionalDeliveryDate: "2026-03-10", municipalReceptionDate: "2026-03-25", deliveryDate: "2026-04-10" },
 ];
@@ -71,7 +72,7 @@ export const unitResponsibles: UnitResponsible[] = [
 
 export const crews: WorkCrew[] = [
   { id: "w-int-centro", name: "Cuadrilla Postventa Centro", type: "INTERNO", contactName: "Jaime Lagos", phone: "+56 9 6666 6666", zoneId: "z-centro", projectIds: ["p-mirador"] },
-  { id: "w-sub-ventanas", name: "Ventanas del Pacífico Ltda.", type: "SUBCONTRATO", contactName: "Marcela Vidal", phone: "+56 9 7777 7777", zoneId: "z-centro", projectIds: ["p-mirador"] },
+  { id: "w-sub-ventanas", name: "Ventanas del Pacífico Ltda.", type: "SUBCONTRATO", contactName: "Marcela Vidal", phone: "+56 9 7777 7777", zoneId: "z-centro", projectIds: ["p-mirador"], specialty: "Ventanas y cristales de aluminio" },
   { id: "w-int-austral", name: "Cuadrilla Postventa Austral", type: "INTERNO", contactName: "Rodrigo Barría", phone: "+56 9 9191 9191", zoneId: "z-austral", projectIds: ["p-altobulnes"] },
   { id: "w-int-sur", name: "Cuadrilla Postventa Sur", type: "INTERNO", contactName: "Pablo Cárdenas", phone: "+56 9 8888 8888", zoneId: "z-sur", projectIds: ["p-bosque"] },
 ];

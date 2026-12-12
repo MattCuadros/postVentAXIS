@@ -18,10 +18,10 @@ test("obra Retail solo ofrece unidades Local y permite agregar Local 3", async (
   await page.getByRole("button", { name: "Agregar unidad" }).click();
 
   const unitDialog = page.locator("dialog[open]");
-  await expect(unitDialog.getByText("Tipo: Local")).toBeVisible();
+  // Retail: Local (por defecto) o Espacio común; nunca Casa.
+  await expect(unitDialog.getByLabel("Tipo")).toHaveValue("LOCAL");
+  await expect(unitDialog.locator("select[name=unit-type] option")).toHaveText(["Local", "Espacio común"]);
   await expect(unitDialog.getByLabel("Administrador", { exact: true })).toBeVisible();
-  await expect(unitDialog.getByLabel("Tipo")).toHaveCount(0);
-  await expect(unitDialog.getByLabel("Casa")).toHaveCount(0);
   await unitDialog.getByLabel("Número").fill("3");
   await unitDialog.getByLabel("Fecha Recepción Provisoria").fill("2026-08-10");
   await unitDialog.getByLabel("Fecha Recepción Final Municipal").fill("2026-09-01");

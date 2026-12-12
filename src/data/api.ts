@@ -9,7 +9,7 @@ import { findTicketByRefs, planImport, type ImportPlan, type ImportRowData } fro
 import { nextFolio } from "@/lib/folio";
 import { todayIso } from "@/lib/format";
 import { allowedUnitTypes } from "@/lib/project-types";
-import { unitsForUser } from "@/lib/unit-access";
+import { isCommonArea, unitsForUser } from "@/lib/unit-access";
 import type {
   ProjectRepresentative,
   DocumentKind,
@@ -278,7 +278,7 @@ export function useDataApi() {
         );
       }
       if (!unit && wanted) {
-        unit = { ...wanted, id: crypto.randomUUID(), projectId: project.id, ownerId: resolveOwnerId() };
+        unit = { ...wanted, id: crypto.randomUUID(), projectId: project.id, ownerId: isCommonArea(wanted) ? null : resolveOwnerId() };
         unitsById.set(unit.id, unit);
         changedUnitIds.add(unit.id);
       }
@@ -287,7 +287,7 @@ export function useDataApi() {
       // Unidad ya existente (o recién creada en esta misma carga) sin propietario: si esta fila
       // trae datos de propietario, se le asigna (Tarea 2.5; el origen de esos datos se amplía en
       // la Tarea 4 con el remitente del correo).
-      if (unit.ownerId === null) {
+      if (unit.ownerId === null && !isCommonArea(unit)) {
         const ownerId = resolveOwnerId();
         if (ownerId) {
           unit = { ...unit, ownerId };

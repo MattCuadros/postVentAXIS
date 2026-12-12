@@ -33,8 +33,22 @@ export function isProjectWide(relation: ResponsibleRelation): boolean {
  */
 export function effectiveResponsibles(unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): UnitResponsible[] {
   const projectOf = new Map(units.map((item) => [item.id, item.projectId]));
-  return responsibles.filter((item) => item.unitId === unit.id
-    || (isProjectWide(item.relation) && projectOf.get(item.unitId) === unit.projectId));
+  const common = isCommonArea(unit);
+  return responsibles.filter((item) => (item.unitId === unit.id && (!common || isProjectWide(item.relation)))
+    || (isProjectWide(item.relation) && (item.unitId === unit.id || projectOf.get(item.unitId) === unit.projectId)));
+}
+
+/**
+ * Espacio común (quincho, sala multiuso…): sin propietario. Solo el administrador del recinto o presidente
+ * del comité lo ve, ingresa requerimientos y firma (igual que `has_access_to_unit()`, migración 0019).
+ */
+export function isCommonArea(unit: Pick<Unit, "type">): boolean {
+  return unit.type === "ESPACIO_COMUN";
+}
+
+/** En un espacio común solo se asigna al administrador del recinto o presidente del comité. */
+export function relationAllowedForUnit(unit: Pick<Unit, "type">, relation: ResponsibleRelation): boolean {
+  return !isCommonArea(unit) || relation === "ADMIN_COMITE";
 }
 
 /** Unidades donde la persona es titular o responsable (el comité: todas las de su obra). */
@@ -43,30 +57,31 @@ export function unitsForUser(user: User, units: Unit[], responsibles: UnitRespon
   const responsibleUnitIds = new Set(mine.map((item) => item.unitId));
   const projectOf = new Map(units.map((item) => [item.id, item.projectId]));
   const wideProjects = new Set(mine.filter((item) => isProjectWide(item.relation)).map((item) => projectOf.get(item.unitId)));
-  return units.filter((unit) => unit.ownerId === user.id || responsibleUnitIds.has(unit.id) || wideProjects.has(unit.projectId));
+  return units.filter((unit) => wideProjects.has(unit.projectId)
+    || (!isCommonArea(unit) && (unit.ownerId === user.id || responsibleUnitIds.has(unit.id))));
 }
 
 /** true si la persona puede ver y reportar requerimientos de esa unidad (titular o cualquier responsable). */
 export function hasAccessToUnit(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
-  if (unit.ownerId === user.id) return true;
+  if (unit.ownerId === user.id && !isCommonArea(unit)) return true;
   return effectiveResponsibles(unit, responsibles, units).some((item) => item.userId === user.id);
 }
 
 /** true si puede firmar la conformidad: el titular, o un responsable con `canSignConformity`. */
 export function canSignForUnit(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
-  if (unit.ownerId === user.id) return true;
+  if (unit.ownerId === user.id && !isCommonArea(unit)) return true;
   return effectiveResponsibles(unit, responsibles, units).some((item) => item.userId === user.id && item.canSignConformity);
 }
 
 /** true si al menos una persona (titular o responsable) puede firmar la conformidad de la unidad. */
 export function someoneCanSign(unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): boolean {
-  if (unit.ownerId !== null) return true;
+  if (unit.ownerId !== null && !isCommonArea(unit)) return true;
   return effectiveResponsibles(unit, responsibles, units).some((item) => item.canSignConformity);
 }
 
 /** "Titular" o la calidad del responsable ("Familiar (hijo)", "Administrador del recinto o presidente del comité"). */
 export function capacityOf(user: User, unit: Unit, responsibles: UnitResponsible[], units: Unit[] = []): string {
-  if (unit.ownerId === user.id) return "Titular";
+  if (unit.ownerId === user.id && !isCommonArea(unit)) return "Titular";
   const own = effectiveResponsibles(unit, responsibles, units).filter((item) => item.userId === user.id);
   const responsible = own.find((item) => item.unitId === unit.id) ?? own[0];
   if (!responsible) return "Titular";

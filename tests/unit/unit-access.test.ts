@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  relationAllowedForUnit,
   actorCapacityFor,
   canManageResponsibles,
   canSignForUnit,
@@ -137,5 +138,39 @@ describe("administrador del recinto o presidente del comité: toda la obra", () 
     expect(hasAccessToUnit(comite, otherUnit, noSign, units)).toBe(true);
     expect(canSignForUnit(comite, otherUnit, noSign, units)).toBe(false);
     expect(someoneCanSign(otherUnit, noSign, units)).toBe(false);
+  });
+});
+
+describe("espacio común: solo el administrador del recinto o comité", () => {
+  const quincho: Unit = { ...unitWithOwner, id: "un-q", type: "ESPACIO_COMUN", tower: null, floor: -1, number: "Quincho", ownerId: titular.id };
+  const units = [unitWithOwner, quincho];
+  const base: UnitResponsible[] = [
+    { id: "ur-c", unitId: "un-1", userId: comite.id, relation: "ADMIN_COMITE", relationNote: null, canSignConformity: true, createdAt: "2026-01-01T00:00:00Z", createdById: encargadoCentro.id },
+    { id: "ur-h", unitId: "un-q", userId: hijo.id, relation: "FAMILIAR", relationNote: "hijo", canSignConformity: true, createdAt: "2026-01-01T00:00:00Z", createdById: encargadoCentro.id },
+  ];
+
+  it("el comité de la obra lo ve, ingresa y firma", () => {
+    expect(unitsForUser(comite, units, base).map((unit) => unit.id)).toEqual(["un-1", "un-q"]);
+    expect(hasAccessToUnit(comite, quincho, base, units)).toBe(true);
+    expect(canSignForUnit(comite, quincho, base, units)).toBe(true);
+    expect(someoneCanSign(quincho, base, units)).toBe(true);
+  });
+
+  it("ni un titular ni otro responsable tienen acceso, aunque figuren en la unidad", () => {
+    expect(hasAccessToUnit(titular, quincho, base, units)).toBe(false);
+    expect(canSignForUnit(titular, quincho, base, units)).toBe(false);
+    expect(hasAccessToUnit(hijo, quincho, base, units)).toBe(false);
+    expect(unitsForUser(titular, units, base).map((unit) => unit.id)).toEqual(["un-1"]);
+    expect(unitsForUser(hijo, units, base).map((unit) => unit.id)).toEqual([]);
+  });
+
+  it("sin comité con firma, nadie puede firmar", () => {
+    expect(someoneCanSign(quincho, base.filter((item) => item.id !== "ur-c"), units)).toBe(false);
+  });
+
+  it("solo admite al administrador del recinto o comité como responsable", () => {
+    expect(relationAllowedForUnit(quincho, "ADMIN_COMITE")).toBe(true);
+    expect(relationAllowedForUnit(quincho, "FAMILIAR")).toBe(false);
+    expect(relationAllowedForUnit(unitWithOwner, "FAMILIAR")).toBe(true);
   });
 });

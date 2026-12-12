@@ -30,12 +30,12 @@ test("un familiar con permiso ve y firma; el titular ya no puede firmar de nuevo
 });
 
 test("el administrador del comité ve todas las unidades de las obras donde está asignado", async ({ page, context }) => {
-  // u-prop-9 es administrador del comité en un-1 (Mirador, 3 unidades) y un-2 (Los Robles, 1 unidad).
+  // u-prop-9 es administrador del comité en un-1 (Mirador: 3 unidades y el quincho) y un-2 (Los Robles, 1 unidad).
   await loginAs(context, "u-prop-9", "PROPIETARIO");
   await page.goto("/propietario/nuevo");
   await expect(page.getByText("Edificio Mirador Central").first()).toBeVisible();
   await expect(page.getByText("Condominio Los Robles")).toBeVisible();
-  await expect(page.getByText("Administrador del recinto o presidente del comité")).toHaveCount(4);
+  await expect(page.getByText("Administrador del recinto o presidente del comité")).toHaveCount(5);
 });
 
 test("el administrador del comité firma la conformidad de otra unidad de su obra", async ({ page, context }) => {

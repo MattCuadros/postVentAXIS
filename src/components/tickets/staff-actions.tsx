@@ -124,7 +124,7 @@ interface StaffActionsProps {
   /** Se llama tras agendar o reagendar la visita, con el texto a mostrar. */
   onVisitScheduled?: (message: string) => void;
   /** Reemplaza el botón de esa transición por un aviso con una acción para resolver el bloqueo. */
-  transitionBlock?: { to: TicketStatus; message: string; actionLabel: string; onAction: () => void };
+  transitionBlock?: { to: TicketStatus; message: string; actionLabel?: string; onAction?: () => void };
 }
 
 export function StaffActions({
@@ -206,9 +206,11 @@ export function StaffActions({
           transitionBlock && transitionBlock.to === transition.to ? (
             <div key={transition.to} className="rounded-md bg-warning/10 p-3 text-sm">
               <p className="text-warning">{transitionBlock.message}</p>
-              <button type="button" className="mt-1.5 font-bold text-accent hover:underline" onClick={transitionBlock.onAction}>
-                {transitionBlock.actionLabel}
-              </button>
+              {transitionBlock.actionLabel && transitionBlock.onAction && (
+                <button type="button" className="mt-1.5 font-bold text-accent hover:underline" onClick={transitionBlock.onAction}>
+                  {transitionBlock.actionLabel}
+                </button>
+              )}
             </div>
           ) : (
             <Button
@@ -717,7 +719,7 @@ function CrewOption({
       />
       <span className="block font-bold text-ink">{crew.name}</span>
       <span className="block text-xs text-ink-secondary">
-        {CREW_TYPE_LABEL[crew.type]} · {crew.contactName} · {crew.phone}
+        {CREW_TYPE_LABEL[crew.type]}{crew.specialty ? ` · ${crew.specialty}` : ""} · {crew.contactName} · {crew.phone}
       </span>
     </label>
   );

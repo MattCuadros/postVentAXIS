@@ -44,6 +44,10 @@ export function unitLabel(unit: Unit): string {
   if (unit.type === "DEPARTAMENTO") return unit.tower === null ? `Depto. ${unit.number}` : `Torre ${unit.tower} ${unit.number}`;
   if (unit.type === "OFICINA") return `${unit.tower === null ? "" : `Torre ${unit.tower} `}Of. ${unit.number}`;
   if (unit.type === "LOCAL") return `Local ${unit.number}`;
+  if (unit.type === "ESPACIO_COMUN") {
+    const where = [unit.tower ? `Torre ${unit.tower}` : "", unit.floor === null ? "" : `piso ${unit.floor}`].filter(Boolean).join(", ");
+    return `Espacio común: ${unit.number}${where ? ` (${where})` : ""}`;
+  }
   return `${unit.type === "RECINTO" ? "Recinto" : "Sector"} ${unit.number}`;
 }
 

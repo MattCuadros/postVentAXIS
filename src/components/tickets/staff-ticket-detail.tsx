@@ -22,7 +22,7 @@ import { daysOpen, formatDateAndTime, formatLongDate, unitLabel } from "@/lib/fo
 import { mapsUrl } from "@/lib/geo";
 import { DOCUMENT_LABEL } from "@/lib/document-import/types";
 import { STATUS_LABEL, type Transition } from "@/lib/ticket-status";
-import { someoneCanSign } from "@/lib/unit-access";
+import { isCommonArea, someoneCanSign } from "@/lib/unit-access";
 import { ownerLabel } from "@/lib/project-types";
 import type { Ticket, TicketDocument, TicketMedia, TicketMediaStage, TicketStatusHistory } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
@@ -157,18 +157,24 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
                 onVisitScheduled={setNotice}
                 transitionBlock={
                   responsibles && !someoneCanSign(unit, responsibles, units)
-                    ? {
-                        to: "EN_RECEPCION",
-                        message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
-                        actionLabel: `Asignar ${personLower}`,
-                        onAction: () => setAssigningOwner(true),
-                      }
+                    ? isCommonArea(unit)
+                      ? {
+                          to: "EN_RECEPCION",
+                          message: "Espacio común: asigna en la obra un administrador del recinto o presidente del comité con permiso de firma para solicitar la recepción.",
+                        }
+                      : {
+                          to: "EN_RECEPCION",
+                          message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
+                          actionLabel: `Asignar ${personLower}`,
+                          onAction: () => setAssigningOwner(true),
+                        }
                     : undefined
                 }
               />
             </div>
           </Panel>
 
+          {!isCommonArea(unit) && (
           <Panel title={person}>
             {owner ? (
               <dl className="flex flex-col gap-1 text-sm">
@@ -188,12 +194,13 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
               </>
             )}
           </Panel>
+          )}
 
           <Panel title="Responsables">
             <UnitResponsibles unit={unit} actingUser={user} />
           </Panel>
 
-          <Panel title="Vivienda">
+          <Panel title={isCommonArea(unit) ? "Espacio común" : "Vivienda"}>
             <p className="text-sm font-bold text-ink">{unitLabel(unit)} · {project.name}</p>
             <p className="text-sm text-ink-secondary">{project.address}, {project.commune}</p>
             {zone && <p className="text-sm text-ink-secondary">{zone.name}</p>}
@@ -212,7 +219,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
           </Panel>
 
           <Panel title="Equipo y fechas">
-            <InfoRow label="Equipo" value={crew ? `${crew.name} · ${crew.contactName} · ${crew.phone}` : "Sin asignar"} />
+            <InfoRow label="Equipo" value={crew ? `${crew.name}${crew.specialty ? ` (${crew.specialty})` : ""} · ${crew.contactName} · ${crew.phone}` : "Sin asignar"} />
             <InfoRow label="Visita inspectiva" value={ticket.visitDate ? formatDateAndTime(ticket.visitDate, ticket.visitTime) : "—"} />
             <InfoRow label="Trabajo programado" value={ticket.scheduledDate ? formatDateAndTime(ticket.scheduledDate, ticket.scheduledTime) : "—"} />
           </Panel>

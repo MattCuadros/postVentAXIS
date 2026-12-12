@@ -150,6 +150,8 @@ Desde el detalle del requerimiento puedes agregar, editar o quitar responsables 
 
 El **administrador del recinto o presidente del comité** actúa por todo el recinto: basta asignarlo en una unidad para que pueda ver, ingresar y (si puede firmar) firmar requerimientos de **todas las unidades de esa obra**. En las demás unidades aparece como responsable de «toda la obra».
 
+**Espacios comunes.** Una obra puede tener espacios comunes (quincho, sala multiuso, piscina…): se agregan en el detalle de la obra con «Agregar unidad», tipo «Espacio común», indicando el lugar específico y, si corresponde, torre y piso. No tienen propietario: solo el administrador del recinto o presidente del comité de esa obra los ve, ingresa requerimientos y firma su conformidad. Los propietarios y sus familiares no los ven. El personal Axis puede ingresar un requerimiento de espacio común a nombre del comité (por ejemplo, si llegó por correo).
+
 ## Representante de la obra
 
 En el detalle de cada requerimiento (tarjeta **Vivienda**) y en el calendario ves el **representante de la obra**: el contacto del edificio, condominio o comunidad para coordinar visitas. Lo registra el superadministrador.
@@ -181,7 +183,7 @@ En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zo
 
 ## Cierre de obra
 
-En **Cierre de obra** consultas y descargas los documentos de calidad que el equipo de obra cargó al cierre (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
+En **Cierre de obra** consultas los documentos de calidad que el equipo de obra entregó al cierre (cada uno se abre en el Google Drive de Axis con **Abrir en Drive**, con tu cuenta Axis DC) (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
 
 # 6. Administrador de obra
 
@@ -192,9 +194,9 @@ En **Indicadores** ves, en modo solo lectura, las fallas de tus obras (incluidas
 En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al terminar cada obra. Cada documento muestra su estado: **Pendiente**, **Por revisar** (cargado), **Observado** (el superadministrador indica qué corregir; carga una versión nueva), **Aprobado** o **No aplica**.
 
 1. Entra a la obra con **Ver checklist**.
-2. En cada documento, presiona **Cargar archivo** (PDF, Excel, Word, DWG, ZIP o imagen, hasta 50 MB). Puedes cargar varios archivos por documento.
+2. Los archivos se guardan en el **Google Drive de Axis**, en la carpeta de la obra según la estructura del sistema de gestión de calidad. Súbelos allí, abre **Compartir**, deja el acceso general en **Axis DC: cualquier persona de este grupo con el vínculo** y copia el enlace. En la app, en cada documento presiona **Agregar enlace de Drive**, escribe el nombre, pega el enlace (de un archivo o de una carpeta) y confirma que está compartido con Axis DC. Puedes agregar varios enlaces por documento.
 3. Si un documento no corresponde a la obra, presiona **No aplica** y escribe el motivo.
-4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda) y cárgala. Sube también el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
+4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda), y cárgala con **Cargar planilla** (Excel o CSV, hasta 5 MB): es el único documento que se sube directo, para que el superadministrador o el Jefe PostVenta lo importen a Equipos de trabajo desde la misma página. Haz lo mismo con el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
 
 Puedes quitar un archivo mientras no esté aprobado.
 
@@ -214,7 +216,7 @@ El superadministrador ve todas las zonas y **también es Jefe PostVenta de todas
 | Calendario | El calendario del Jefe PostVenta, con las visitas y trabajos de todas las zonas. |
 | Cargar documento | La carga de correos, OI, OT o informes del Jefe PostVenta, para cualquier zona. |
 | Indicadores de obra | La vista del administrador de obra, para todas las obras. |
-| Cierre de obra | Avance del checklist de cierre de cada obra. En cada obra **apruebas** u **observas** (con comentario) los archivos cargados, importas el registro de subcontratos a Equipos de trabajo y, en **Documentos que se piden**, agregas, editas o desactivas documentos de la lista (la misma para todas las obras). También se abre desde el detalle de la obra con **Cierre de obra**. |
+| Cierre de obra | Avance del checklist de cierre de cada obra. En cada obra **apruebas** u **observas** (con comentario) los documentos (enlaces a Google Drive), importas el registro de subcontratos a Equipos de trabajo y, en **Documentos que se piden**, agregas, editas o desactivas documentos de la lista (la misma para todas las obras). También se abre desde el detalle de la obra con **Cierre de obra**. |
 
 En el detalle de un requerimiento tienes las mismas acciones del Jefe PostVenta (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
 

@@ -13,19 +13,20 @@ export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
 };
 
 export const UNIT_TYPE_LABEL: Record<UnitType, string> = {
-  CASA: "Casa", DEPARTAMENTO: "Departamento", LOCAL: "Local", OFICINA: "Oficina", RECINTO: "Recinto", SECTOR: "Sector",
+  CASA: "Casa", DEPARTAMENTO: "Departamento", LOCAL: "Local", OFICINA: "Oficina", RECINTO: "Recinto", SECTOR: "Sector", ESPACIO_COMUN: "Espacio común",
 };
 
 const UNIT_TYPES_BY_PROJECT: Record<ProjectType, UnitType[]> = {
-  HABITACIONAL_EXTENSION: ["CASA"],
-  HABITACIONAL_ALTURA: ["DEPARTAMENTO", "LOCAL"],
-  RETAIL: ["LOCAL"],
-  INSTITUCIONAL: ["RECINTO"],
-  URBANIZACION: ["SECTOR"],
-  OFICINAS: ["OFICINA", "LOCAL"],
-  INDUSTRIAL: ["RECINTO"],
+  HABITACIONAL_EXTENSION: ["CASA", "ESPACIO_COMUN"],
+  HABITACIONAL_ALTURA: ["DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"],
+  RETAIL: ["LOCAL", "ESPACIO_COMUN"],
+  INSTITUCIONAL: ["RECINTO", "ESPACIO_COMUN"],
+  URBANIZACION: ["SECTOR", "ESPACIO_COMUN"],
+  OFICINAS: ["OFICINA", "LOCAL", "ESPACIO_COMUN"],
+  INDUSTRIAL: ["RECINTO", "ESPACIO_COMUN"],
 };
 
+/** Toda obra admite espacios comunes (último de la lista, para que no sea el tipo por defecto). */
 export function allowedUnitTypes(projectType: ProjectType): UnitType[] {
   return UNIT_TYPES_BY_PROJECT[projectType];
 }
@@ -38,6 +39,7 @@ export function unitFields(unitType: UnitType): { tower: boolean; floor: boolean
     case "LOCAL": return { tower: false, floor: true, number: true, freeText: false };
     case "RECINTO":
     case "SECTOR": return { tower: false, floor: false, number: false, freeText: true };
+    case "ESPACIO_COMUN": return { tower: true, floor: true, number: false, freeText: true };
   }
 }
 

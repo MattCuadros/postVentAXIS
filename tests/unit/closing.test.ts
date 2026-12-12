@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createSeedState, reducer } from "@/data/store";
 import {
+  closingDocumentLink,
+  parseDriveLink,
   BASE_CLOSING_ITEMS,
   canDeleteClosingDocument,
   canImportSubcontracts,
@@ -19,7 +21,7 @@ const project = (id: string) => seed.projects.find((item) => item.id === id)!;
 
 function doc(partial: Partial<ClosingDocument>): ClosingDocument {
   return {
-    id: crypto.randomUUID(), projectId: "p-mirador", itemId: "planos-as-built", fileName: "planos.pdf", size: 1000, file: "local:x",
+    id: crypto.randomUUID(), projectId: "p-mirador", itemId: "planos-as-built", fileName: "planos.pdf", size: 1000, file: "local:x", remote: false,
     uploadedById: "u-admin-obra", uploadedAt: "2026-12-01T12:00:00Z", status: "CARGADO", reviewComment: null, reviewedById: null, reviewedAt: null,
     ...partial,
   };
@@ -122,5 +124,30 @@ describe("registro de subcontratos", () => {
     const state = reducer(seed, { type: "UPSERT_CREWS", crews: plan.crews });
     expect(state.crews).toHaveLength(seed.crews.length + 1);
     expect(state.crews.find((crew) => crew.id === "w-sub-ventanas")?.email).toBe("ventas@vdp.cl");
+  });
+});
+
+describe("enlaces de Google Drive del cierre de obra", () => {
+  it("acepta archivos, carpetas y documentos de Google", () => {
+    expect(parseDriveLink("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing")).toMatchObject({ ok: true, kind: "ARCHIVO", id: "1AbCdEfGhIjKlMnOp" });
+    expect(parseDriveLink(" https://drive.google.com/drive/folders/0B1xYzAbCdEfGh?usp=drive_link ")).toMatchObject({ ok: true, kind: "CARPETA" });
+    expect(parseDriveLink("https://drive.google.com/drive/u/0/folders/0B1xYzAbCdEfGh")).toMatchObject({ ok: true, kind: "CARPETA" });
+    expect(parseDriveLink("https://drive.google.com/open?id=1AbCdEfGhIjKlMnOp")).toMatchObject({ ok: true, kind: "ARCHIVO" });
+    expect(parseDriveLink("https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOp/edit#gid=0")).toMatchObject({ ok: true, kind: "PLANILLA" });
+    expect(parseDriveLink("https://docs.google.com/document/d/1AbCdEfGhIjKlMnOp/edit")).toMatchObject({ ok: true, kind: "DOCUMENTO" });
+  });
+
+  it("rechaza otros sitios, http y enlaces sin archivo", () => {
+    expect(parseDriveLink("").ok).toBe(false);
+    expect(parseDriveLink("planos.pdf").ok).toBe(false);
+    expect(parseDriveLink("http://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view").ok).toBe(false);
+    expect(parseDriveLink("https://dropbox.com/s/abc/planos.pdf").ok).toBe(false);
+    expect(parseDriveLink("https://drive.google.com.evil.cl/file/d/1AbCdEfGhIjKlMnOp").ok).toBe(false);
+    expect(parseDriveLink("https://drive.google.com/drive/my-drive").ok).toBe(false);
+  });
+
+  it("distingue un enlace de un archivo subido", () => {
+    expect(closingDocumentLink({ file: "link:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view" })).toBe("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view");
+    expect(closingDocumentLink({ file: "sb:cierre/p-1/x" })).toBeNull();
   });
 });

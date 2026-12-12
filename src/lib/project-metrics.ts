@@ -87,6 +87,7 @@ export function computeProjectInsights({ tickets, units, categories, crews, hist
     const fields = unitFields(unit.type);
     if (unit.type === "CASA") return "Casas";
     if (unit.type === "LOCAL") return "Locales";
+    if (unit.type === "ESPACIO_COMUN") return "Espacios comunes";
     if (!fields.tower && !fields.floor) return `${unit.type === "RECINTO" ? "Recinto" : "Sector"} ${unit.number}`;
     return `${unit.type === "OFICINA" ? "Oficinas" : "Torre"} ${unit.tower ?? "—"}`;
   };
