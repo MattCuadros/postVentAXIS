@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
 import { useSession } from "@/data/session-context";
 import { useDataContext } from "@/data/store-context";
+import { useVisibleState } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
 import type { Role } from "@/types/domain";
 
@@ -78,7 +79,7 @@ export function ViewAsSelect() {
 }
 
 function UnitPicker({ onPick, onCancel }: { onPick: (unitId: string) => void; onCancel: () => void }) {
-  const { state } = useDataContext();
+  const { state } = useVisibleState();
   const { viewUnitId } = useSession();
   const owned = state.units.filter((unit) => unit.ownerId !== null && state.users.some((user) => user.id === unit.ownerId && user.active));
   const initialProject = owned.find((unit) => unit.id === viewUnitId)?.projectId ?? "";

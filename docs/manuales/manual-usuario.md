@@ -78,9 +78,9 @@ Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
 
 # 3. Datos de ejemplo y casos reales
 
-Lo que ingresas habiendo entrado con Google se guarda en el servidor y lo ven, según su perfil, las demás personas: son los **casos reales**. Los registros de ejemplo, y lo que se haga desde la pantalla de pruebas, muestran el distintivo **EJEMPLO**, quedan solo en tu navegador y **no suman** en indicadores ni estadísticas.
+Lo que ingresas con tu cuenta se guarda en el servidor y lo ven, según su perfil, las demás personas: son los **casos reales**. Los registros de ejemplo (y lo que se haga desde la pantalla de pruebas) quedan solo en el navegador y **están ocultos**: con tu cuenta ves solo casos reales.
 
-En los tableros de estadísticas, la casilla **Incluir datos de ejemplo** permite sumarlos para una demostración. Queda desmarcada por defecto.
+Solo el **Coordinador** puede verlos, desde su menú de usuario con **Mostrar datos de ejemplo** (y volver a ocultarlos con **Ocultar datos de ejemplo**). La opción vale solo para su navegador. Con los ejemplos visibles, llevan el distintivo **EJEMPLO**, no suman en indicadores ni estadísticas, y la casilla **Incluir datos de ejemplo** de los tableros permite sumarlos para una demostración. En la pantalla de pruebas todo es de ejemplo y se ve siempre.
 
 # 4. Propietario o administrador
 

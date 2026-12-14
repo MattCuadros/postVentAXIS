@@ -9,6 +9,7 @@ import { useSession } from "@/data/session-context";
 import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { useDataContext } from "@/data/store-context";
+import { useCoordinatorExamples } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
 import { ROLE_HOME } from "@/lib/role-home";
 import type { User } from "@/types/domain";
@@ -20,6 +21,9 @@ export function RoleHeader() {
   // El encabezado siempre muestra a quien ingresó (aunque esté viendo la app como otro perfil).
   const { realUser: user, setUser } = useSession();
   const { state, resetData, storageError, refreshRemote } = useDataContext();
+  const [wantsExamples, setWantsExamples] = useCoordinatorExamples();
+  // Solo el Coordinador con sesión real elige ver los datos de ejemplo; en pruebas ya se ven siempre.
+  const canToggleExamples = user?.role === "ADMIN" && (state.remote?.users ?? []).includes(user.id);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -167,6 +171,21 @@ export function RoleHeader() {
                 >
                   Mi perfil
                 </Link>
+                {canToggleExamples && (
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={wantsExamples}
+                    className="w-full rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft"
+                    onClick={() => {
+                      setWantsExamples(!wantsExamples);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    {wantsExamples ? "Ocultar datos de ejemplo" : "Mostrar datos de ejemplo"}
+                    <span className="block text-xs text-ink-meta">{wantsExamples ? "Se ven con el distintivo «Ejemplo», solo en este navegador." : "Hoy están ocultos para todos."}</span>
+                  </button>
+                )}
                 {(user.role === "ADMIN" || process.env.NODE_ENV === "development") && (
                   <button
                     type="button"

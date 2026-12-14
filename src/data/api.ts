@@ -10,6 +10,7 @@ import { nextFolio } from "@/lib/folio";
 import { todayIso } from "@/lib/format";
 import { allowedUnitTypes } from "@/lib/project-types";
 import { isCommonArea, unitsForUser } from "@/lib/unit-access";
+import { useVisibleState } from "@/data/use-show-examples";
 import type {
   ProjectRepresentative,
   DocumentKind,
@@ -71,6 +72,8 @@ function simulatedLatency(): Promise<void> {
 
 export function useDataApi() {
   const { state, dispatch, refreshRemote } = useDataContext();
+  // Lecturas: sin los datos de ejemplo cuando corresponde (ver useVisibleState). Escrituras: estado completo.
+  const { state: view } = useVisibleState();
   // Estado más reciente: dos escrituras seguidas no deben calcularse sobre una versión vieja.
   const latest = useRef(state);
   useEffect(() => {
@@ -93,46 +96,46 @@ export function useDataApi() {
 
   const getTickets = useCallback(async (): Promise<Ticket[]> => {
     await simulatedLatency();
-    return state.tickets;
-  }, [state.tickets]);
+    return view.tickets;
+  }, [view.tickets]);
 
   const getTicket = useCallback(async (id: string): Promise<Ticket | undefined> => {
     await simulatedLatency();
-    return state.tickets.find((ticket) => ticket.id === id);
-  }, [state.tickets]);
+    return view.tickets.find((ticket) => ticket.id === id);
+  }, [view.tickets]);
 
   /** Tickets de las unidades donde la persona es titular o responsable. */
   const getTicketsForUser = useCallback(async (userId: string): Promise<Ticket[]> => {
     await simulatedLatency();
-    const user = state.users.find((item) => item.id === userId);
+    const user = view.users.find((item) => item.id === userId);
     if (!user) return [];
-    const unitIds = new Set(unitsForUser(user, state.units, state.unitResponsibles).map((unit) => unit.id));
-    return state.tickets
+    const unitIds = new Set(unitsForUser(user, view.units, view.unitResponsibles).map((unit) => unit.id));
+    return view.tickets
       .filter((ticket) => unitIds.has(ticket.unitId))
       .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [state.tickets, state.units, state.users, state.unitResponsibles]);
+  }, [view.tickets, view.units, view.users, view.unitResponsibles]);
 
   /** Tickets de las obras ubicadas en las zonas indicadas (bandeja del encargado). */
   const getTicketsByZones = useCallback(async (zoneIds: string[]): Promise<Ticket[]> => {
     await simulatedLatency();
-    const projectIds = new Set(state.projects.filter((project) => zoneIds.includes(project.zoneId)).map((project) => project.id));
-    const unitIds = new Set(state.units.filter((unit) => projectIds.has(unit.projectId)).map((unit) => unit.id));
-    return state.tickets
+    const projectIds = new Set(view.projects.filter((project) => zoneIds.includes(project.zoneId)).map((project) => project.id));
+    const unitIds = new Set(view.units.filter((unit) => projectIds.has(unit.projectId)).map((unit) => unit.id));
+    return view.tickets
       .filter((ticket) => unitIds.has(ticket.unitId))
       .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [state.projects, state.tickets, state.units]);
+  }, [view.projects, view.tickets, view.units]);
 
   const getTicketHistory = useCallback(async (ticketId: string): Promise<TicketStatusHistory[]> => {
     await simulatedLatency();
-    return state.statusHistory
+    return view.statusHistory
       .filter((entry) => entry.ticketId === ticketId)
       .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
-  }, [state.statusHistory]);
+  }, [view.statusHistory]);
 
   const getStatusHistory = useCallback(async (): Promise<TicketStatusHistory[]> => {
     await simulatedLatency();
-    return state.statusHistory;
-  }, [state.statusHistory]);
+    return view.statusHistory;
+  }, [view.statusHistory]);
 
   const createTicket = useCallback(async (input: CreateTicketInput): Promise<Ticket> => {
     await simulatedLatency();
@@ -379,15 +382,15 @@ export function useDataApi() {
   /** Unidades donde la persona es titular o responsable. */
   const getUnitsForUser = useCallback(async (userId: string): Promise<Unit[]> => {
     await simulatedLatency();
-    const user = state.users.find((item) => item.id === userId);
-    return user ? unitsForUser(user, state.units, state.unitResponsibles) : [];
-  }, [state.units, state.users, state.unitResponsibles]);
+    const user = view.users.find((item) => item.id === userId);
+    return user ? unitsForUser(user, view.units, view.unitResponsibles) : [];
+  }, [view.units, view.users, view.unitResponsibles]);
 
   /** Todos los responsables de todas las unidades; se filtra por unidad en quien la use. */
   const getUnitResponsibles = useCallback(async (): Promise<UnitResponsible[]> => {
     await simulatedLatency();
-    return state.unitResponsibles;
-  }, [state.unitResponsibles]);
+    return view.unitResponsibles;
+  }, [view.unitResponsibles]);
 
   const createResponsible = useCallback(
     async (
@@ -428,28 +431,28 @@ export function useDataApi() {
 
   const getUnits = useCallback(async (): Promise<Unit[]> => {
     await simulatedLatency();
-    return state.units;
-  }, [state.units]);
+    return view.units;
+  }, [view.units]);
 
   const getProjects = useCallback(async (): Promise<Project[]> => {
     await simulatedLatency();
-    return state.projects;
-  }, [state.projects]);
+    return view.projects;
+  }, [view.projects]);
 
   const getUsers = useCallback(async (): Promise<User[]> => {
     await simulatedLatency();
-    return state.users;
-  }, [state.users]);
+    return view.users;
+  }, [view.users]);
 
   const getCrewsByZone = useCallback(async (zoneId: string): Promise<WorkCrew[]> => {
     await simulatedLatency();
-    return state.crews.filter((crew) => crew.zoneId === zoneId);
-  }, [state.crews]);
+    return view.crews.filter((crew) => crew.zoneId === zoneId);
+  }, [view.crews]);
 
   const getCrews = useCallback(async (): Promise<WorkCrew[]> => {
     await simulatedLatency();
-    return state.crews;
-  }, [state.crews]);
+    return view.crews;
+  }, [view.crews]);
 
   const getCategories = useCallback(async () => {
     await simulatedLatency();

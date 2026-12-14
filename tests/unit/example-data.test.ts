@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyRemoteIndex } from "@/data/remote";
 import { createSeedState } from "@/data/store";
-import { exampleChecks } from "@/lib/example-data";
+import { exampleChecks, showsExamples, withoutExamples } from "@/lib/example-data";
 import { computeZoneStats, DEFAULT_FILTERS } from "@/lib/zone-stats";
 import type { Ticket } from "@/types/domain";
 
@@ -29,5 +29,33 @@ describe("datos de ejemplo", () => {
     const sources = { history: seed.statusHistory, units: seed.units, projects: seed.projects, categories: seed.categories, crews: seed.crews };
     const stats = computeZoneStats({ ...DEFAULT_FILTERS, period: "TODO" }, { ...sources, tickets: ticketsForStats(all, false) });
     expect(stats.ingresados).toBe(1);
+  });
+});
+
+describe("ocultar los datos de ejemplo", () => {
+  const seed = createSeedState();
+  const ticket = seed.tickets[0];
+  const unit = seed.units.find((item) => item.id === ticket.unitId)!;
+  const remote = { ...emptyRemoteIndex(), tickets: [ticket.id], units: [unit.id], projects: [unit.projectId], users: ["u-admin", "u-real"] };
+  const state = { ...seed, remote };
+
+  it("con sesión real se ven solo los datos reales; zonas y orígenes se conservan", () => {
+    const visible = withoutExamples(state);
+    expect(visible.tickets.map((item) => item.id)).toEqual([ticket.id]);
+    expect(visible.units.map((item) => item.id)).toEqual([unit.id]);
+    expect(visible.projects.map((item) => item.id)).toEqual([unit.projectId]);
+    expect(visible.statusHistory.every((entry) => entry.ticketId === ticket.id)).toBe(true);
+    expect(visible.crews).toEqual([]);
+    expect(visible.zones).toEqual(seed.zones);
+    expect(visible.categories).toEqual(seed.categories);
+  });
+
+  it("solo el Coordinador con sesión real puede activarlos; en pruebas se ven siempre", () => {
+    expect(showsExamples({ id: "u-real", role: "ENCARGADO" }, remote, true)).toBe(false);
+    expect(showsExamples({ id: "u-admin", role: "ADMIN" }, remote, false)).toBe(false);
+    expect(showsExamples({ id: "u-admin", role: "ADMIN" }, remote, true)).toBe(true);
+    expect(showsExamples({ id: "u-prop-1", role: "PROPIETARIO" }, remote, false)).toBe(true);
+    expect(showsExamples({ id: "u-admin", role: "ADMIN" }, undefined, false)).toBe(true);
+    expect(showsExamples(null, remote, false)).toBe(true);
   });
 });
