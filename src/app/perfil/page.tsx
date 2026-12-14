@@ -65,7 +65,7 @@ export default function PerfilPage() {
             {projects.length > 0 && <div><dt className="text-xs font-bold text-ink-secondary">Obras</dt><dd className="text-ink">{projects.join(", ")}</dd></div>}
             <div><dt className="text-xs font-bold text-ink-secondary">Teléfono</dt><dd className="text-ink">{user.phone || "Sin teléfono"}</dd></div>
           </dl>
-          <p className="mt-4 text-xs text-ink-meta">El nombre, el correo y el perfil los administra el superadministrador.</p>
+          <p className="mt-4 text-xs text-ink-meta">El nombre, el correo y el perfil los administra el Coordinador.</p>
 
           <hr className="my-5 border-line-soft" />
           {editing ? (

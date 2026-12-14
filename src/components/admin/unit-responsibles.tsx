@@ -21,7 +21,7 @@ interface UnitResponsiblesProps {
 
 /**
  * Responsables de una unidad, además del titular: quién puede ver/reportar y quién puede firmar
- * la conformidad. Gestionar (agregar, editar, quitar) es solo para superadministrador y el
+ * la conformidad. Gestionar (agregar, editar, quitar) es solo para Coordinador y el
  * encargado de la zona de la unidad; la capa de datos (`store.ts`) rechaza a cualquier otro,
  * aunque alguien intente llamarla directo.
  */

@@ -83,14 +83,14 @@ function isIsoDate(value: string | null): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export const ROLE_OPTIONS = ["PROPIETARIO", "ENCARGADO", "ADMIN_OBRA", "ADMIN"] as const;
+export const ROLE_OPTIONS = ["PROPIETARIO", "ENCARGADO", "ADMIN_OBRA", "GERENTE", "ADMIN"] as const;
 
 export const userSchema = z
   .object({
     name: requiredText("El nombre"),
     email: z.string().trim().toLowerCase().email("Correo no válido."),
     phone: requiredText("El teléfono"),
-    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Jefe PostVenta, Administrador de obra o Superadministrador)." }),
+    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Jefe PostVenta, Administrador de obra, Gerente o Coordinador)." }),
     zoneIds: z.array(z.string()),
     projectIds: z.array(z.string()).default([]),
   })
@@ -136,7 +136,7 @@ export const passwordPairSchema = z
   .object({ password: newPasswordSchema, confirm: z.string() })
   .refine((value) => value.password === value.confirm, { path: ["confirm"], message: "Las contraseñas no coinciden." });
 
-/** Crear cuenta con correo y contraseña (después se pide el acceso al superadministrador). */
+/** Crear cuenta con correo y contraseña (después se pide el acceso al Coordinador). */
 export const registerSchema = z
   .object({
     name: z.string().trim().min(3, "Escribe tu nombre y apellido.").max(120, "Usa como máximo 120 caracteres."),

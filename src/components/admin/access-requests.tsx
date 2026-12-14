@@ -18,7 +18,7 @@ export interface AccessRequest {
   createdAt: string;
 }
 
-/** Pendientes del directorio (solo con sesión de Google de un superadministrador). */
+/** Pendientes del directorio (solo con sesión de Google de un Coordinador). */
 async function loadRequests(): Promise<AccessRequest[]> {
   if (!hasGoogleSession()) return [];
   const { data, error } = await supabaseBrowser().rpc("list_access_requests");
@@ -38,7 +38,7 @@ export function AccessRequests({
 }: {
   refreshKey: number;
   onApprove: (request: AccessRequest) => void;
-  /** Rechazar queda solo para el superadministrador (la base de datos lo exige). */
+  /** Rechazar queda solo para el Coordinador (la base de datos lo exige). */
   canReject?: boolean;
   approveLabel?: string;
   description?: string;

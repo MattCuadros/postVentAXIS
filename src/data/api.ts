@@ -469,6 +469,33 @@ export function useDataApi() {
     return project;
   }, [commit, state.projects]);
 
+  /**
+   * Obra nueva con sus unidades y propietarios nuevos en un solo cambio (plantilla Excel): con
+   * sesión real se guarda todo en una transacción, o nada.
+   */
+  const createProjectWithUnits = useCallback(async (
+    input: CreateProjectInput,
+    units: Omit<CreateUnitInput, "projectId">[],
+    newOwners: CreateUserInput[],
+  ): Promise<{ project: Project; users: User[]; units: Unit[] }> => {
+    await simulatedLatency();
+    if (latest.current.projects.some((project) => project.code === input.code)) throw new Error("Project code already exists");
+    const allowed = allowedUnitTypes(input.type);
+    if (units.some((unit) => !allowed.includes(unit.type))) throw new Error("Unit type is not allowed for this project");
+    const project: Project = { ...input, id: crypto.randomUUID() };
+    const users: User[] = newOwners.map((owner) => ({ ...owner, id: crypto.randomUUID() }));
+    const byEmail = new Map(users.map((user) => [user.email.toLowerCase(), user.id]));
+    const created: Unit[] = units.map((unit) => ({
+      ...unit,
+      projectId: project.id,
+      // Un propietario nuevo llega con su correo en ownerId ("new:<correo>") hasta tener id.
+      ownerId: unit.ownerId?.startsWith("new:") ? byEmail.get(unit.ownerId.slice(4).toLowerCase()) ?? null : unit.ownerId,
+      id: crypto.randomUUID(),
+    }));
+    await commit({ type: "CREATE_PROJECT_WITH_UNITS", project, users, units: created });
+    return { project, users, units: created };
+  }, [commit]);
+
   const createUnit = useCallback(async (input: CreateUnitInput): Promise<Unit> => {
     await simulatedLatency();
     const project = state.projects.find((item) => item.id === input.projectId);
@@ -494,7 +521,7 @@ export function useDataApi() {
 
   /**
    * Pasa a datos reales (Supabase) una obra que hoy está solo en este navegador, con sus unidades,
-   * propietarios, responsables y requerimientos. Requiere sesión real del superadministrador.
+   * propietarios, responsables y requerimientos. Requiere sesión real del Coordinador.
    */
   const promoteProject = useCallback(async (projectId: string): Promise<PromotionSummary> => {
     const current = latest.current;
@@ -507,7 +534,7 @@ export function useDataApi() {
     return summary;
   }, [refreshRemote]);
 
-  /** Guarda (o quita, con null) el representante de la obra. Solo el superadministrador. */
+  /** Guarda (o quita, con null) el representante de la obra. Solo el Coordinador. */
   const setProjectRepresentative = useCallback(async (projectId: string, representative: ProjectRepresentative | null): Promise<void> => {
     await simulatedLatency();
     if (!state.projects.some((project) => project.id === projectId)) throw new Error(`Project not found: ${projectId}`);
@@ -579,6 +606,7 @@ export function useDataApi() {
     getCategories,
     getZones,
     createProject,
+    createProjectWithUnits,
     createUnit,
     updateUnit,
     setProjectUnitDates,
@@ -592,6 +620,7 @@ export function useDataApi() {
     createCrew,
     upsertCrews,
     createProject,
+    createProjectWithUnits,
     createTicket,
     createUnit,
     updateUnit,

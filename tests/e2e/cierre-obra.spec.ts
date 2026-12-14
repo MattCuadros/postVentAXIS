@@ -11,7 +11,7 @@ const REGISTER = [
 
 const PLANOS_LINK = "https://drive.google.com/drive/folders/0B1xYzAbCdEfGhPlanos?usp=drive_link";
 
-test("el administrador de obra carga documentos de cierre y el superadministrador los revisa e importa los subcontratos", async ({ page, context }) => {
+test("el administrador de obra carga documentos de cierre y el Coordinador los revisa e importa los subcontratos", async ({ page, context }) => {
   await loginAs(context, "u-admin-obra", "ADMIN_OBRA");
   await page.goto("/admin-obra/cierre");
   await expect(page.getByRole("heading", { name: "Cierre de obra" })).toBeVisible();

@@ -10,14 +10,9 @@ import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { useDataContext } from "@/data/store-context";
 import { unitLabel } from "@/lib/format";
-import type { Role, User } from "@/types/domain";
+import { ROLE_HOME } from "@/lib/role-home";
+import type { User } from "@/types/domain";
 
-const ROLE_HOME: Record<Role, string> = {
-  PROPIETARIO: "/propietario",
-  ENCARGADO: "/encargado",
-  ADMIN: "/admin",
-  ADMIN_OBRA: "/admin-obra",
-};
 
 /** Encabezado común a los tres roles: logo, nombre de la app y menú de usuario. */
 export function RoleHeader() {
@@ -86,8 +81,9 @@ export function RoleHeader() {
   }
 
   function subtitle(current: User): string {
-    // El superadministrador también es encargado zonal de todas las zonas (puede hacer lo mismo).
-    if (current.role === "ADMIN") return "Superadministrador · Jefe PostVenta de todas las zonas";
+    // El Coordinador también es encargado zonal de todas las zonas (puede hacer lo mismo).
+    if (current.role === "ADMIN") return "Coordinador · Jefe PostVenta de todas las zonas";
+    if (current.role === "GERENTE") return "Gerente · todas las zonas (solo lectura)";
     if (current.role === "ADMIN_OBRA") {
       const names = state.projects.filter((project) => current.projectIds.includes(project.id)).map((project) => project.name);
       return ["Administrador de obra", ...names].join(" · ");

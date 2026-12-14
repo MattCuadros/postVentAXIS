@@ -70,6 +70,7 @@ export default function UsuariosPage() {
 
   function detail(user: User): string {
     if (user.role === "ADMIN") return "Jefe PostVenta de todas las zonas";
+    if (user.role === "GERENTE") return "Todas las zonas (solo lectura)";
     if (user.role === "ADMIN_OBRA") {
       return projects?.filter((project) => user.projectIds.includes(project.id)).map((project) => project.name).join(", ") || "Sin obras";
     }

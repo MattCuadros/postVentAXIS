@@ -92,7 +92,7 @@ function ProgressBar({ percent, label }: { percent: number; label: string }) {
   );
 }
 
-/** Resumen de avance por obra (y, para el superadministrador, la lista de documentos que se piden). */
+/** Resumen de avance por obra (y, para el Coordinador, la lista de documentos que se piden). */
 export function ClosingOverview({ basePath }: { basePath: string }) {
   const { user } = useSession();
   const api = useDataApi();
@@ -113,7 +113,7 @@ export function ClosingOverview({ basePath }: { basePath: string }) {
         subtitle={
           <p>
             Documentos de calidad que el equipo de obra entrega al cierre y que Postventa necesita para atender garantías.
-            {user.role === "ADMIN_OBRA" ? " Cárgalos en cada obra; el superadministrador los revisa." : user.role === "ENCARGADO" ? " Consulta y descarga lo cargado en las obras de tus zonas." : " El administrador de obra los carga; tú los apruebas u observas."}
+            {user.role === "ADMIN_OBRA" ? " Cárgalos en cada obra; el Coordinador los revisa." : user.role === "ENCARGADO" ? " Consulta y descarga lo cargado en las obras de tus zonas." : " El administrador de obra los carga; tú los apruebas u observas."}
           </p>
         }
       />

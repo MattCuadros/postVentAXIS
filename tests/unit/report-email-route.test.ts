@@ -14,7 +14,7 @@ function request(to: string[]) { return new Request("http://localhost/api/report
 
 describe("POST /api/reports/email", () => {
   afterEach(() => { process.env = { ...originalEnv }; mocks.cookieValues.clear(); mocks.sendMail.mockReset(); mocks.authUser = null; mocks.profile = null; });
-  it("acepta la sesión real de un superadministrador del directorio (no solo usuarios de ejemplo)", async () => {
+  it("acepta la sesión real de un Coordinador del directorio (no solo usuarios de ejemplo)", async () => {
     mocks.authUser = { id: "auth-1" };
     mocks.profile = { id: "real-admin", name: "Matías", email: "admin@axisdc.cl", phone: "", role: "ADMIN", zone_ids: [], project_ids: [], active: true };
     Object.assign(process.env, { REPORT_SMTP_HOST: "smtp.test", REPORT_SMTP_USER: "user", REPORT_SMTP_PASS: "pass", REPORT_FROM: "PostventAXIS <postventa@axisdc.cl>", REPORT_ALLOWED_DOMAINS: "axisdc.cl" });

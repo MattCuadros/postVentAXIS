@@ -20,7 +20,7 @@ export async function signInWithGoogle(): Promise<boolean> {
     provider: "google",
     options: {
       redirectTo: `${window.location.origin}/auth/callback`,
-      // Cualquier cuenta de Google: quién entra lo decide el directorio (alta del superadministrador).
+      // Cualquier cuenta de Google: quién entra lo decide el directorio (alta del Coordinador).
       queryParams: { prompt: "select_account" },
     },
   });

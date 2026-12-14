@@ -11,7 +11,7 @@ import { normalizePhone } from "@/lib/phone";
 
 /**
  * Solicitudes de acceso para el encargado zonal: puede darlas de alta solo como Propietario (lo
- * exige también `sync_entities`). Otro perfil, o rechazar, queda para el superadministrador.
+ * exige también `sync_entities`). Otro perfil, o rechazar, queda para el Coordinador.
  */
 export default function SolicitudesEncargadoPage() {
   const api = useDataApi();
@@ -30,7 +30,7 @@ export default function SolicitudesEncargadoPage() {
       const users = await api.getUsers();
       const existing = users.find((user) => user.email.toLowerCase() === request.email.toLowerCase());
       if (existing && existing.role !== "PROPIETARIO") {
-        setNotice({ tone: "danger", text: `${request.email} ya existe con otro perfil. Pídele al superadministrador que revise la solicitud.` });
+        setNotice({ tone: "danger", text: `${request.email} ya existe con otro perfil. Pídele al Coordinador que revise la solicitud.` });
         return;
       }
       if (existing) {
@@ -51,7 +51,7 @@ export default function SolicitudesEncargadoPage() {
       setNotice({
         tone: "success",
         text: result.ok && result.emailed
-          ? `Dimos de alta a ${name} como Propietario y le avisamos por correo. Ahora asígnale su unidad desde el requerimiento o pídeselo al superadministrador.`
+          ? `Dimos de alta a ${name} como Propietario y le avisamos por correo. Ahora asígnale su unidad desde el requerimiento o pídeselo al Coordinador.`
           : `Dimos de alta a ${name} como Propietario. No pudimos enviarle el aviso por correo: avísale tú que ya puede ingresar.`,
       });
     } catch (error) {
@@ -72,7 +72,7 @@ export default function SolicitudesEncargadoPage() {
             onApprove={approve}
             canReject={false}
             approveLabel="Dar de alta como Propietario"
-            description="Puedes darlas de alta como Propietario. Para otro perfil, o para rechazar una solicitud, avísale al superadministrador."
+            description="Puedes darlas de alta como Propietario. Para otro perfil, o para rechazar una solicitud, avísale al Coordinador."
           />
           <p className="mt-6 text-sm text-ink-secondary">Cuando no hay solicitudes pendientes, esta lista queda vacía.</p>
         </>

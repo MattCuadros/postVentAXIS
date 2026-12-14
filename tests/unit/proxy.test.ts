@@ -105,7 +105,7 @@ describe("registerSchema y passwordPairSchema", () => {
   });
 });
 
-describe("superadministrador: ver como otro perfil", () => {
+describe("Coordinador: ver como otro perfil", () => {
   it("puede entrar a las secciones de los demás perfiles; los demás no", () => {
     for (const path of ["/encargado", "/encargado/tickets/t-1", "/admin-obra", "/propietario", "/propietario/nuevo"]) {
       expect(decideRoute(path, "u-admin", "ADMIN", false)).toEqual(NEXT);

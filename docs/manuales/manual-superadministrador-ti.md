@@ -1,4 +1,4 @@
-# Manual de superadministrador TI
+# Manual técnico del Coordinador y TI
 
 ## PostventAXIS · Arquitectura, operación y backlog
 
@@ -53,12 +53,12 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | POST /api/reports/email | Envía el informe por SMTP (valida perfil, dominios, adjunto y frecuencia). |
 | POST /api/geocode | Dirección a coordenadas (Nominatim, 1 solicitud por segundo). |
 | POST /api/resolve-maps-link | Resuelve enlaces cortos de Google Maps (solo hosts permitidos). |
-| POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo superadministrador). |
+| POST /api/access/approve | Cierra una solicitud de acceso aprobada y avisa por correo a la persona (solo Coordinador). |
 | /solicitud | Solicitud de acceso: teléfono y código enviado al correo. |
 | /registro | Crear cuenta con correo y contraseña (Supabase Auth); el enlace de confirmación lleva a la solicitud de acceso. |
 | /restablecer | Recuperar la contraseña con un enlace al correo. |
 | /encargado/solicitudes | El Jefe PostVenta da de alta solicitudes como propietario. |
-| /admin/nuevo-requerimiento, /admin/calendario, /admin/documentos, /admin/indicadores-obra | Fase 3: el superadministrador hace lo de los demás perfiles (y es Jefe PostVenta de todas las zonas) desde su sección. |
+| /admin/nuevo-requerimiento, /admin/calendario, /admin/documentos, /admin/indicadores-obra | Fase 3: el Coordinador hace lo de los demás perfiles (y es Jefe PostVenta de todas las zonas) desde su sección. |
 | /perfil | Mi perfil: datos, foto de perfil y cambio de teléfono con código al correo (todos los perfiles). |
 | GET /api/verification/config | Indica si la verificación por código está disponible. |
 | POST /api/verification/start y /confirm | Envían y confirman el código (solicitud o cambio de teléfono). |
@@ -87,12 +87,13 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0011_google_cualquier_dominio | El ingreso y la solicitud con Google aceptan cualquier dominio. |
 | 0012_registro_con_contrasena | verified_identity(): Google o correo y contraseña confirmado; el Jefe PostVenta también lista y cierra solicitudes. |
 | 0013_foto_de_perfil | users.avatar_url, update_my_avatar() y políticas de Storage para avatars/<uid>.jpg. |
-| 0016_representante_obra | Tabla project_representatives (contacto del edificio o comunidad), visible solo para superadministrador y Jefe PostVenta de la zona; load_state y sync_entities lo leen y guardan. |
-| 0017_cierre_de_obra | Checklist de cierre: closing_items (lista base de 8 documentos), closing_documents y closing_not_applicable; funciones closing_add_document, closing_review_document, closing_delete_document, closing_set_not_applicable y closing_save_item; archivos en Storage cierre/<obra>/<id> (carga el administrador de obra de esa obra o el superadministrador; leen además los Jefes PostVenta de la zona). work_crews suma rut, specialty, email y la evaluación final (fecha, nota, categoría, recomienda), que load_state y sync_entities leen y guardan. |
+| 0016_representante_obra | Tabla project_representatives (contacto del edificio o comunidad), visible solo para Coordinador y Jefe PostVenta de la zona; load_state y sync_entities lo leen y guardan. |
+| 0017_cierre_de_obra | Checklist de cierre: closing_items (lista base de 8 documentos), closing_documents y closing_not_applicable; funciones closing_add_document, closing_review_document, closing_delete_document, closing_set_not_applicable y closing_save_item; archivos en Storage cierre/<obra>/<id> (carga el administrador de obra de esa obra o el Coordinador; leen además los Jefes PostVenta de la zona). work_crews suma rut, specialty, email y la evaluación final (fecha, nota, categoría, recomienda), que load_state y sync_entities leen y guardan. |
 | 0018_comite_toda_la_obra | has_access_to_unit(): el administrador del recinto o presidente del comité (ADMIN_COMITE) asignado en una unidad accede a todas las unidades de esa obra (lectura RLS y escritura de sync_entities). |
 | 0019_espacios_comunes | Tipo de unidad ESPACIO_COMUN: sin propietario (restricción), solo responsables ADMIN_COMITE (trigger) y has_access_to_unit() lo abre solo al administrador del recinto o comité de la obra. |
 | 0020_cierre_enlaces_drive | closing_documents.link_url (solo https://drive.google.com o docs.google.com), file_path opcional (archivo o enlace, nunca ambos) y closing_add_link(): los documentos de cierre quedan en el Google Drive de Axis y Supabase guarda solo el enlace. |
-| 0015_encargado_solo_aprueba | El Jefe PostVenta puede aprobar solicitudes (como propietario); rechazar queda solo para el superadministrador. |
+| 0021_perfil_gerente | Perfil GERENTE (valor nuevo de app_role, en su propia transacción): lee lo mismo que el Coordinador en obras, unidades, requerimientos, responsables, usuarios y equipos (políticas RLS); no lee representante ni cierre de obra. sync_entities lo rechaza (solo lectura). El ADMIN pasa a llamarse Coordinador solo en pantalla. |
+| 0015_encargado_solo_aprueba | El Jefe PostVenta puede aprobar solicitudes (como propietario); rechazar queda solo para el Coordinador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |
 | 0006_datos_reales | Categorías de falla, load_state() (lectura filtrada por RLS), sync_entities() (escritura validada por perfil en una transacción) y bucket privado "postventa" para fotos y documentos. Es la base de la fase 1, que la app ya usa. |
@@ -103,10 +104,11 @@ Los archivos de 0005 y 0006 están en supabase/migrations. Cualquier cambio de e
 
 | Perfil | Lee | Escribe (sync_entities) |
 |---|---|---|
-| Superadministrador | Todo | Todo; no puede quitarse su propio perfil ni desactivarse. |
+| Coordinador | Todo | Todo; no puede quitarse su propio perfil ni desactivarse. |
 | Jefe PostVenta | Obras, unidades, equipos y requerimientos de sus zonas; propietarios vinculados | Unidades, equipos, requerimientos, historial y responsables de sus zonas; solo registra propietarios. No crea obras. |
 | Propietario | Sus unidades y requerimientos | Ingresar requerimientos de sus unidades y dar o rechazar la conformidad. |
 | Administrador de obra | Sus obras, sin datos personales | Nada (solo lectura). |
+| Gerente | Todas las zonas: obras, unidades, requerimientos, responsables, usuarios y equipos (no representante ni cierre) | Nada (solo lectura). |
 
 Las claves públicas (URL y clave publicable) están en src/lib/supabase/config.ts. La clave service role **nunca** va en el repositorio ni en variables NEXT_PUBLIC_.
 
@@ -150,7 +152,7 @@ Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que 
 
 ## Dar acceso a una persona de Axis
 
-1. Ingresar con Google como superadministrador.
+1. Ingresar con Google como Coordinador.
 2. Usuarios, luego Nuevo usuario, con su correo @axisdc.cl y su perfil.
 3. La persona entra con **Continuar con Google**.
 
@@ -162,9 +164,9 @@ La confirmación de cuentas nuevas y la recuperación de contraseña las envía 
 
 Configurar en Vercel las variables REPORT_SMTP_* (envío de correos) y SUPABASE_SERVICE_ROLE_KEY, y volver a desplegar. Desde ese momento, las solicitudes y los cambios de teléfono se confirman con un código de 6 dígitos enviado al correo. Mientras no esté configurado, nadie puede cambiar su teléfono desde Mi perfil (prevención: no existe un cambio sin código). El código confirma el correo; el teléfono queda confirmado por la persona, pero no se valida por SMS.
 
-## Nombrar otro superadministrador
+## Nombrar otro Coordinador
 
-Desde Usuarios, editar a la persona y cambiar su perfil a Superadministrador. Si no hay ningún superadministrador con acceso, hacerlo en Supabase: update public.users set role = 'ADMIN' where lower(email) = 'persona@axisdc.cl';
+Desde Usuarios, editar a la persona y cambiar su perfil a Coordinador. Si no hay ningún Coordinador con acceso, hacerlo en Supabase: update public.users set role = 'ADMIN' where lower(email) = 'persona@axisdc.cl';
 
 ## Proyecto Supabase pausado
 
@@ -183,8 +185,8 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 | # | Ítem | Estado | Prioridad |
 |---|---|---|---|
 | 1 | Fase 1: datos reales en Supabase (requerimientos, obras, unidades, equipos, historial, fotos y documentos compartidos entre usuarios). | Lista (diciembre 2026) | Alta |
-| 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el superadministrador (o el Jefe PostVenta, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
-| 3 | Fase 3: el superadministrador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
+| 2 | Fase 2: solicitud de alta desde /login con Google o con correo y contraseña; queda pendiente hasta que el Coordinador (o el Jefe PostVenta, por definir) le asigna perfil. | Pendiente de definiciones | Alta |
+| 3 | Fase 3: el Coordinador puede hacer todas las funciones de los otros perfiles (bandeja, calendario, carga de documentos, visitas e ingreso a nombre de un propietario). | Pendiente | Alta |
 | 4 | Ingreso con correo y contraseña (src/data/auth.ts responde "no disponible"). | Parte de la fase 2 | Alta |
 | 4b | Validar el teléfono por SMS (requiere un proveedor, por ejemplo Twilio). Hoy el código llega al correo. | Por decidir | Media |
 | 5 | Eliminar el usuario temporal de prueba zz-prueba-temporal-claude@axisdc.cl (auth.users y public.users). | Pendiente de confirmación en Supabase | Alta |
@@ -198,7 +200,7 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 
 - ¿El Jefe PostVenta puede aprobar cualquier perfil o solo propietarios de su zona?
 - ¿El ingreso con Google sigue limitado a @axisdc.cl y los propietarios usan correo y contraseña?
-- ¿El superadministrador ingresa requerimientos a nombre de un propietario?
+- ¿El Coordinador ingresa requerimientos a nombre de un propietario?
 
 # 9. Seguridad
 

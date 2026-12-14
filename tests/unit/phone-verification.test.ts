@@ -40,7 +40,7 @@ describe("códigos de verificación", () => {
     expect(mail.paragraphs.join(" ")).toContain("Vence en 10 minutos");
   });
 
-  it("el aviso al superadministrador incluye el teléfono y si se verificó", () => {
+  it("el aviso al Coordinador incluye el teléfono y si se verificó", () => {
     const verified = accessRequestMail("Carla", "c@axisdc.cl", "https://x", { number: "+56 9 1234 5678", verified: true });
     expect(verified.paragraphs.join(" ")).toContain("Teléfono: +56 9 1234 5678 (correo y teléfono confirmados con código)");
     const unverified = accessRequestMail("Carla", "c@axisdc.cl", "https://x", { number: "+56 9 1234 5678", verified: false });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectTemplateImporter } from "@/components/admin/project-template-importer";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -25,6 +26,7 @@ export default function ObrasPage() {
   const { data: units } = useQuery(api.getUnits);
   const { data: tickets } = useQuery(api.getTickets);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState("");
 
@@ -44,7 +46,7 @@ export default function ObrasPage() {
       <PageHeader
         title="Obras y unidades"
         subtitle="Obras de edificación con su ubicación, y las viviendas de cada una."
-        actions={<Button onClick={() => setCreating(true)}>Nueva obra</Button>}
+        actions={<><Button variant="secondary" onClick={() => setImporting(true)}>Cargar obra desde plantilla</Button><Button onClick={() => setCreating(true)}>Nueva obra</Button></>}
       />
 
       <div className="mt-5 max-w-sm"><Select label="Tipo de obra" name="project-type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">Todos los tipos</option>{PROJECT_TYPES.map((type) => <option key={type} value={type}>{PROJECT_TYPE_LABEL[type]}</option>)}</Select></div>
@@ -76,6 +78,18 @@ export default function ObrasPage() {
           ))}
         </ul>
       )}
+
+      <Dialog open={importing} title="Cargar obra desde plantilla" onClose={() => setImporting(false)}>
+        {importing && (
+          <ProjectTemplateImporter
+            onCancel={() => setImporting(false)}
+            onDone={({ project, units, skipped, newOwners }) => {
+              setImporting(false);
+              setNotice(`Obra "${project.name}" creada con ${units} ${units === 1 ? "unidad" : "unidades"}${newOwners > 0 ? ` y ${newOwners} ${newOwners === 1 ? "propietario nuevo" : "propietarios nuevos"}` : ""}.${skipped > 0 ? ` ${skipped} ${skipped === 1 ? "fila con errores quedó" : "filas con errores quedaron"} fuera: agrégalas desde la obra.` : ""}`);
+            }}
+          />
+        )}
+      </Dialog>
 
       <Dialog open={creating} title="Nueva obra" onClose={() => setCreating(false)}>
         {creating && (

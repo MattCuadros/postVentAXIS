@@ -4,7 +4,7 @@ import { accessApprovedMail, accessNotifyEmails, accessRequestMail, isMailConfig
 afterEach(() => vi.unstubAllEnvs());
 
 describe("correos de solicitudes de acceso", () => {
-  it("avisa al superadministrador quién quiere conectarse, con enlace a Usuarios", () => {
+  it("avisa al Coordinador quién quiere conectarse, con enlace a Usuarios", () => {
     const mail = accessRequestMail("Carla Plaza", "cplaza@axisdc.cl", "https://post-vent-axis.vercel.app");
     expect(mail.to).toEqual(["mcuadros@axisdc.cl"]);
     expect(mail.subject).toContain("cplaza@axisdc.cl");

@@ -23,13 +23,13 @@ function newResponsible(overrides: Partial<UnitResponsible> = {}): UnitResponsib
   };
 }
 
-describe("CREATE_RESPONSIBLE: solo superadministrador y encargado de la zona, incluso llamando el reducer directo", () => {
+describe("CREATE_RESPONSIBLE: solo Coordinador y encargado de la zona, incluso llamando el reducer directo", () => {
   it("el encargado de la zona de la unidad puede agregar", () => {
     const next = reducer(state, { type: "CREATE_RESPONSIBLE", responsible: newResponsible(), actingUserId: encargadoCentro.id });
     expect(next.unitResponsibles.some((item) => item.id === "ur-test")).toBe(true);
   });
 
-  it("el superadministrador puede agregar", () => {
+  it("el Coordinador puede agregar", () => {
     const next = reducer(state, { type: "CREATE_RESPONSIBLE", responsible: newResponsible(), actingUserId: admin.id });
     expect(next.unitResponsibles.some((item) => item.id === "ur-test")).toBe(true);
   });
@@ -46,7 +46,7 @@ describe("CREATE_RESPONSIBLE: solo superadministrador y encargado de la zona, in
 describe("UPDATE_RESPONSIBLE / DELETE_RESPONSIBLE: misma restricción", () => {
   const withResponsible = reducer(state, { type: "CREATE_RESPONSIBLE", responsible: newResponsible(), actingUserId: encargadoCentro.id });
 
-  it("actualizar: rechaza a quien no es superadministrador ni encargado de la zona", () => {
+  it("actualizar: rechaza a quien no es Coordinador ni encargado de la zona", () => {
     expect(() =>
       reducer(withResponsible, { type: "UPDATE_RESPONSIBLE", responsibleId: "ur-test", changes: { canSignConformity: false }, actingUserId: encargadoOtraZona.id }),
     ).toThrow();

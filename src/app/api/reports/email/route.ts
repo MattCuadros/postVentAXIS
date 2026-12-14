@@ -15,20 +15,20 @@ const sendsByUser = new Map<string, number[]>();
 /**
  * Quién envía: con sesión real, el perfil del directorio validado por Supabase (`session_profile`);
  * sin ella y solo en modo pruebas, un usuario de ejemplo de la cookie simulada. Solo encargado o
- * superadministrador activos.
+ * Coordinador activos.
  */
 async function reportSender(): Promise<{ id: string; email: string } | null> {
   const { supabase, user } = await routeSession();
   if (user) {
     const { data, error } = await supabase.rpc("session_profile");
     const profile = error ? null : readProfile(data);
-    return profile && profile.active && (profile.role === "ENCARGADO" || profile.role === "ADMIN") ? { id: profile.id, email: profile.email } : null;
+    return profile && profile.active && (profile.role === "ENCARGADO" || profile.role === "ADMIN" || profile.role === "GERENTE") ? { id: profile.id, email: profile.email } : null;
   }
   if (!isTestMode()) return null;
   const cookieStore = await cookies();
   const userId = cookieStore.get("pv_user_id")?.value;
   const role = cookieStore.get("pv_role")?.value;
-  const example = users.find((item) => item.id === userId && item.active && item.role === role && (role === "ENCARGADO" || role === "ADMIN"));
+  const example = users.find((item) => item.id === userId && item.active && item.role === role && (role === "ENCARGADO" || role === "ADMIN" || role === "GERENTE"));
   return example ? { id: example.id, email: example.email } : null;
 }
 

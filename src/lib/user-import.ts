@@ -2,12 +2,13 @@ import { fieldErrors, userSchema } from "@/lib/schemas";
 import { normalize, pick, type SheetRow } from "@/lib/sheet";
 import type { Project, Role, Zone } from "@/types/domain";
 
-/** Nombre visible del rol. Único lugar donde cambiar "Superadministrador" si vuelve a pedirse. */
+/** Nombre visible del rol. Único lugar donde cambiar "Coordinador" si vuelve a pedirse. */
 export const ROLE_LABEL: Record<Role, string> = {
   PROPIETARIO: "Propietario",
   ENCARGADO: "Jefe PostVenta",
   ADMIN_OBRA: "Administrador de obra",
-  ADMIN: "Superadministrador",
+  ADMIN: "Coordinador",
+  GERENTE: "Gerente",
 };
 
 /** Plural para los filtros por rol ("Jefes PostVenta", "Administradores de obra"). */
@@ -15,7 +16,8 @@ export const ROLE_LABEL_PLURAL: Record<Role, string> = {
   PROPIETARIO: "Propietarios",
   ENCARGADO: "Jefes PostVenta",
   ADMIN_OBRA: "Administradores de obra",
-  ADMIN: "Superadministradores",
+  ADMIN: "Coordinadores",
+  GERENTE: "Gerentes",
 };
 
 /** Columnas de la plantilla, en orden. */
@@ -47,13 +49,15 @@ export interface ImportRow {
   errors: string[];
 }
 
-function parseRole(text: string): Role | null {
+export function parseRole(text: string): Role | null {
   const value = normalize(text);
   if (value.startsWith("propietari")) return "PROPIETARIO";
   // "Encargado" es el nombre anterior del perfil: se sigue aceptando en planillas antiguas.
   if (value.startsWith("jefe") || value.startsWith("encargad")) return "ENCARGADO";
   if (/^admin(istrador)?s+des+obra|^admins*obra/.test(value)) return "ADMIN_OBRA";
-  if (value.startsWith("admin") || value.startsWith("superadmin")) return "ADMIN";
+  if (value.startsWith("gerent")) return "GERENTE";
+  // "Superadministrador" es el nombre anterior del Coordinador: se sigue aceptando.
+  if (value.startsWith("coordinador") || value.startsWith("admin") || value.startsWith("superadmin")) return "ADMIN";
   return null;
 }
 

@@ -108,6 +108,8 @@ export type DataAction =
       historyId: string;
     }
   | { type: "CREATE_PROJECT"; project: Project }
+  /** Obra completa desde la plantilla: la obra, sus propietarios nuevos y sus unidades, de una vez. */
+  | { type: "CREATE_PROJECT_WITH_UNITS"; project: Project; users: User[]; units: Unit[] }
   | { type: "CREATE_UNIT"; unit: Unit }
   | { type: "UPDATE_UNIT"; unitId: string; changes: Partial<Omit<Unit, "id">> }
   | { type: "SET_PROJECT_REPRESENTATIVE"; projectId: string; representative: ProjectRepresentative | null }
@@ -283,6 +285,13 @@ export function reducer(state: DataState, action: DataAction): DataState {
 
     case "CREATE_PROJECT":
       return { ...state, projects: [...state.projects, action.project] };
+    case "CREATE_PROJECT_WITH_UNITS":
+      return {
+        ...state,
+        projects: [...state.projects, action.project],
+        users: [...state.users, ...action.users],
+        units: [...state.units, ...action.units.map(withoutCommonAreaOwner)],
+      };
     case "CREATE_UNIT":
       return { ...state, units: [...state.units, withoutCommonAreaOwner(action.unit)] };
     case "SET_PROJECT_REPRESENTATIVE":

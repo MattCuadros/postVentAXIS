@@ -32,7 +32,7 @@ export function decideRoute(pathname: string, userId: string | undefined, role: 
   if (pathname === "/perfil") return { action: "next" };
   const roleHome = ROLE_HOME[role];
   const inSection = (home: string) => pathname === home || pathname.startsWith(`${home}/`);
-  // El superadministrador puede navegar en la sección de cualquier perfil (selector "Ver como").
+  // El Coordinador puede navegar en la sección de cualquier perfil (selector "Ver como").
   const isRoleRoute = role === "ADMIN" ? Object.values(ROLE_HOME).some(inSection) : inSection(roleHome);
   if (pathname === "/" || pathname === "/login" || pathname === "/pruebas" || !isRoleRoute) {
     return { action: "redirect", to: roleHome };

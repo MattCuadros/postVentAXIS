@@ -92,7 +92,7 @@ describe("capacityOf / actorCapacityFor", () => {
 });
 
 describe("canManageResponsibles", () => {
-  it("el superadministrador siempre puede", () => {
+  it("el Coordinador siempre puede", () => {
     expect(canManageResponsibles(admin, unitWithOwner, [project])).toBe(true);
   });
 
