@@ -10,12 +10,15 @@ describe("project type rules", () => {
     expect(allowedUnitTypes("INSTITUCIONAL")).toEqual(["RECINTO", "ESPACIO_COMUN"]);
     expect(allowedUnitTypes("INDUSTRIAL")).toEqual(["RECINTO", "ESPACIO_COMUN"]);
     expect(allowedUnitTypes("URBANIZACION")).toEqual(["SECTOR", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("HABITACIONAL_MIXTO")).toEqual(["CASA", "DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("OTRO")).toEqual(["RECINTO", "CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "SECTOR", "ESPACIO_COMUN"]);
   });
 
   it("defines owner-facing role labels and unit fields", () => {
     expect(ownerLabel("HABITACIONAL_EXTENSION")).toBe("Propietario");
     expect(ownerLabel("HABITACIONAL_ALTURA")).toBe("Propietario");
-    for (const type of ["RETAIL", "INSTITUCIONAL", "URBANIZACION", "OFICINAS", "INDUSTRIAL"] as const) {
+    expect(ownerLabel("HABITACIONAL_MIXTO")).toBe("Propietario");
+    for (const type of ["RETAIL", "INSTITUCIONAL", "URBANIZACION", "OFICINAS", "INDUSTRIAL", "OTRO"] as const) {
       expect(ownerLabel(type)).toBe("Administrador");
     }
     expect(unitFields("CASA")).toEqual({ tower: false, floor: false, number: true, freeText: false });

@@ -40,8 +40,8 @@ describe("plantilla de obra nueva", () => {
     expect(unidades.filter((row) => String(row.Tipo ?? "") !== "")).toEqual([]);
     const listas = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets.Listas, { header: 1, defval: "" });
     const types = listas.slice(1).map((row) => String(row[0])).filter(Boolean);
-    const supported = types.filter((type) => parseProjectType(type) !== null);
-    expect(supported).toHaveLength(7);
+    expect(types).toHaveLength(9);
+    expect(types.filter((type) => parseProjectType(type) === null)).toEqual([]);
   });
 
   it("acepta los tipos y zonas de las listas de la plantilla", () => {
@@ -49,9 +49,26 @@ describe("plantilla de obra nueva", () => {
     expect(parseProjectType("Habitacional en Altura (Edificios)")).toBe("HABITACIONAL_ALTURA");
     expect(parseProjectType("Institucional")).toBe("INSTITUCIONAL");
     expect(parseProjectType("HABITACIONAL_ALTURA")).toBe("HABITACIONAL_ALTURA");
+    expect(parseProjectType("Otro")).toBe("OTRO");
     const parsed = parseProjectSheet(sheet({ ...COMPLETE, "Tipo de obra": "Habitacional Mixto (Casas-Edificios-Locales Com)", Zona: "PostVenta Sur", "Cantidad Pisos": "4" }), zones, []);
-    expect(parsed.values.zoneId).toBe("z-sur");
-    expect(parsed.errors).toEqual(['El tipo de obra "Habitacional Mixto (Casas-Edificios-Locales Com)" todavía no existe en PostventAXIS. Elige otro tipo de la lista.']);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.values).toMatchObject({ type: "HABITACIONAL_MIXTO", zoneId: "z-sur" });
+  });
+
+  it("obra mixta: casas con dirección propia, departamentos por bloque y locales", () => {
+    const rows = validateUnitImport([
+      { Tipo: "Casa", "Número": "12", "Dirección": "Los Aromos 1450" },
+      { Tipo: "Departamento", Torre: "B", Piso: "3", "Número": "301", "Dirección": "No aplica" },
+      { Tipo: "Local", Piso: "1", "Número": "L2", "Dirección": "Av. Central 220, local 2" },
+      { Tipo: "Recinto", "Número": "Sala eléctrica" },
+    ], [], [], "HABITACIONAL_MIXTO", "Propietario");
+    expect(rows[0].unit).toMatchObject({ type: "CASA", number: "12", address: "Los Aromos 1450" });
+    expect(rows[1].unit).toMatchObject({ type: "DEPARTAMENTO", tower: "B", floor: 3 });
+    expect(rows[1].unit).not.toHaveProperty("address");
+    expect(rows[2].unit).toMatchObject({ type: "LOCAL", address: "Av. Central 220, local 2" });
+    expect(rows[3].errors[0]).toMatch(/no admite unidades de tipo Recinto/);
+    const otro = validateUnitImport([{ Tipo: "Recinto", "Número": "Sala eléctrica" }, { Tipo: "Sector", "Número": "Tramo 1" }], [], [], "OTRO", "Administrador");
+    expect(otro.map((row) => row.errors)).toEqual([[], []]);
   });
 
   it("recintos con el mismo nombre en pisos distintos no se toman como repetidos", () => {

@@ -21,7 +21,11 @@ export type TicketStatus =
   | "CERRADO"
   | "NO_PROCEDE";
 
-export type ProjectType = "HABITACIONAL_EXTENSION" | "HABITACIONAL_ALTURA" | "RETAIL" | "INSTITUCIONAL" | "URBANIZACION" | "OFICINAS" | "INDUSTRIAL";
+/**
+ * HABITACIONAL_MIXTO: conjunto con casas (dirección propia), edificios (bloque y depto.) y locales (migración 0022).
+ * OTRO: obra que no calza en los demás tipos; admite cualquier tipo de unidad o recinto.
+ */
+export type ProjectType = "HABITACIONAL_EXTENSION" | "HABITACIONAL_ALTURA" | "HABITACIONAL_MIXTO" | "RETAIL" | "INSTITUCIONAL" | "URBANIZACION" | "OFICINAS" | "INDUSTRIAL" | "OTRO";
 /** ESPACIO_COMUN: quincho, sala multiuso, piscina…; sin propietario, lo gestiona solo el comité (migración 0019). */
 export type UnitType = "CASA" | "DEPARTAMENTO" | "LOCAL" | "OFICINA" | "RECINTO" | "SECTOR" | "ESPACIO_COMUN";
 export type WorkCrewType = "INTERNO" | "SUBCONTRATO";
@@ -88,6 +92,8 @@ export interface Unit {
   provisionalDeliveryDate: string | null;
   municipalReceptionDate: string | null;
   deliveryDate: string | null;
+  /** Dirección propia (calle y número municipal) de casas y locales; opcional (migración 0022). */
+  address?: string | null;
 }
 
 export interface TicketCategory {

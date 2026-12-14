@@ -48,6 +48,8 @@ export const unitSchema = z
     provisionalDeliveryDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
     municipalReceptionDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
     deliveryDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
+    /** Dirección propia (casas y locales); "" = la de la obra. */
+    address: z.string().trim().max(200, "La dirección es muy larga (máximo 200 caracteres).").optional().default(""),
   })
   .superRefine((unit, context) => {
     if (unit.type === "ESPACIO_COMUN" && unit.ownerId !== "") {

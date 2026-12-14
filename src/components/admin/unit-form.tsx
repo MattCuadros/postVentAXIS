@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/select";
 import { useDataApi } from "@/data/api";
 import { useQuery } from "@/data/use-query";
 import { fieldErrors, unitDateWarnings, unitSchema } from "@/lib/schemas";
-import { allowedUnitTypes, UNIT_TYPE_LABEL, unitFields } from "@/lib/project-types";
+import { allowedUnitTypes, UNIT_TYPE_LABEL, unitFields, unitHasAddress } from "@/lib/project-types";
 import { ownerLabel } from "@/lib/project-types";
 import type { Unit, UnitType } from "@/types/domain";
 import { remoteSyncMessage } from "@/data/remote";
@@ -38,6 +38,7 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
     provisionalDeliveryDate: unit?.provisionalDeliveryDate ?? "",
     municipalReceptionDate: unit?.municipalReceptionDate ?? "",
     deliveryDate: unit?.deliveryDate ?? "",
+    address: unit?.address ?? "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -66,6 +67,7 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
       provisionalDeliveryDate: result.data.provisionalDeliveryDate || null,
       municipalReceptionDate: result.data.municipalReceptionDate || null,
       deliveryDate: result.data.deliveryDate || null,
+      address: unitHasAddress(result.data.type) ? result.data.address || null : null,
     };
     setSaving(true);
     try {
@@ -90,6 +92,12 @@ export function UnitForm({ projectId, unit, onCreated, onCancel }: UnitFormProps
         {unitFields(selectedType).floor && <Input label="Piso" name="unit-floor" inputMode="numeric" value={values.floor} error={errors.floor} onChange={(event) => set("floor", event.target.value)} />}
         <Input label={selectedType === "ESPACIO_COMUN" ? "Lugar específico" : unitFields(selectedType).freeText ? "Nombre" : "Número"} name="unit-number" placeholder={selectedType === "ESPACIO_COMUN" ? "Quincho junto a la piscina" : undefined} value={values.number} error={errors.number} onChange={(event) => set("number", event.target.value)} />
       </div>
+      {unitHasAddress(selectedType) && (
+        <div>
+          <Input label="Dirección propia" name="unit-address" placeholder="Los Aromos 1450" value={values.address} error={errors.address} onChange={(event) => set("address", event.target.value)} />
+          <p className="mt-1 text-xs text-ink-meta">Opcional. Calle y número municipal, si es distinta de la dirección de la obra.</p>
+        </div>
+      )}
       {selectedType === "ESPACIO_COMUN" ? (
         <p className="text-sm text-ink-secondary">Un espacio común no tiene {project ? ownerLabel(project.type).toLocaleLowerCase("es") : "propietario"}: lo gestiona solo el administrador del recinto o presidente del comité de la obra, que es quien ingresa y firma sus requerimientos. Torre y piso son opcionales.</p>
       ) : (<>

@@ -207,7 +207,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
 
           <Panel title={isCommonArea(unit) ? "Espacio común" : "Vivienda"}>
             <p className="text-sm font-bold text-ink">{unitLabel(unit)} · {project.name}</p>
-            <p className="text-sm text-ink-secondary">{project.address}, {project.commune}</p>
+            <p className="text-sm text-ink-secondary">{unit.address ? `${unit.address}, ${project.commune} (dirección propia)` : `${project.address}, ${project.commune}`}</p>
             {zone && <p className="text-sm text-ink-secondary">{zone.name}</p>}
             <div className="mt-2 space-y-1 text-xs">
               <p><span className="text-ink-secondary">Fecha Recepción Provisoria:</span> <span className={unit.provisionalDeliveryDate ? "text-ink" : "text-ink-meta"}>{unit.provisionalDeliveryDate ? formatLongDate(unit.provisionalDeliveryDate) : "Pendiente"}</span></p>

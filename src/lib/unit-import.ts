@@ -3,7 +3,7 @@ import { unitLabel } from "@/lib/format";
 import { fieldErrors, unitSchema } from "@/lib/schemas";
 import { normalize, parseSheetDate, pick, type SheetRow } from "@/lib/sheet";
 import type { Unit, UnitType, User } from "@/types/domain";
-import { allowedUnitTypes, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL } from "@/lib/project-types";
+import { allowedUnitTypes, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL, unitHasAddress } from "@/lib/project-types";
 import type { ProjectType } from "@/types/domain";
 
 /** Columnas de la plantilla de unidades, en orden. */
@@ -18,6 +18,7 @@ export const UNIT_TEMPLATE_HEADERS = [
   "Correo propietario",
   "Nombre propietario",
   "Teléfono propietario",
+  "Dirección",
 ] as const;
 
 export const UNIT_TEMPLATE_EXAMPLE = [
@@ -163,6 +164,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       const tower = pick(row, "Torre");
       const floor = pick(row, "Piso");
       const number = pick(row, "Número");
+      const address = pick(row, "Dirección") || pick(row, "Dirección (casas y locales)");
       const dateText = pick(row, "Fecha entrega a propietario") || pick(row, "Fecha entrega");
       const deliveryDate = parseSheetDate(dateText);
       const provisionalText = pick(row, "Fecha Recepción Provisoria");
@@ -188,6 +190,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
         deliveryDate: deliveryDate ?? null,
         provisionalDeliveryDate: provisionalDeliveryDate ?? null,
         municipalReceptionDate: municipalReceptionDate ?? null,
+        address: type !== null && unitHasAddress(type) ? address : "",
       });
       if (!parsed.success) {
         for (const [field, message] of Object.entries(fieldErrors(parsed.error))) {
@@ -207,6 +210,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
               deliveryDate,
               provisionalDeliveryDate,
               municipalReceptionDate,
+              ...(unitHasAddress(type) && address ? { address: address.slice(0, 200) } : {}),
             };
 
       const commonArea = type === "ESPACIO_COMUN";
