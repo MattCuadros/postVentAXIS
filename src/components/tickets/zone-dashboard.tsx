@@ -317,7 +317,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
             <p className="mb-4 mt-1 text-sm text-ink-secondary">
               {filters.period === "SEMANA" || filters.period === "DOS_SEMANAS" ? "Por día" : filters.period === "TODO" ? "Por mes" : "Por semana (desde el día indicado)"}
             </p>
-            <TrendChart data={stats.trend} />
+            <TrendChart data={stats.trend} series={stats.trendSeries} />
           </section>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
