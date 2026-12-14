@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Correos: un requerimiento por observación, con sus fotos",
-      "inicio": "2026-12-15T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-14T18:43:27.075Z",
+    "completadoEn": "2026-12-14T19:20:16.774Z",
     "novedades": [
-      "Obras por validar, perfil Supervisor, oficios e ingreso manual del Jefe PostVenta"
+      "Correos: un requerimiento por observación, con sus fotos"
     ]
   }
 }
