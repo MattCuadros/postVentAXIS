@@ -1,5 +1,12 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Perfil Gerente, Coordinador y obra nueva desde plantilla",
+      "inicio": "2026-12-15T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
     "completadoEn": "2026-12-12T11:29:14.599Z",
     "novedades": [
