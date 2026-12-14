@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "./helpers";
 
-test("el superadministrador agrega el representante de una obra", async ({ page, context }) => {
+test("el Coordinador agrega el representante de una obra", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin/obras/p-bosque");
   const card = page.getByRole("region", { name: "Representante de la obra" });

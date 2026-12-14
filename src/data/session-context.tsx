@@ -8,22 +8,22 @@ import type { Role, User } from "@/types/domain";
 /** Cookies de sesión simulada. El rol va aparte para que `src/proxy.ts` pueda rutear sin leer los datos locales. */
 export const USER_COOKIE = "pv_user_id";
 export const ROLE_COOKIE = "pv_role";
-/** Unidad elegida por el superadministrador para ver la app como su propietario. */
+/** Unidad elegida por el Coordinador para ver la app como su propietario. */
 export const VIEW_UNIT_COOKIE = "pv_vista_unidad";
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 interface SessionContextValue {
   /**
-   * Usuario con el que se muestra la app. Normalmente es quien ingresó; si el superadministrador
+   * Usuario con el que se muestra la app. Normalmente es quien ingresó; si el Coordinador
    * navega en la sección de otro perfil, es ese perfil (ver `viewAs`).
    */
   user: User | null;
   role: Role | null;
   /** Quien ingresó de verdad (para el encabezado, Mi perfil y salir). */
   realUser: User | null;
-  /** Perfil con el que el superadministrador está viendo la app, o null si es el suyo. */
+  /** Perfil con el que el Coordinador está viendo la app, o null si es el suyo. */
   viewAs: Exclude<Role, "ADMIN"> | null;
-  /** Quien actúa en cada cambio: siempre la persona real (el historial registra al superadministrador). */
+  /** Quien actúa en cada cambio: siempre la persona real (el historial registra al Coordinador). */
   actorId: string | null;
   /** Unidad elegida para ver la app como su propietario. */
   viewUnitId: string | null;
@@ -31,9 +31,10 @@ interface SessionContextValue {
   setUser: (userId: string | null) => void;
 }
 
-/** Perfil que corresponde a la sección (ruta) para el superadministrador. */
+/** Perfil que corresponde a la sección (ruta) para el Coordinador. */
 export function viewRoleForPath(pathname: string): Exclude<Role, "ADMIN"> | null {
   if (pathname === "/encargado" || pathname.startsWith("/encargado/")) return "ENCARGADO";
+  if (pathname === "/gerencia" || pathname.startsWith("/gerencia/")) return "GERENTE";
   if (pathname === "/admin-obra" || pathname.startsWith("/admin-obra/")) return "ADMIN_OBRA";
   if (pathname === "/propietario" || pathname.startsWith("/propietario/")) return "PROPIETARIO";
   return null;
@@ -85,12 +86,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const realUser = useMemo(() => state.users.find((item) => item.id === userId && item.active) ?? null, [state.users, userId]);
   const viewAs = realUser?.role === "ADMIN" ? viewRoleForPath(pathname ?? "") : null;
 
-  // El superadministrador en la sección de otro perfil: un usuario "como" ese perfil. Como
+  // El Coordinador en la sección de otro perfil: un usuario "como" ese perfil. Como
   // encargado, todas las zonas; como administrador de obra, todas las obras; como propietario,
-  // el titular de la unidad elegida (sus cambios igual se registran a nombre del superadministrador).
+  // el titular de la unidad elegida (sus cambios igual se registran a nombre del Coordinador).
   const user = useMemo(() => {
     if (!realUser || viewAs === null) return realUser;
     if (viewAs === "ENCARGADO") return { ...realUser, role: "ENCARGADO" as const, zoneIds: state.zones.map((zone) => zone.id) };
+    if (viewAs === "GERENTE") return { ...realUser, role: "GERENTE" as const, zoneIds: [], projectIds: [] };
     if (viewAs === "ADMIN_OBRA") return { ...realUser, role: "ADMIN_OBRA" as const, projectIds: state.projects.map((project) => project.id) };
     const unit = state.units.find((item) => item.id === viewUnitId);
     const owner = unit?.ownerId ? state.users.find((item) => item.id === unit.ownerId && item.active) : undefined;

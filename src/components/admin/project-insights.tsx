@@ -43,8 +43,8 @@ export function ProjectInsightsView() {
   const [period, setPeriod] = useState<Period>("TODO");
   const [includeExamples, setIncludeExamples] = useIncludeExamples();
 
-  // El superadministrador ve los indicadores de cualquier obra; el administrador de obra, solo las suyas.
-  const isAdmin = user?.role === "ADMIN";
+  // Coordinador y Gerente ven los indicadores de cualquier obra; el administrador de obra, solo las suyas.
+  const isAdmin = user?.role === "ADMIN" || user?.role === "GERENTE";
   const myProjects = useMemo(
     () => (projects ?? []).filter((project) => isAdmin || user?.projectIds.includes(project.id)),
     [projects, user, isAdmin],

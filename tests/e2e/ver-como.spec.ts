@@ -5,12 +5,12 @@ test.beforeEach(async ({ context }) => {
   await loginAs(context, "u-admin", "ADMIN");
 });
 
-test("el superadministrador navega como encargado zonal y vuelve", async ({ page }) => {
+test("el Coordinador navega como encargado zonal y vuelve", async ({ page }) => {
   await page.goto("/admin");
   await page.getByLabel("Ver como", { exact: true }).selectOption("ENCARGADO");
   await expect(page).toHaveURL(/\/encargado$/);
   await expect(page.getByRole("status").filter({ hasText: "Estás viendo PostventAXIS como Jefe PostVenta de todas las zonas" })).toBeVisible();
-  // Menú del encargado, no el del superadministrador.
+  // Menú del encargado, no el del Coordinador.
   const nav = page.getByRole("navigation", { name: "Navegación del encargado" });
   await expect(nav.getByRole("link", { name: "Solicitudes" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
@@ -19,16 +19,16 @@ test("el superadministrador navega como encargado zonal y vuelve", async ({ page
   await expect(page.getByText(/^[A-Z]{2,4}-\d{4}-S$/).filter({ visible: true }).first()).toBeVisible();
   // El encabezado sigue mostrando a quien ingresó.
   await expect(page.getByRole("banner").getByText("Carolina Fuentes").first()).toBeVisible();
-  await page.getByRole("link", { name: "Volver a superadministrador" }).click();
+  await page.getByRole("link", { name: "Volver a Coordinación" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByLabel("Ver como", { exact: true })).toHaveValue("ADMIN");
 });
 
-test("como encargado, una acción queda registrada a nombre del superadministrador", async ({ page }) => {
+test("como encargado, una acción queda registrada a nombre del Coordinador", async ({ page }) => {
   await page.goto("/encargado/tickets/t-1");
   await expect(page.getByLabel("Ver como", { exact: true })).toHaveValue("ENCARGADO");
   await page.getByRole("button", { name: "Iniciar trabajo" }).click();
-  // El historial del requerimiento muestra a la superadministradora como quien actuó.
+  // El historial del requerimiento muestra a la Coordinadora como quien actuó.
   await expect(page.getByRole("main").getByText(/Carolina Fuentes/).first()).toBeVisible();
 });
 

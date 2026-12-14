@@ -35,6 +35,7 @@ export const users: User[] = [
   { id: "u-prop-4", name: "Camila Reyes", email: "creyes@correo.cl", phone: "+56 9 5757 5757", role: "PROPIETARIO", zoneIds: [], projectIds: [], active: true },
   { id: "u-admin-obra", name: "Gonzalo Ibáñez", email: "gibanez@demo.cl", phone: "+56 9 4545 4545", role: "ADMIN_OBRA", zoneIds: [], projectIds: ["p-mirador"], active: true },
   { id: "u-enc-austral", name: "Viviana Hernández", email: "vhernandez@demo.cl", phone: "+56 9 3434 3434", role: "ENCARGADO", zoneIds: ["z-austral"], projectIds: [], active: true },
+  { id: "u-gerente", name: "Javiera Morales", email: "jmorales@demo.cl", phone: "+56 9 7171 7171", role: "GERENTE", zoneIds: [], projectIds: [], active: true },
   { id: "u-prop-5", name: "Ignacio Vera", email: "ivera@correo.cl", phone: "+56 9 6161 6161", role: "PROPIETARIO", zoneIds: [], projectIds: [], active: true },
   { id: "u-prop-6", name: "Paula Contreras", email: "pcontreras@correo.cl", phone: "+56 9 6262 6262", role: "PROPIETARIO", zoneIds: [], projectIds: [], active: true },
   { id: "u-prop-7", name: "Martín Olivares", email: "molivares@correo.cl", phone: "+56 9 6363 6363", role: "PROPIETARIO", zoneIds: [], projectIds: [], active: true },

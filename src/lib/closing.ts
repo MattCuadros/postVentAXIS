@@ -141,7 +141,7 @@ export function closingItemAcceptsFile(itemId: string): boolean {
   return CLOSING_FILE_UPLOADS_ENABLED || itemId === SUBCONTRACT_REGISTER_ITEM;
 }
 
-/** Lista base (igual a la semilla de la migración 0017). El superadministrador la ajusta. */
+/** Lista base (igual a la semilla de la migración 0017). El Coordinador la ajusta. */
 export const BASE_CLOSING_ITEMS: ClosingItem[] = [
   { id: "evaluacion-subcontratos", label: "Evaluación final de subcontratistas", description: "Formulario AXIS-SGC firmado por el administrador de obra, uno por subcontrato.", sort: 10, active: true },
   { id: "registro-subcontratos", label: "Registro de subcontratos", description: "Planilla formato Axis con razón social, RUT, contacto, especialidad y evaluación de cada subcontrato.", sort: 20, active: true },
@@ -213,7 +213,7 @@ export function sortedItems(items: readonly ClosingItem[]): ClosingItem[] {
   return items.toSorted((a, b) => a.sort - b.sort || a.label.localeCompare(b.label, "es"));
 }
 
-/** Obras cuyo cierre puede ver: superadministrador todas; encargado las de sus zonas; administrador de obra las suyas. */
+/** Obras cuyo cierre puede ver: Coordinador todas; encargado las de sus zonas; administrador de obra las suyas. */
 export function closingProjectsFor(user: User, projects: readonly Project[]): Project[] {
   if (user.role === "ADMIN") return [...projects];
   if (user.role === "ENCARGADO") return projects.filter((project) => user.zoneIds.includes(project.zoneId));
@@ -221,22 +221,22 @@ export function closingProjectsFor(user: User, projects: readonly Project[]): Pr
   return [];
 }
 
-/** Cargar documentos y marcar "No aplica": el administrador de obra (las suyas) y el superadministrador. */
+/** Cargar documentos y marcar "No aplica": el administrador de obra (las suyas) y el Coordinador. */
 export function canUploadClosing(user: User, projectId: string): boolean {
   return user.role === "ADMIN" || (user.role === "ADMIN_OBRA" && user.projectIds.includes(projectId));
 }
 
-/** Aprobar u observar documentos y ajustar la lista: solo el superadministrador. */
+/** Aprobar u observar documentos y ajustar la lista: solo el Coordinador. */
 export function canReviewClosing(user: User): boolean {
   return user.role === "ADMIN";
 }
 
-/** Quitar un documento: quien puede cargar, salvo que ya esté aprobado (eso solo el superadministrador). */
+/** Quitar un documento: quien puede cargar, salvo que ya esté aprobado (eso solo el Coordinador). */
 export function canDeleteClosingDocument(user: User, doc: ClosingDocument): boolean {
   return canUploadClosing(user, doc.projectId) && (user.role === "ADMIN" || doc.status !== "APROBADO");
 }
 
-/** Importar el registro de subcontratos a "Equipos de trabajo": superadministrador y encargado de la zona. */
+/** Importar el registro de subcontratos a "Equipos de trabajo": Coordinador y encargado de la zona. */
 export function canImportSubcontracts(user: User, project: Project): boolean {
   return user.role === "ADMIN" || (user.role === "ENCARGADO" && user.zoneIds.includes(project.zoneId));
 }

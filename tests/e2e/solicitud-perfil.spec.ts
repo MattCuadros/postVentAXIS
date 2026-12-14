@@ -59,7 +59,7 @@ test("sin verificación configurada, la solicitud se envía con el teléfono igu
   await page.goto("/solicitud");
   await page.getByLabel("Teléfono").fill("+56912345678");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  await expect(page.getByText(/Listo: enviamos tu solicitud al superadministrador/)).toBeVisible();
+  await expect(page.getByText(/Listo: enviamos tu solicitud al Coordinador/)).toBeVisible();
   expect(sent).toEqual({ phone: "+56 9 1234 5678" });
 });
 

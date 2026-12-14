@@ -5,7 +5,7 @@ import { useSession } from "@/data/session-context";
 import { useDataContext } from "@/data/store-context";
 
 /**
- * Alcance del personal Axis: el superadministrador trabaja sobre todas las zonas (puede hacer todo
+ * Alcance del personal Axis: el Coordinador trabaja sobre todas las zonas (puede hacer todo
  * lo que hace un encargado); el encargado, solo sobre las suyas. `ticketBase` es la ruta del
  * detalle del requerimiento en la sección del rol.
  */

@@ -8,7 +8,7 @@
  * ADMIN_OBRA: administrador de obra, solo lectura de indicadores de fallas de sus obras (incluidas
  * las ya entregadas). No participa en la máquina de estados de los tickets.
  */
-export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA";
+export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA" | "GERENTE";
 
 export type TicketStatus =
   | "INGRESADO"
@@ -71,7 +71,7 @@ export interface Project {
   address: string;
   commune: string;
   location: GeoPoint;
-  /** Solo lo ven el superadministrador y el encargado de la zona (tabla aparte en Supabase, 0016). */
+  /** Solo lo ven el Coordinador y el encargado de la zona (tabla aparte en Supabase, 0016). */
   representative?: ProjectRepresentative | null;
 }
 

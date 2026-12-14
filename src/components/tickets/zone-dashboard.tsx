@@ -48,15 +48,16 @@ function days(value: number | null): string {
 
 /**
  * Tablero de estadísticas del período con filtros, PDF, correo y Excel. El encargado zonal ve solo
- * sus zonas; el superadministrador ve todas y puede acotar por zona (el tablero de cada encargado).
+ * sus zonas; el Coordinador ve todas y puede acotar por zona (el tablero de cada encargado).
  */
-export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "admin" }) {
+export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "admin" | "gerente" }) {
   const { isExampleTicket, ticketsForStats } = useExampleData();
   const { user } = useSession();
   const api = useDataApi();
-  const isAdmin = scope === "admin";
+  // Coordinador y Gerente ven todas las zonas; el Jefe PostVenta, las suyas.
+  const isAdmin = scope === "admin" || scope === "gerente";
   const zoneIds = isAdmin ? undefined : user?.zoneIds;
-  const ticketBase = isAdmin ? "/admin/requerimientos" : "/encargado/tickets";
+  const ticketBase = scope === "gerente" ? "/gerencia/requerimientos" : isAdmin ? "/admin/requerimientos" : "/encargado/tickets";
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -128,7 +129,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
 
   function exportContext() {
     if (!stats || !user) return null;
-    const encargado = isAdmin ? zoneEncargados || `${user.name} (superadministrador)` : user.name;
+    const encargado = isAdmin ? zoneEncargados || `${user.name} (${scope === "gerente" ? "Gerente" : "Coordinador"})` : user.name;
     return { stats, filters, encargado, filterNames: {
       zone: zoneName || allZonesLabel, project: myProjects.find((item) => item.id === filters.projectId)?.name ?? "Todas",
       category: categories?.find((item) => item.id === filters.categoryId)?.name ?? "Todos", crew: myCrews.find((item) => item.id === filters.crewId)?.name ?? "Todos",

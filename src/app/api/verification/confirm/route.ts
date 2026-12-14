@@ -10,7 +10,7 @@ const bodySchema = z.object({ purpose: z.enum(["SOLICITUD", "TELEFONO"]), code: 
 
 /**
  * Confirma el código. SOLICITUD: deja la solicitud con el teléfono verificado, avisa al
- * superadministrador y cierra la sesión de Google. TELEFONO: cambia el teléfono en el directorio.
+ * Coordinador y cierra la sesión de Google. TELEFONO: cambia el teléfono en el directorio.
  */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 403 });

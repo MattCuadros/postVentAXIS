@@ -82,13 +82,13 @@ interface FormState {
 type Errors = Partial<Record<keyof FormState, string>>;
 
 /**
- * Ingreso de un requerimiento. El propietario elige entre sus viviendas; el superadministrador
+ * Ingreso de un requerimiento. El propietario elige entre sus viviendas; el Coordinador
  * (`ADMIN`) puede ingresarlo a nombre de cualquier unidad (por ejemplo, un aviso por teléfono):
  * elige obra y unidad, y el historial registra que lo ingresó él.
  */
 export function NewTicketWizard() {
   const router = useRouter();
-  // En modo "propietario" del superadministrador, `user` es el titular y `actorId` quien actúa.
+  // En modo "propietario" del Coordinador, `user` es el titular y `actorId` quien actúa.
   const { user, actorId } = useSession();
   const api = useDataApi();
   const userId = user?.id;

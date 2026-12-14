@@ -30,7 +30,7 @@ describe("ticket status flow", () => {
     expect(TRANSITIONS.ASIGNADO[0].to).toBe("PROGRAMADO");
   });
 
-  it("el superadministrador registra la respuesta del propietario; el encargado no", () => {
+  it("el Coordinador registra la respuesta del propietario; el encargado no", () => {
     expect(availableTransitions("EN_RECEPCION", "ADMIN").map((t) => [t.to, t.requiresComment])).toEqual([
       ["CERRADO", true],
       ["PROGRAMADO", true],
@@ -40,7 +40,7 @@ describe("ticket status flow", () => {
     expect(requiresOwnerAction("EN_RECEPCION")).toBe(true);
   });
 
-  it("el superadministrador puede todo lo que hace el encargado", () => {
+  it("el Coordinador puede todo lo que hace el encargado", () => {
     for (const [from, transitions] of Object.entries(TRANSITIONS)) {
       for (const transition of transitions.filter((t) => t.roles.includes("ENCARGADO"))) {
         expect(canTransition(from as keyof typeof TRANSITIONS, transition.to, "ADMIN")).toBe(true);

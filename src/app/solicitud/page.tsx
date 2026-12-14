@@ -16,7 +16,7 @@ type Identity = { email: string; name: string | null; phone: string; passwordAcc
 
 /**
  * Solicitud de acceso: llega aquí quien entró con Google (cuenta de Axis) y aún no tiene usuario.
- * Deja su teléfono, lo confirma con el código que llega a su correo y el superadministrador recibe
+ * Deja su teléfono, lo confirma con el código que llega a su correo y el Coordinador recibe
  * el aviso. Después la sesión de Google se cierra.
  */
 export default function SolicitudPage() {
@@ -71,8 +71,8 @@ export default function SolicitudPage() {
                 {identity.passwordAccount
                   ? "Listo: tu correo ya está confirmado y enviamos tu solicitud de acceso."
                   : done.verified
-                    ? "Listo: confirmamos tu correo y tu teléfono, y enviamos tu solicitud al superadministrador."
-                    : "Listo: enviamos tu solicitud al superadministrador."}{" "}
+                    ? "Listo: confirmamos tu correo y tu teléfono, y enviamos tu solicitud al Coordinador."
+                    : "Listo: enviamos tu solicitud al Coordinador."}{" "}
                 Te avisaremos a {identity.email} cuando puedas ingresar.
               </Notice>
               <Link href="/login" className="text-sm font-bold text-accent hover:underline">Volver al ingreso</Link>
@@ -81,7 +81,7 @@ export default function SolicitudPage() {
             <div className="flex flex-col gap-4">
               <p className="text-sm text-ink">
                 {identity.name ? <><strong>{identity.name}</strong>, tu </> : "Tu "}correo <strong>{identity.email}</strong> aún no está dado de alta.
-                Déjanos tu teléfono y le enviaremos tu solicitud al superadministrador.
+                Déjanos tu teléfono y le enviaremos tu solicitud al Coordinador.
               </p>
               <PhoneVerification
                 purpose="SOLICITUD"

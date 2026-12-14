@@ -14,20 +14,22 @@ import type { Role } from "@/types/domain";
 type ViewOption = "ADMIN" | Exclude<Role, "ADMIN">;
 
 const VIEW_LABEL: Record<ViewOption, string> = {
-  ADMIN: "Superadministrador",
+  ADMIN: "Coordinador",
   ENCARGADO: "Jefe PostVenta",
+  GERENTE: "Gerente",
   ADMIN_OBRA: "Administrador de obra",
   PROPIETARIO: "Propietario",
 };
 const VIEW_HOME: Record<ViewOption, string> = {
   ADMIN: "/admin",
   ENCARGADO: "/encargado",
+  GERENTE: "/gerencia",
   ADMIN_OBRA: "/admin-obra",
   PROPIETARIO: "/propietario",
 };
 
 /**
- * Selector "Ver como" del superadministrador: navega a la sección de otro perfil y ve solo lo que
+ * Selector "Ver como" del Coordinador: navega a la sección de otro perfil y ve solo lo que
  * ese perfil ve. Como propietario, primero elige la unidad (obra → unidad con titular).
  */
 export function ViewAsSelect() {
@@ -106,7 +108,7 @@ function UnitPicker({ onPick, onCancel }: { onPick: (unitId: string) => void; on
   );
 }
 
-/** Aviso fijo mientras el superadministrador ve la app como otro perfil. */
+/** Aviso fijo mientras el Coordinador ve la app como otro perfil. */
 export function ViewAsBanner() {
   const { viewAs, user, viewUnitId } = useSession();
   const { state } = useDataContext();
@@ -115,7 +117,9 @@ export function ViewAsBanner() {
   const project = state.projects.find((item) => item.id === unit?.projectId);
   const detail = viewAs === "ENCARGADO"
     ? "Jefe PostVenta de todas las zonas"
-    : viewAs === "ADMIN_OBRA"
+    : viewAs === "GERENTE"
+      ? "Gerente (solo lectura)"
+      : viewAs === "ADMIN_OBRA"
       ? "Administrador de obra de todas las obras"
       : unit && user?.role === "PROPIETARIO" && user.id === unit.ownerId
         ? `Propietario de ${unitLabel(unit)}${project ? ` · ${project.name}` : ""} (${user.name})`
@@ -125,7 +129,7 @@ export function ViewAsBanner() {
       <span>
         Estás viendo PostventAXIS como <strong>{detail}</strong>. Lo que hagas queda registrado a tu nombre.
       </span>
-      <Link href="/admin" className="font-bold text-accent hover:underline">Volver a superadministrador</Link>
+      <Link href="/admin" className="font-bold text-accent hover:underline">Volver a Coordinación</Link>
     </div>
   );
 }

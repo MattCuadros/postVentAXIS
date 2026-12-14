@@ -19,7 +19,8 @@ Dirección de la aplicación: **https://post-vent-axis.vercel.app**
 | Propietario o administrador | Ingresa requerimientos de sus unidades, sigue su avance y da (o no) su conformidad al trabajo. |
 | Jefe PostVenta | Atiende los requerimientos de su zona: revisión, visita inspectiva, equipo, programación, ejecución y recepción. |
 | Administrador de obra | Consulta indicadores de sus obras, en modo solo lectura y sin datos personales. |
-| Superadministrador | Ve todas las zonas, gestiona usuarios, obras, unidades y equipos, y revisa indicadores y estadísticas. |
+| Gerente | Consulta estadísticas por zona, indicadores, indicadores de obra y el listado de requerimientos de todas las zonas, en modo solo lectura. |
+| Coordinador | Ve todas las zonas, gestiona usuarios, obras, unidades y equipos, y revisa indicadores y estadísticas (antes se llamaba Superadministrador). |
 
 En obras habitacionales el cliente se muestra como **Propietario**; en obras de Retail, Institucional, Urbanización, Oficinas e Industrial se muestra como **Administrador**. Es el mismo perfil.
 
@@ -33,14 +34,14 @@ En obras habitacionales el cliente se muestra como **Propietario**; en obras de 
 
 ## Solicitar acceso
 
-Si tu correo aún no está dado de alta, la aplicación te pide tu **teléfono** (por ejemplo +56 9 1234 5678). Cuando el envío de correos está activo, te llega un **código de 6 dígitos** a tu correo: ingrésalo para confirmar tu correo y tu teléfono. El superadministrador recibe tu solicitud y, cuando te dé de alta, te llegará un correo avisándote que ya puedes ingresar.
+Si tu correo aún no está dado de alta, la aplicación te pide tu **teléfono** (por ejemplo +56 9 1234 5678). Cuando el envío de correos está activo, te llega un **código de 6 dígitos** a tu correo: ingrésalo para confirmar tu correo y tu teléfono. El Coordinador recibe tu solicitud y, cuando te dé de alta, te llegará un correo avisándote que ya puedes ingresar.
 
 Si ves un aviso al ingresar, estos son sus motivos:
 
 | Aviso | Qué significa |
 |---|---|
-| Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El superadministrador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
-| Tu usuario está desactivado | Consulta con el superadministrador. |
+| Recibimos tu solicitud de acceso | Tu correo aún no está dado de alta. El Coordinador ya recibió el aviso; te llegará un correo cuando puedas ingresar. |
+| Tu usuario está desactivado | Consulta con el Coordinador. |
 | Aún no confirmas tu correo | Abre el enlace que te enviamos al crear tu cuenta. |
 
 ## Crear cuenta con correo y contraseña
@@ -50,7 +51,7 @@ Si no usas Google:
 1. En la pantalla de ingreso presiona **Crear cuenta**.
 2. Completa nombre y apellido, correo, teléfono y una contraseña (al menos 8 caracteres, con letras y números).
 3. Te llega un correo con un enlace: ábrelo **desde el mismo navegador** para confirmar tu correo.
-4. La aplicación envía tu solicitud de acceso. El superadministrador (o el Jefe PostVenta de tu zona, si eres propietario) te da de alta y te llega un correo avisándote.
+4. La aplicación envía tu solicitud de acceso. El Coordinador (o el Jefe PostVenta de tu zona, si eres propietario) te da de alta y te llega un correo avisándote.
 
 Después ingresas con tu **correo y contraseña** en la pantalla de ingreso.
 
@@ -69,7 +70,7 @@ En el menú con tu nombre, **Mi perfil** muestra tus datos.
 - **Foto de perfil:** presiona **Subir foto** (o **Cambiar foto**) y elige una imagen JPG o PNG; se recorta cuadrada y aparece junto a tu nombre en el encabezado. **Quitar** vuelve a mostrar tus iniciales.
 - **Teléfono:** por seguridad, solo se cambia confirmando un **código de 6 dígitos que llega a tu correo registrado**. Mientras el envío de correos no esté activo, la opción aparece deshabilitada.
 
-El nombre, el correo y el perfil los administra el superadministrador.
+El nombre, el correo y el perfil los administra el Coordinador.
 
 ## Cerrar sesión
 
@@ -154,7 +155,7 @@ El **administrador del recinto o presidente del comité** actúa por todo el rec
 
 ## Representante de la obra
 
-En el detalle de cada requerimiento (tarjeta **Vivienda**) y en el calendario ves el **representante de la obra**: el contacto del edificio, condominio o comunidad para coordinar visitas. Lo registra el superadministrador.
+En el detalle de cada requerimiento (tarjeta **Vivienda**) y en el calendario ves el **representante de la obra**: el contacto del edificio, condominio o comunidad para coordinar visitas. Lo registra el Coordinador.
 
 ## Calendario
 
@@ -175,7 +176,7 @@ En **Estadísticas** tienes el tablero de tu zona:
 
 ## Solicitudes de acceso
 
-En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Puedes darlas de alta **como Propietario** con **Dar de alta como Propietario**; la persona recibe un correo avisándole que ya puede ingresar. Luego asígnale su unidad desde el requerimiento. Para otro perfil, o para rechazar una solicitud, avísale al superadministrador.
+En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Puedes darlas de alta **como Propietario** con **Dar de alta como Propietario**; la persona recibe un correo avisándole que ya puede ingresar. Luego asígnale su unidad desde el requerimiento. Para otro perfil, o para rechazar una solicitud, avísale al Coordinador.
 
 ## Equipos de trabajo
 
@@ -191,18 +192,31 @@ En **Indicadores** ves, en modo solo lectura, las fallas de tus obras (incluidas
 
 ## Cierre de obra
 
-En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al terminar cada obra. Cada documento muestra su estado: **Pendiente**, **Por revisar** (cargado), **Observado** (el superadministrador indica qué corregir; carga una versión nueva), **Aprobado** o **No aplica**.
+En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al terminar cada obra. Cada documento muestra su estado: **Pendiente**, **Por revisar** (cargado), **Observado** (el Coordinador indica qué corregir; carga una versión nueva), **Aprobado** o **No aplica**.
 
 1. Entra a la obra con **Ver checklist**.
 2. Los archivos se guardan en el **Google Drive de Axis**, en la carpeta de la obra según la estructura del sistema de gestión de calidad. Súbelos allí, abre **Compartir**, deja el acceso general en **Axis DC: cualquier persona de este grupo con el vínculo** y copia el enlace. En la app, en cada documento presiona **Agregar enlace de Drive**, escribe el nombre, pega el enlace (de un archivo o de una carpeta) y confirma que está compartido con Axis DC. Puedes agregar varios enlaces por documento.
 3. Si un documento no corresponde a la obra, presiona **No aplica** y escribe el motivo.
-4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda), y cárgala con **Cargar planilla** (Excel o CSV, hasta 5 MB): es el único documento que se sube directo, para que el superadministrador o el Jefe PostVenta lo importen a Equipos de trabajo desde la misma página. Haz lo mismo con el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
+4. Para **Registro de subcontratos**, presiona **Descargar plantilla**, completa una fila por subcontrato (razón social, RUT, especialidad, contacto, teléfono, correo, obra y la evaluación final: nota, categoría A–D y si se recomienda), y cárgala con **Cargar planilla** (Excel o CSV, hasta 5 MB): es el único documento que se sube directo, para que el Coordinador o el Jefe PostVenta lo importen a Equipos de trabajo desde la misma página. Haz lo mismo con el PDF firmado de cada evaluación en **Evaluación final de subcontratistas**.
 
 Puedes quitar un archivo mientras no esté aprobado.
 
-# 7. Superadministrador
+# 7. Gerente
 
-El superadministrador ve todas las zonas y **también es Jefe PostVenta de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
+El Gerente consulta la postventa de **todas las zonas en modo solo lectura**: no cambia estados, no asigna equipos ni edita datos. Al ingresar llega a **Estadísticas por zona**.
+
+| Sección | Qué permite |
+|---|---|
+| Estadísticas por zona | El tablero del Jefe PostVenta para todas las zonas o una en particular, con descarga de Excel y PDF y envío por correo. |
+| Indicadores | Resumen general por período y tipo de obra; cada cifra abre el listado de requerimientos ya filtrado. |
+| Indicadores de obra | Fallas por origen, torre y piso, y desempeño de equipos, para cualquier obra. |
+| Requerimientos | Listado de todos los requerimientos con filtros; el detalle muestra historial, fotos, documentos y contactos, sin botones de acción. |
+
+Al Gerente lo da de alta el Coordinador en **Usuarios** (perfil Gerente; no necesita zonas ni obras).
+
+# 8. Coordinador
+
+El Coordinador ve todas las zonas y **también es Jefe PostVenta de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
 
 | Sección | Qué permite |
 |---|---|
@@ -210,7 +224,7 @@ El superadministrador ve todas las zonas y **también es Jefe PostVenta de todas
 | Estadísticas por zona | El mismo tablero del Jefe PostVenta, para todas las zonas o una en particular (muestra su Jefe PostVenta). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (Jefe PostVenta) u obras (administrador de obra). |
-| Obras y unidades | Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
+| Obras y unidades | **Cargar obra desde plantilla** crea una obra completa desde Excel (ver abajo). Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
 | Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
 | Calendario | El calendario del Jefe PostVenta, con las visitas y trabajos de todas las zonas. |
@@ -220,9 +234,17 @@ El superadministrador ve todas las zonas y **también es Jefe PostVenta de todas
 
 En el detalle de un requerimiento tienes las mismas acciones del Jefe PostVenta (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
 
+## Cargar una obra desde la plantilla
+
+En **Obras y unidades › Cargar obra desde plantilla**:
+
+1. **Descargar plantilla**: un Excel con tres hojas. En **Obra** completas un dato por fila (nombre, código de 2 a 4 letras, tipo de obra, zona, dirección, comuna, ubicación, fechas de recepción y, opcional, el representante). En **Unidades**, una fila por unidad (las mismas columnas de la plantilla de unidades; el propietario es opcional). **Instrucciones** explica los tipos de unidad que admite cada tipo de obra.
+2. Guárdala y presiona **Cargar plantilla completada**. Verás un resumen: los datos de la obra, la ubicación (si la dejaste vacía se busca con la dirección y comuna; revisa que sea el lugar correcto) y cuántas unidades se crearán. Las filas con errores se listan y se omiten.
+3. **Crear obra y N unidades** guarda todo de una vez (o nada, si algo falla). Las fechas de recepción de la hoja Obra se aplican a las unidades que no traen la suya.
+
 ## Ver la aplicación como otro perfil
 
-En el encabezado, **Ver como** te permite navegar como **Jefe PostVenta** (todas las zonas), **Administrador de obra** (todas las obras) o **Propietario** (eliges obra y unidad, y ves la app como su titular). Verás solo el menú y las pantallas de ese perfil, y una franja azul te recuerda en qué modo estás. Lo que hagas queda registrado a tu nombre. Para volver, elige **Superadministrador** o presiona **Volver a superadministrador**.
+En el encabezado, **Ver como** te permite navegar como **Jefe PostVenta** (todas las zonas), **Administrador de obra** (todas las obras) o **Propietario** (eliges obra y unidad, y ves la app como su titular). Verás solo el menú y las pantallas de ese perfil, y una franja azul te recuerda en qué modo estás. Lo que hagas queda registrado a tu nombre. Para volver, elige **Coordinador** o presiona **Volver a Coordinación**. También puedes ver la app como **Gerente**.
 
 ## Pasar una obra a datos reales
 
@@ -254,9 +276,9 @@ Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
 3. Elige el perfil. Si es Jefe PostVenta, marca sus zonas; si es administrador de obra, sus obras.
 4. Presiona **Crear usuario**.
 
-Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no solo correos @axisdc.cl). El alta debe hacerla un superadministrador que haya ingresado con Google.
+Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no solo correos @axisdc.cl). El alta debe hacerla un Coordinador que haya ingresado con Google.
 
-# 8. Preguntas frecuentes
+# 9. Preguntas frecuentes
 
 **No veo un requerimiento que ingresé en otro computador.** Si lo ingresaste desde la pantalla de pruebas, quedó solo en ese navegador. Lo ingresado habiendo entrado con Google se ve desde cualquier equipo.
 
@@ -264,4 +286,4 @@ Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no sol
 
 **La aplicación avisa un mantenimiento programado.** Las actualizaciones se publican a las 04:00 (hora de Chile). El aviso aparece antes para que nadie pierda su trabajo.
 
-**¿A quién recurro?** Al superadministrador de PostventAXIS en el área de Postventa.
+**¿A quién recurro?** Al Coordinador de PostventAXIS en el área de Postventa.

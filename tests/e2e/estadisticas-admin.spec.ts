@@ -4,7 +4,7 @@ import { loginAs } from "./helpers";
 
 const PERIODS = ["Última semana", "Últimas 2 semanas", "Último mes", "Últimos 3 meses", "Todo el período"];
 
-test("el superadministrador ve las estadísticas de cada zona con los mismos filtros y descarga el Excel", async ({ page, context }) => {
+test("el Coordinador ve las estadísticas de cada zona con los mismos filtros y descarga el Excel", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin");
   await page.getByRole("link", { name: "Estadísticas por zona" }).first().click();
@@ -39,7 +39,7 @@ test("el superadministrador ve las estadísticas de cada zona con los mismos fil
   await expect(page).toHaveURL(/\/admin\/requerimientos\/[^/]+$/);
 });
 
-test("el encargado zonal no entra a las estadísticas del superadministrador", async ({ page, context }) => {
+test("el encargado zonal no entra a las estadísticas del Coordinador", async ({ page, context }) => {
   await loginAs(context, "u-enc-centro", "ENCARGADO");
   await page.goto("/admin/estadisticas");
   await expect(page).not.toHaveURL(/\/admin\/estadisticas/);

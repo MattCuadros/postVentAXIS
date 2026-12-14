@@ -44,7 +44,7 @@ export function verificationMessage(reason: string, remaining?: number): string 
     case "SIN_SESION":
       return "Tu sesión venció. Vuelve a ingresar con Google.";
     case "RECHAZADA":
-      return "Tu solicitud de acceso no fue aprobada. Consulta con el superadministrador.";
+      return "Tu solicitud de acceso no fue aprobada. Consulta con el Coordinador.";
     case "VERIFICACION_REQUERIDA":
       return "Para cambiar el teléfono necesitas confirmar con el código que te enviamos al correo. Recarga la página e inténtalo de nuevo.";
     case "YA_REGISTRADO":

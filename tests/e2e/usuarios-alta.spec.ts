@@ -3,7 +3,7 @@ import { loginAs } from "./helpers";
 
 const EMAIL = "prueba.workspace@axisdc.cl";
 
-test("el superadministrador da de alta un encargado con correo de Google Workspace y queda a cargo de su zona", async ({ page, context }) => {
+test("el Coordinador da de alta un encargado con correo de Google Workspace y queda a cargo de su zona", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin/usuarios");
   await page.getByRole("button", { name: "Nuevo usuario" }).click();

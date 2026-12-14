@@ -5,7 +5,7 @@ test.beforeEach(async ({ context }) => {
   await loginAs(context, "u-admin", "ADMIN");
 });
 
-test("el superadministrador ingresa un requerimiento a nombre de una unidad", async ({ page }) => {
+test("el Coordinador ingresa un requerimiento a nombre de una unidad", async ({ page }) => {
   await page.goto("/admin");
   await page.getByRole("link", { name: "Ingresar requerimiento" }).first().click();
   await expect(page).toHaveURL(/\/admin\/nuevo-requerimiento$/);
@@ -31,7 +31,7 @@ test("el superadministrador ingresa un requerimiento a nombre de una unidad", as
   await expect(page.getByRole("button", { name: "Iniciar revisión" })).toBeVisible();
 });
 
-test("el superadministrador registra la conformidad que el propietario dio fuera de la app", async ({ page }) => {
+test("el Coordinador registra la conformidad que el propietario dio fuera de la app", async ({ page }) => {
   await page.goto("/admin/requerimientos/t-2");
   await page.getByRole("button", { name: "Registrar conformidad del propietario" }).click();
   const dialog = page.getByRole("dialog");
@@ -44,7 +44,7 @@ test("el superadministrador registra la conformidad que el propietario dio fuera
   await expect(page.getByText("Cerrado").first()).toBeVisible();
 });
 
-test("el superadministrador tiene el calendario, la carga de documentos y los indicadores de obra", async ({ page }) => {
+test("el Coordinador tiene el calendario, la carga de documentos y los indicadores de obra", async ({ page }) => {
   await page.goto("/admin/calendario");
   await expect(page.getByRole("heading", { name: "Calendario" })).toBeVisible();
   await expect(page.getByText(/trabajos programados de todas las zonas/)).toBeVisible();

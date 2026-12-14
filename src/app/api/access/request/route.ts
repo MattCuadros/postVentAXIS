@@ -11,7 +11,7 @@ const bodySchema = z.object({ phone: z.string().max(40) });
 /**
  * Solicitud de acceso sin código: para cuentas de correo y contraseña (Supabase ya confirmó el
  * correo con su enlace) o, con Google, solo mientras la verificación por código no esté configurada.
- * Guarda el teléfono, avisa al superadministrador y cierra la sesión.
+ * Guarda el teléfono, avisa al Coordinador y cierra la sesión.
  */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ ok: false, reason: "RECHAZADO" }, { status: 403 });

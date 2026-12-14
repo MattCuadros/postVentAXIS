@@ -20,7 +20,7 @@ async function realSession(context: BrowserContext, page: Page, pending: unknown
   );
 }
 
-test("el menú del superadministrador destaca Usuarios cuando hay solicitudes de acceso", async ({ page, context }) => {
+test("el menú del Coordinador destaca Usuarios cuando hay solicitudes de acceso", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await realSession(context, page, PENDING);
   await page.goto("/admin");

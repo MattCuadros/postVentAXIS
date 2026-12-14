@@ -10,7 +10,7 @@ const bodySchema = z.object({ email: z.string().trim().toLowerCase().email().max
 
 /**
  * Cierra como aprobada la solicitud de acceso de `email` y le avisa por correo que ya puede entrar.
- * La base de datos exige que quien llama sea superadministrador y que el correo ya esté activo en el
+ * La base de datos exige que quien llama sea Coordinador y que el correo ya esté activo en el
  * directorio; así no se puede usar para enviar correos arbitrarios.
  */
 export async function POST(request: Request) {

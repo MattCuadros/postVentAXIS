@@ -29,9 +29,9 @@ function failureMessage(reason: Failure, testMode: boolean): string {
     case "SOLICITUD":
       return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando esté habilitada.";
     case "RECHAZADA":
-      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el superadministrador.";
+      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el Coordinador.";
     case "INACTIVO":
-      return "Tu usuario está desactivado. Consulta con el superadministrador.";
+      return "Tu usuario está desactivado. Consulta con el Coordinador.";
     case "LIMITE":
       return "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
     case "ERROR_RED":

@@ -99,7 +99,7 @@ export function actorCapacityFor(user: User, unit: Unit, responsibles: UnitRespo
   return capacityOf(user, unit, responsibles, units);
 }
 
-/** Solo el superadministrador y el encargado de la zona de la unidad pueden gestionar sus responsables. */
+/** Solo el Coordinador y el encargado de la zona de la unidad pueden gestionar sus responsables. */
 export function canManageResponsibles(actor: User, unit: Unit, projects: Project[]): boolean {
   if (actor.role === "ADMIN") return true;
   if (actor.role !== "ENCARGADO") return false;

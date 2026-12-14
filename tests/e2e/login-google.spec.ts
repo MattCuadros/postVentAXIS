@@ -31,9 +31,9 @@ test("sin el proveedor habilitado no se ofrece Google y el ingreso actual no cam
 test("un ingreso rechazado explica el motivo en /login", async ({ page }) => {
   await mockGoogleProvider(page, true);
   await page.goto("/login?error=NO_REGISTRADO");
-  await expect(page.getByText("Tu correo aún no está dado de alta en PostventAXIS. Pídele al superadministrador que te registre.")).toBeVisible();
+  await expect(page.getByText("Tu correo aún no está dado de alta en PostventAXIS. Pídele al Coordinador que te registre.")).toBeVisible();
   await page.goto("/login?error=SOLICITUD");
-  await expect(page.getByText("Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.")).toBeVisible();
+  await expect(page.getByText("Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el Coordinador la habilite.")).toBeVisible();
   await page.goto("/login?error=DOMINIO");
   await expect(page.getByText("No pudimos validar tu cuenta de Google. Inténtalo con otra cuenta.")).toBeVisible();
 });

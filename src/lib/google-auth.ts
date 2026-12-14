@@ -17,13 +17,13 @@ export function googleLoginErrorMessage(error: GoogleLoginError): string {
     case "DOMINIO":
       return "No pudimos validar tu cuenta de Google. Inténtalo con otra cuenta.";
     case "SOLICITUD":
-      return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el superadministrador la habilite.";
+      return "Recibimos tu solicitud de acceso. Te avisaremos a tu correo cuando el Coordinador la habilite.";
     case "RECHAZADA":
-      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el superadministrador.";
+      return "Tu solicitud de acceso no fue aprobada. Si crees que es un error, consulta con el Coordinador.";
     case "NO_REGISTRADO":
-      return "Tu correo aún no está dado de alta en PostventAXIS. Pídele al superadministrador que te registre.";
+      return "Tu correo aún no está dado de alta en PostventAXIS. Pídele al Coordinador que te registre.";
     case "INACTIVO":
-      return "Tu usuario está desactivado. Consulta con el superadministrador.";
+      return "Tu usuario está desactivado. Consulta con el Coordinador.";
     case "CANCELADO":
       return "No se completó el ingreso con Google. Inténtalo de nuevo.";
     case "SIN_GOOGLE":

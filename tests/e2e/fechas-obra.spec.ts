@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { loginAs } from "./helpers";
 
-test("el superadministrador aplica las fechas de recepción a todas las unidades de la obra", async ({ page, context }) => {
+test("el Coordinador aplica las fechas de recepción a todas las unidades de la obra", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin/obras/p-mirador");
   await page.getByRole("button", { name: "Fechas de la obra" }).click();

@@ -17,7 +17,7 @@ import { ROLE_HOME } from "@/lib/role-home";
 import { ROLE_LABEL } from "@/lib/user-import";
 import type { Role } from "@/types/domain";
 
-const ROLES: Role[] = ["PROPIETARIO", "ENCARGADO", "ADMIN_OBRA", "ADMIN"];
+const ROLES: Role[] = ["PROPIETARIO", "ENCARGADO", "ADMIN_OBRA", "GERENTE", "ADMIN"];
 
 /** Pantalla de pruebas: entrar como cualquier usuario de ejemplo. Solo existe en modo pruebas. */
 export default function PruebasPage() {

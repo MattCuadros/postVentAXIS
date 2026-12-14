@@ -78,8 +78,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
     return <ContentSkeleton label="Cargando requerimiento…" />;
   }
 
-  // El encargado solo accede a tickets de obras en sus zonas; el admin, a todos.
-  const allowed = user.role === "ADMIN" || (project !== undefined && user.zoneIds.includes(project.zoneId));
+  // El encargado solo accede a tickets de obras en sus zonas; Coordinador y Gerente, a todos.
+  const readOnly = user.role === "GERENTE";
+  const allowed = user.role === "ADMIN" || readOnly || (project !== undefined && user.zoneIds.includes(project.zoneId));
   if (ticket === undefined || unit === undefined || project === undefined || !allowed) {
     return (
       <div className="mx-auto mt-6 w-full max-w-lg rounded-lg border border-line-soft bg-surface p-6 text-center shadow-card">
@@ -144,6 +145,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
               </div>
             )}
             <NextStepInfo ticket={ticket} person={person} />
+            {readOnly ? (
+              <p className="mt-4 text-xs text-ink-meta">Vista de solo lectura: los cambios los registra el Jefe PostVenta de la zona o el Coordinador.</p>
+            ) : (
             <div className="mt-4">
               <StaffActions
                 ticket={ticket}
@@ -172,6 +176,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
                 }
               />
             </div>
+            )}
           </Panel>
 
           {!isCommonArea(unit) && (
@@ -188,9 +193,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             ) : (
               <>
                 <p className="text-sm text-ink-secondary">Sin {personLower}.</p>
-                <button type="button" className="mt-2 text-sm font-bold text-accent hover:underline" onClick={() => setAssigningOwner(true)}>
+                {!readOnly && <button type="button" className="mt-2 text-sm font-bold text-accent hover:underline" onClick={() => setAssigningOwner(true)}>
                   Asignar {personLower}
-                </button>
+                </button>}
               </>
             )}
           </Panel>

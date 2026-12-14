@@ -18,7 +18,7 @@ test("el Jefe PostVenta ve el resumen y la agenda de hoy sobre la tabla de reque
   await expect(page).toHaveURL(/\/encargado\/calendario$/);
 });
 
-test("el superadministrador no ve el resumen en su bandeja", async ({ page, context }) => {
+test("el Coordinador no ve el resumen en su bandeja", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin/requerimientos");
   await expect(page.getByRole("heading", { name: "Requerimientos", exact: true })).toBeVisible();

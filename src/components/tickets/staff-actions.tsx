@@ -86,7 +86,7 @@ const FORMS: Partial<Record<TicketStatus, FormSpec>> = {
   },
 };
 
-/** Respuesta del propietario registrada por el superadministrador (desde "Esperando conformidad"). */
+/** Respuesta del propietario registrada por el Coordinador (desde "Esperando conformidad"). */
 const OWNER_RESPONSE_FORMS: Partial<Record<TicketStatus, FormSpec>> = {
   CERRADO: {
     title: "Registrar conformidad del propietario",
