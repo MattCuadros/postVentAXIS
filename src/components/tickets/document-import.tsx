@@ -18,13 +18,16 @@ import { isProjectApproved } from "@/lib/project-approval";
 import { useStaffScope } from "@/data/use-staff-scope";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
-import { extractDocument, isImageFile, isPdfFile, previewFirstPage, type ExtractProgress } from "@/lib/document-import/extract";
+import { compressPhoto } from "@/components/tickets/media-picker";
+import { extractDocument, extractPdfPhotos, isImageFile, isPdfFile, previewFirstPage, type DocumentPhoto, type ExtractProgress } from "@/lib/document-import/extract";
 import { detectDocumentType, parseDocument } from "@/lib/document-import/parsers";
 import { DOCUMENT_LABEL, type ParsedDocument } from "@/lib/document-import/types";
 import type { DocumentKind } from "@/types/domain";
 import { remoteSyncMessage } from "@/data/remote";
 
 const MAX_BYTES = 15 * 1024 * 1024;
+/** Fotos que se pueden agregar a mano en la revisión (por ejemplo, los adjuntos originales del correo). */
+const MAX_EXTRA_PHOTOS = 30;
 const KINDS = Object.keys(DOCUMENT_LABEL) as DocumentKind[];
 
 type Step =
@@ -39,6 +42,8 @@ interface LoadedDocument {
   fromOcr: boolean;
   ocrConfidence: number | null;
   preview: string | null;
+  /** Fotos del documento y las agregadas en la revisión. */
+  photos: DocumentPhoto[];
   kind: DocumentKind;
   parsed: ParsedDocument;
 }
@@ -51,6 +56,8 @@ export function DocumentImport() {
   // El Supervisor registra requerimientos solo en unidades existentes: no crea unidades ni propietarios.
   const canCreateRecords = user?.role !== "SUPERVISOR";
   const inputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [addingPhotos, setAddingPhotos] = useState(false);
 
   const { data: projects } = useQuery(api.getProjects);
   const { data: units } = useQuery(api.getUnits);
@@ -110,12 +117,14 @@ export function DocumentImport() {
       const kind: DocumentKind = detected === "UNKNOWN" ? "EMAIL" : detected;
       const parsed = parseDocument(kind, extracted.text);
       const preview = await previewFirstPage(file).catch(() => null);
+      const photos = isImage ? [] : await extractPdfPhotos(file).catch(() => []);
       setLoaded({
         file,
         text: extracted.text,
         fromOcr: extracted.fromOcr,
         ocrConfidence: extracted.ocrConfidence,
         preview,
+        photos,
         kind,
         parsed: detected === "UNKNOWN"
           ? { ...parsed, warnings: ["No reconocimos el tipo de documento: elige el tipo correcto y completa los datos.", ...parsed.warnings] }
@@ -141,6 +150,28 @@ export function DocumentImport() {
     const parsed = parseDocument(kind, loaded.text);
     setLoaded({ ...loaded, kind, parsed });
     setDrafts(initialDrafts(parsed, sources));
+  }
+
+  async function addPhotos(files: FileList | null) {
+    if (!files || !loaded) return;
+    const chosen = [...files].filter((file) => isImageFile(file)).slice(0, Math.max(0, MAX_EXTRA_PHOTOS - loaded.photos.length));
+    if (chosen.length === 0) {
+      setError("Elige fotos en formato JPG o PNG.");
+      return;
+    }
+    setAddingPhotos(true);
+    try {
+      const added: DocumentPhoto[] = [];
+      for (const file of chosen) {
+        const dataUrl = await compressPhoto(file).catch(() => null);
+        if (dataUrl) added.push({ id: `extra-${crypto.randomUUID()}`, dataUrl, width: 0, height: 0, page: 0 });
+      }
+      setLoaded((current) => (current ? { ...current, photos: [...current.photos, ...added] } : current));
+      if (added.length < chosen.length) setError("Algunas fotos no se pudieron leer.");
+    } finally {
+      setAddingPhotos(false);
+      if (photoInputRef.current) photoInputRef.current.value = "";
+    }
   }
 
   async function handleConfirm() {
@@ -197,6 +228,9 @@ export function DocumentImport() {
           categoryId: draft.categoryId,
           room: draft.room.trim(),
           description: draft.description.trim(),
+          photos: draft.photoIds
+            .map((id) => loaded.photos.find((photo) => photo.id === id)?.dataUrl)
+            .filter((url): url is string => !!url),
         })),
       });
       setStep({ name: "done", results });
@@ -307,6 +341,30 @@ export function DocumentImport() {
                 </Select>
               </div>
             </div>
+            <div className="rounded-lg border border-line-soft bg-surface p-4 text-sm shadow-card">
+              <p className="font-bold text-ink">Fotos</p>
+              <p className="mt-1 text-xs text-ink-secondary">
+                {loaded.photos.length > 0
+                  ? `${loaded.photos.length} ${loaded.photos.length === 1 ? "foto encontrada" : "fotos encontradas"} en el documento. En cada requerimiento elige las que le corresponden.`
+                  : "El documento no trae fotos."}
+                {" "}Si el correo trae las fotos como adjuntos, agrega los originales para que queden con mejor calidad.
+              </p>
+              <input
+                ref={photoInputRef}
+                id="document-photos"
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                className="sr-only"
+                onChange={(event) => void addPhotos(event.target.files)}
+              />
+              <label
+                htmlFor="document-photos"
+                className={cn(buttonClassName({ variant: "secondary" }), "mt-3 cursor-pointer", addingPhotos && "pointer-events-none opacity-60")}
+              >
+                {addingPhotos ? "Agregando fotos…" : "Agregar fotos"}
+              </label>
+            </div>
             <details className="rounded-lg border border-line-soft bg-surface p-4 text-sm shadow-card">
               <summary className="cursor-pointer font-bold text-accent">Ver texto leído</summary>
               <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words font-sans text-xs text-ink-secondary">
@@ -334,6 +392,7 @@ export function DocumentImport() {
                 errors={showErrors && draft.include ? (errorsByKey.get(draft.key) ?? {}) : {}}
                 onChange={(next) => setDrafts((current) => current.map((item) => (item.key === next.key ? next : item)))}
                 canCreateRecords={canCreateRecords}
+                photos={loaded.photos}
               />
             ))}
             {showErrors && hasErrors && (
