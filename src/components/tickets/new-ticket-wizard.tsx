@@ -1,5 +1,6 @@
 "use client";
 
+import { isProjectApproved } from "@/lib/project-approval";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -128,7 +129,7 @@ export function NewTicketWizard() {
   // Con una sola vivienda no hace falta elegir: se preselecciona.
   const unitId = form.unitId || (units?.length === 1 ? units[0].id : "");
   const projectId = onBehalf ? projectChoice || (units?.find((item) => item.id === unitId)?.projectId ?? "") : "";
-  const projectsWithUnits = (projects ?? []).filter((item) => units?.some((candidate) => candidate.projectId === item.id)).toSorted((a, b) => a.name.localeCompare(b.name, "es"));
+  const projectsWithUnits = (projects ?? []).filter((item) => isProjectApproved(item) && units?.some((candidate) => candidate.projectId === item.id)).toSorted((a, b) => a.name.localeCompare(b.name, "es"));
   const projectUnits = (units ?? []).filter((item) => item.projectId === projectId);
   const ownerName = (target: Unit | undefined) => (target?.ownerId ? users?.find((item) => item.id === target.ownerId)?.name ?? "Propietario registrado" : "Sin propietario");
   const unit = units?.find((item) => item.id === unitId);

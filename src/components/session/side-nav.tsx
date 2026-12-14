@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePendingAccessRequests } from "@/data/use-pending-access-requests";
+import { useVisibleState } from "@/data/use-show-examples";
 import { cn } from "@/lib/cn";
 
 export interface NavItem {
   href: string;
   label: string;
-  /** Distintivo rojo con la cantidad de solicitudes de acceso pendientes. */
-  badge?: "solicitudes";
+  /** Distintivo rojo: solicitudes de acceso pendientes, u obras por validar del Coordinador. */
+  badge?: "solicitudes" | "obras";
 }
 
 /**
@@ -20,6 +21,8 @@ export interface NavItem {
 export function SideNav({ items, label, rootHref }: { items: NavItem[]; label: string; rootHref: string }) {
   const pathname = usePathname();
   const pending = usePendingAccessRequests(items.some((item) => item.badge === "solicitudes"));
+  const { state } = useVisibleState();
+  const projectsToReview = state.projects.filter((project) => project.approvalStatus === "PENDIENTE").length;
 
   function isActive(href: string): boolean {
     if (href === rootHref) {
@@ -33,13 +36,16 @@ export function SideNav({ items, label, rootHref }: { items: NavItem[]; label: s
       <div className="flex gap-1 overflow-x-auto px-4 py-3 md:sticky md:top-[var(--role-header-height,98px)] md:max-h-[calc(100dvh-var(--role-header-height,98px))] md:overflow-y-auto md:flex-col md:gap-2 md:py-6">
         {items.map(({ href, label: itemLabel, badge }) => {
           const active = isActive(href);
-          const count = badge === "solicitudes" ? pending : 0;
+          const count = badge === "solicitudes" ? pending : badge === "obras" ? projectsToReview : 0;
+          const what = badge === "obras"
+            ? count === 1 ? "obra por validar" : "obras por validar"
+            : count === 1 ? "solicitud de acceso pendiente" : "solicitudes de acceso pendientes";
           return (
             <Link
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              aria-label={count > 0 ? `${itemLabel}: ${count} ${count === 1 ? "solicitud de acceso pendiente" : "solicitudes de acceso pendientes"}` : undefined}
+              aria-label={count > 0 ? `${itemLabel}: ${count} ${what}` : undefined}
               className={cn(
                 "flex shrink-0 items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm transition-colors",
                 active ? "bg-accent-soft font-bold text-accent" : "text-ink-secondary hover:bg-surface-secondary hover:text-accent",

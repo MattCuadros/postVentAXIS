@@ -178,6 +178,10 @@ En **Estadísticas** tienes el tablero de tu zona:
 
 En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Puedes darlas de alta **como Propietario** con **Dar de alta como Propietario**; la persona recibe un correo avisándole que ya puede ingresar. Luego asígnale su unidad desde el requerimiento. Para otro perfil, o para rechazar una solicitud, avísale al Coordinador.
 
+## Obras y unidades
+
+En **Obras y unidades** ves las obras de tus zonas. Puedes **crear una obra** (a mano o con **Cargar obra desde plantilla**), pero queda **pendiente de validación del Coordinador**: mientras tanto puedes cargarle unidades, pero no recibe requerimientos y solo la ven tú y el Coordinador. Si el Coordinador la rechaza, verás el motivo en la obra; corrígela con **Corregir y reenviar** y vuelve a quedar pendiente. Las **unidades** de cualquier obra de tu zona las creas, editas e importas siempre sin validación. Una obra ya aprobada solo la edita el Coordinador.
+
 ## Equipos de trabajo
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
@@ -241,6 +245,10 @@ En **Obras y unidades › Cargar obra desde plantilla**:
 1. **Descargar plantilla** y abrirla en Excel. En la hoja **Obra** completas un dato por fila (nombre, código de 2 a 4 letras, tipo de obra y zona desde la lista, dirección, comuna, ubicación, fechas de recepción y, opcional, el representante) y, más abajo, la **configuración de unidades** según el tipo de obra: torres, pisos y departamentos por piso; cantidad de casas o locales; o el detalle de recintos con su piso, y los espacios comunes. La hoja **Unidades** se genera sola desde esa configuración; ahí puedes agregar la fecha de entrega y los datos del propietario de cada unidad (opcionales). **Instrucciones** explica cada paso. En obras **Habitacional mixto** (casas, edificios y locales en un mismo conjunto) y en casas o locales de cualquier obra, la columna **Dirección** guarda la dirección propia de la unidad (calle y número municipal). El tipo **Otro** es para obras que no calzan en los demás tipos y admite cualquier tipo de unidad o recinto.
 2. Guárdala y presiona **Cargar plantilla completada**. Verás un resumen: los datos de la obra, la ubicación (si la dejaste vacía se busca con la dirección y comuna; revisa que sea el lugar correcto) y cuántas unidades se crearán. Las filas con errores se listan y se omiten.
 3. **Crear obra y N unidades** guarda todo de una vez (o nada, si algo falla). Las fechas de recepción de la hoja Obra se aplican a las unidades que no traen la suya.
+
+## Validar obras creadas por un Jefe PostVenta
+
+Cuando un Jefe PostVenta crea una obra, **Obras y unidades** muestra un distintivo rojo con la cantidad por validar. En el detalle de la obra: **Aprobar obra** la deja activa para recibir requerimientos; **Corregir datos** te permite ajustarla antes de aprobar; **Rechazar** pide un motivo, que verá el Jefe PostVenta para corregirla y reenviarla (la obra y sus unidades no se borran).
 
 ## Ver la aplicación como otro perfil
 

@@ -77,7 +77,18 @@ export interface Project {
   location: GeoPoint;
   /** Solo lo ven el Coordinador y el encargado de la zona (tabla aparte en Supabase, 0016). */
   representative?: ProjectRepresentative | null;
+  /**
+   * Validación del Coordinador (migración 0023). Ausente o null = aprobada. Una obra creada por un
+   * Jefe PostVenta queda PENDIENTE: admite unidades, pero no requerimientos, hasta que se apruebe.
+   */
+  approvalStatus?: ProjectApprovalStatus | null;
+  /** Quien la creó y pidió la validación (Jefe PostVenta). */
+  requestedById?: string | null;
+  /** Motivo del rechazo, visible para quien la pidió. */
+  rejectionReason?: string | null;
 }
+
+export type ProjectApprovalStatus = "PENDIENTE" | "RECHAZADA";
 
 export interface Unit {
   id: string;

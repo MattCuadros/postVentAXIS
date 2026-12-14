@@ -108,6 +108,8 @@ export type DataAction =
       historyId: string;
     }
   | { type: "CREATE_PROJECT"; project: Project }
+  /** Datos o validación de la obra (aprobar, rechazar, reenviar). */
+  | { type: "UPDATE_PROJECT"; projectId: string; changes: Partial<Omit<Project, "id">> }
   /** Obra completa desde la plantilla: la obra, sus propietarios nuevos y sus unidades, de una vez. */
   | { type: "CREATE_PROJECT_WITH_UNITS"; project: Project; users: User[]; units: Unit[] }
   | { type: "CREATE_UNIT"; unit: Unit }
@@ -285,6 +287,11 @@ export function reducer(state: DataState, action: DataAction): DataState {
 
     case "CREATE_PROJECT":
       return { ...state, projects: [...state.projects, action.project] };
+    case "UPDATE_PROJECT":
+      return {
+        ...state,
+        projects: state.projects.map((project) => (project.id === action.projectId ? { ...project, ...action.changes, id: project.id } : project)),
+      };
     case "CREATE_PROJECT_WITH_UNITS":
       return {
         ...state,

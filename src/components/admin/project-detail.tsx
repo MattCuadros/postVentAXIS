@@ -21,9 +21,15 @@ import { formatLongDate, unitLabel } from "@/lib/format";
 import { formatCoordinates, mapsUrl } from "@/lib/geo";
 import { isClosed } from "@/lib/ticket-status";
 import { ownerLabel, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL } from "@/lib/project-types";
+import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectReview } from "@/components/admin/project-review";
+import { canEditProject } from "@/lib/project-approval";
+import { useStaffScope } from "@/data/use-staff-scope";
 
-export function ProjectDetail({ projectId }: { projectId: string }) {
-  const { user } = useSession();
+export function ProjectDetail({ projectId, basePath }: { projectId: string; basePath: "/admin/obras" | "/encargado/obras" }) {
+  const { user, realUser } = useSession();
+  const { zoneIds } = useStaffScope();
+  const [editingProject, setEditingProject] = useState(false);
   const api = useDataApi();
   const { data: projects } = useQuery(api.getProjects);
   const { data: zones } = useQuery(api.getZones);
@@ -40,12 +46,12 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
 
   if (projects === undefined || user === null) return <ContentSkeleton label="Cargando obra…" />;
 
-  const project = projects.find((item) => item.id === projectId);
+  const project = projects.find((item) => item.id === projectId && (!zoneIds || zoneIds.includes(item.zoneId)));
   if (project === undefined) {
     return (
       <div className="mx-auto mt-6 w-full max-w-lg rounded-lg border border-line-soft bg-surface p-6 text-center shadow-card">
         <p className="font-bold text-ink">No encontramos esta obra</p>
-        <Link href="/admin/obras" className="mt-3 inline-block text-sm font-bold text-accent hover:underline">Volver a obras</Link>
+        <Link href={basePath} className="mt-3 inline-block text-sm font-bold text-accent hover:underline">Volver a obras</Link>
       </div>
     );
   }
@@ -58,7 +64,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
   return (
     <div className="pb-8">
       <PageHeader
-        back={{ href: "/admin/obras", label: "Obras" }}
+        back={{ href: basePath, label: "Obras" }}
         title={`${project.name} · ${project.code}`}
         subtitle={
           <>
@@ -75,7 +81,8 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
         }
         actions={
           <>
-            <Link href={`/admin/cierre/${project.id}`} className={buttonClassName({ variant: "secondary" })}>Cierre de obra</Link>
+            {(canEditProject(user, project) || realUser?.role === "ADMIN") && <Button variant="secondary" onClick={() => setEditingProject(true)}>Editar obra</Button>}
+            <Link href={`${basePath.replace("/obras", "")}/cierre/${project.id}`} className={buttonClassName({ variant: "secondary" })}>Cierre de obra</Link>
             {projectUnits.length > 0 && <Button variant="secondary" onClick={() => setDialog("dates")}>Fechas de la obra</Button>}
             <Button variant="secondary" onClick={() => setDialog("import")}>Importar unidades (CSV)</Button>
             <Button onClick={() => setDialog("add")}>Agregar unidad</Button>
@@ -84,6 +91,8 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
       />
 
       {notice && <Notice tone="success" className="mt-5" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+
+      <ProjectReview project={project} onEdit={() => setEditingProject(true)} onDone={setNotice} />
 
       {user.role === "ADMIN" && isExampleProject(project.id) && (
         <section aria-label="Obra solo en este navegador" className="mt-5 rounded-lg border border-line-soft bg-surface p-5 shadow-card">
@@ -209,6 +218,21 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
             />
           ) : null;
         })()}
+      </Dialog>
+
+      <Dialog open={editingProject} title={`Editar obra · ${project.name}`} onClose={() => setEditingProject(false)}>
+        {editingProject && (
+          <ProjectForm
+            project={project}
+            onCancel={() => setEditingProject(false)}
+            onCreated={(saved) => {
+              setEditingProject(false);
+              setNotice(saved.approvalStatus === "PENDIENTE" && realUser?.role !== "ADMIN"
+                ? `Obra "${saved.name}" actualizada y enviada de nuevo a validación del Coordinador.`
+                : `Obra "${saved.name}" actualizada.`);
+            }}
+          />
+        )}
       </Dialog>
 
       <Dialog open={responsiblesUnitId !== null} title="Responsables" onClose={() => setResponsiblesUnitId(null)}>

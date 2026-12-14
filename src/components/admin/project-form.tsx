@@ -11,13 +11,25 @@ import { fieldErrors, projectSchema } from "@/lib/schemas";
 import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import type { Project } from "@/types/domain";
 import { remoteSyncMessage } from "@/data/remote";
+import { useSession } from "@/data/session-context";
 
-/** Alta de obra de edificación. La ubicación la define el superadmin aquí (no el propietario). */
-export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Project) => void; onCancel: () => void }) {
+/**
+ * Alta o corrección de una obra. La ubicación la define el personal Axis aquí (no el propietario).
+ * Un Jefe PostVenta solo elige sus zonas, y lo que crea o corrige queda por validar del Coordinador.
+ */
+export function ProjectForm({ project: editing, onCreated, onCancel }: { project?: Project; onCreated: (project: Project) => void; onCancel: () => void }) {
   const api = useDataApi();
-  const { data: zones } = useQuery(api.getZones);
+  const { user, realUser } = useSession();
+  const { data: allZones } = useQuery(api.getZones);
   const { data: projects } = useQuery(api.getProjects);
-  const [values, setValues] = useState({ type: PROJECT_TYPES[0], name: "", code: "", zoneId: "", address: "", commune: "", coordinates: "" });
+  const { data: units } = useQuery(api.getUnits);
+  // Con unidades cargadas el tipo no cambia: dejaría unidades no permitidas para el tipo nuevo.
+  const typeLocked = editing !== undefined && (units ?? []).some((unit) => unit.projectId === editing.id);
+  // El Jefe PostVenta solo crea obras en sus zonas; el Coordinador (también al "Ver como") en todas.
+  const zones = user?.role === "ENCARGADO" && realUser?.role !== "ADMIN" ? allZones?.filter((zone) => user.zoneIds.includes(zone.id)) : allZones;
+  const [values, setValues] = useState(editing
+    ? { type: editing.type, name: editing.name, code: editing.code, zoneId: editing.zoneId, address: editing.address, commune: editing.commune, coordinates: formatCoordinates(editing.location) }
+    : { type: PROJECT_TYPES[0], name: "", code: "", zoneId: "", address: "", commune: "", coordinates: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -27,7 +39,7 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
   const point = parseCoordinates(values.coordinates);
 
   function set(key: keyof typeof values, value: string) {
-    setValues((current) => ({ ...current, [key]: value, ...(key === "name" && current.code === "" ? { code: suggestCode(value) } : {}) }));
+    setValues((current) => ({ ...current, [key]: value, ...(key === "name" && current.code === "" && !editing ? { code: suggestCode(value) } : {}) }));
     setErrors((current) => ({ ...current, [key]: "" }));
   }
 
@@ -83,15 +95,16 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
       setErrors(fieldErrors(result.error));
       return;
     }
-    if (projects?.some((project) => project.code === result.data.code)) {
+    if (projects?.some((project) => project.id !== editing?.id && project.code === result.data.code)) {
       setErrors({ code: "Este código ya está en uso por otra obra." });
       return;
     }
     const location = parseCoordinates(result.data.coordinates);
     if (location === null) return;
+    if (!realUser) return;
     setSaving(true);
     try {
-      const project = await api.createProject({
+      const data = {
         name: result.data.name,
         code: result.data.code,
         type: result.data.type,
@@ -99,7 +112,8 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
         address: result.data.address,
         commune: result.data.commune,
         location,
-      });
+      };
+      const project = editing ? await api.updateProject(editing.id, data, realUser) : await api.createProject(data, realUser);
       onCreated(project);
     } catch (error) {
       setErrors({ code: remoteSyncMessage(error) ?? "No pudimos crear la obra: revisa que el código sea único." });
@@ -111,9 +125,10 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
   return (
     <div className="flex flex-col gap-4">
       <Input label="Nombre de la obra" name="project-name" placeholder="Ej.: Edificio Mirador Central" value={values.name} error={errors.name} onChange={(event) => set("name", event.target.value)} />
-      <Select label="Tipo de obra" name="project-type" value={values.type} error={errors.type} onChange={(event) => set("type", event.target.value)}>
+      <Select label="Tipo de obra" name="project-type" value={values.type} error={errors.type} disabled={typeLocked} onChange={(event) => set("type", event.target.value)}>
         {PROJECT_TYPES.map((type) => <option key={type} value={type}>{PROJECT_TYPE_LABEL[type]}</option>)}
       </Select>
+      {typeLocked && <p className="-mt-2 text-xs text-ink-meta">La obra ya tiene unidades: su tipo no se puede cambiar.</p>}
       <Input label="Código de obra" name="project-code" placeholder="Ej.: MIR" value={values.code} error={errors.code} maxLength={4} onChange={(event) => set("code", event.target.value.toUpperCase())} />
       <Select label="Zona" name="project-zone" value={values.zoneId} error={errors.zoneId} onChange={(event) => set("zoneId", event.target.value)}>
         <option value="" disabled>Selecciona la zona</option>
@@ -162,7 +177,9 @@ export function ProjectForm({ onCreated, onCancel }: { onCreated: (project: Proj
 
       <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="secondary" disabled={saving} onClick={onCancel}>Cancelar</Button>
-        <Button disabled={saving} onClick={handleSubmit}>{saving ? "Guardando…" : "Crear obra"}</Button>
+        <Button disabled={saving} onClick={handleSubmit}>
+          {saving ? "Guardando…" : editing ? (realUser?.role === "ADMIN" ? "Guardar cambios" : "Guardar y reenviar a validación") : realUser?.role === "ADMIN" ? "Crear obra" : "Crear y enviar a validación"}
+        </Button>
       </div>
     </div>
   );
