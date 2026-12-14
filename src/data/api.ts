@@ -241,6 +241,7 @@ export function useDataApi() {
     const tickets: Ticket[] = [];
     const history: TicketStatusHistory[] = [];
     const results: ImportResult[] = [];
+    const uploader = state.users.find((item) => item.id === input.userId);
     const document = {
       id: input.documentId,
       kind: input.kind,
@@ -255,6 +256,12 @@ export function useDataApi() {
       const zone = state.zones.find((item) => item.id === project?.zoneId);
       if (!project || !zone) throw new Error("Obra no encontrada");
       if (!isProjectApproved(project)) throw new Error(`La obra ${project.name} está pendiente de validación del Coordinador: aún no recibe requerimientos.`);
+      if (uploader?.role === "SUPERVISOR") {
+        const existing = requirement.unitId ? state.units.find((item) => item.id === requirement.unitId) : undefined;
+        if (!existing || requirement.newUnit || requirement.newOwner || (requirement.ownerId && requirement.ownerId !== existing.ownerId)) {
+          throw new Error("El Supervisor registra requerimientos solo en unidades existentes, sin crear unidades ni propietarios.");
+        }
+      }
 
       // El correo/documento puede traer un propietario existente (ownerId) o datos para crear uno
       // nuevo (newOwner); null si no trae ninguno (la unidad queda, o sigue, sin propietario).

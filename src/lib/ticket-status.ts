@@ -53,7 +53,7 @@ export interface Transition {
   requiresComment: boolean;
 }
 
-const STAFF: Role[] = ["ENCARGADO", "ADMIN"];
+const STAFF: Role[] = ["ENCARGADO", "SUPERVISOR", "ADMIN"];
 
 export const TRANSITIONS: Record<TicketStatus, Transition[]> = {
   INGRESADO: [{ to: "EN_REVISION", roles: STAFF, action: "Iniciar revisión", requiresComment: false }],

@@ -7,6 +7,7 @@ export const ROLE_HOME: Record<Role, string> = {
   ADMIN_OBRA: "/admin-obra",
   ADMIN: "/admin",
   GERENTE: "/gerencia",
+  SUPERVISOR: "/supervisor",
 };
 
 export function isRole(value: string | undefined): value is Role {

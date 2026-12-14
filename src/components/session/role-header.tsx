@@ -92,9 +92,9 @@ export function RoleHeader() {
       const names = state.projects.filter((project) => current.projectIds.includes(project.id)).map((project) => project.name);
       return ["Administrador de obra", ...names].join(" · ");
     }
-    if (current.role === "ENCARGADO") {
+    if (current.role === "ENCARGADO" || current.role === "SUPERVISOR") {
       const names = state.zones.filter((zone) => current.zoneIds.includes(zone.id)).map((zone) => zone.name);
-      return ["Jefe PostVenta", ...names].join(" · ");
+      return [current.role === "ENCARGADO" ? "Jefe PostVenta" : "Supervisor", ...names].join(" · ");
     }
     return state.units.filter((unit) => unit.ownerId === current.id).map(unitLabel).join(" · ");
   }

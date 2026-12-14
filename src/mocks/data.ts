@@ -27,6 +27,7 @@ export const categories: TicketCategory[] = [
 
 export const users: User[] = [
   { id: "u-admin", name: "Carolina Fuentes", email: "admin@demo.cl", phone: "+56 9 1111 1111", role: "ADMIN", zoneIds: [], projectIds: [], active: true },
+  { id: "u-sup-centro", name: "Camila Fuentes", email: "cfuentes@demo.cl", phone: "+56 9 2323 2323", role: "SUPERVISOR", zoneIds: ["z-centro"], projectIds: [], active: true },
   { id: "u-enc-centro", name: "Rodrigo Pérez", email: "rperez@demo.cl", phone: "+56 9 2222 2222", role: "ENCARGADO", zoneIds: ["z-centro"], projectIds: [], active: true },
   { id: "u-enc-sur", name: "Valentina Rojas", email: "vrojas@demo.cl", phone: "+56 9 3333 3333", role: "ENCARGADO", zoneIds: ["z-sur", "z-austral"], projectIds: [], active: true },
   { id: "u-prop-1", name: "Andrés Muñoz", email: "amunoz@correo.cl", phone: "+56 9 4444 4444", role: "PROPIETARIO", zoneIds: [], projectIds: [], active: true },

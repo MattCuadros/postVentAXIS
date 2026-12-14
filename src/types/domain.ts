@@ -8,7 +8,7 @@
  * ADMIN_OBRA: administrador de obra, solo lectura de indicadores de fallas de sus obras (incluidas
  * las ya entregadas). No participa en la máquina de estados de los tickets.
  */
-export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA" | "GERENTE";
+export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA" | "GERENTE" | "SUPERVISOR";
 
 export type TicketStatus =
   | "INGRESADO"
@@ -47,7 +47,7 @@ export interface User {
   email: string;
   phone: string;
   role: Role;
-  /** Solo ENCARGADO: zonas bajo su responsabilidad. */
+  /** Solo ENCARGADO y SUPERVISOR: zonas bajo su responsabilidad. */
   zoneIds: string[];
   /** Solo ADMIN_OBRA: obras que administra (en construcción o ya entregadas). */
   projectIds: string[];
