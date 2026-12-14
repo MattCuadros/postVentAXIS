@@ -5,6 +5,7 @@ import { SideNav } from "@/components/session/side-nav";
 
 const NAVIGATION = [
   { href: "/encargado", label: "Requerimientos" },
+  { href: "/encargado/nuevo-requerimiento", label: "Ingresar requerimiento" },
   { href: "/encargado/estadisticas", label: "Estadísticas" },
   { href: "/encargado/calendario", label: "Calendario" },
   { href: "/encargado/documentos", label: "Cargar documento" },

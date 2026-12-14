@@ -88,3 +88,21 @@ test("al cargar un documento, el Supervisor solo elige unidades existentes", asy
   await page.getByRole("button", { name: "Registrar 1 requerimiento" }).click();
   await expect(page.getByText("1 requerimiento registrado desde el documento.")).toBeVisible();
 });
+
+test("el Jefe PostVenta también ingresa un requerimiento a mano en su zona", async ({ page, context }) => {
+  await loginAs(context, "u-enc-centro", "ENCARGADO");
+  await page.goto("/encargado");
+  await page.getByRole("link", { name: "Ingresar requerimiento" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByLabel("Obra").locator("option", { hasText: "Condominio Los Robles" })).toHaveCount(0);
+  await page.getByLabel("Obra").selectOption({ label: "Edificio Mirador Central" });
+  await page.getByLabel("Unidad").selectOption({ label: "Torre A 704" });
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByText("Sanitarias", { exact: true }).click();
+  await page.getByLabel("Recinto").selectOption("Cocina");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("textbox", { name: "Descripción" }).fill("Aviso telefónico al Jefe PostVenta: gotea la llave.");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Enviar requerimiento" }).click();
+  await expect(page).toHaveURL(/\/encargado\/tickets\/[^/]+$/);
+});

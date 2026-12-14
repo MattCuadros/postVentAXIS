@@ -146,6 +146,10 @@ Notas:
 - Puedes marcar un requerimiento como **caso especial** indicando el motivo.
 - No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
 
+## Ingresar un requerimiento a mano
+
+En **Ingresar requerimiento** registras un aviso recibido por teléfono, correo o en terreno: eliges la obra y la unidad (solo de tus zonas), el origen, el recinto y la descripción, y puedes agregar fotos. El historial registra que lo ingresaste tú.
+
 ## Responsables de la unidad
 
 Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del recinto o presidente del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.

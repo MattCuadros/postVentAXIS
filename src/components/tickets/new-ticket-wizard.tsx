@@ -94,8 +94,8 @@ export function NewTicketWizard() {
   const { user, actorId } = useSession();
   const api = useDataApi();
   const userId = user?.id;
-  // Personal Axis (Coordinador o Supervisor) ingresa a nombre de una unidad de sus zonas.
-  const onBehalf = user?.role === "ADMIN" || user?.role === "SUPERVISOR";
+  // Personal Axis (Coordinador, Jefe PostVenta o Supervisor) ingresa a nombre de una unidad de sus zonas.
+  const onBehalf = user?.role === "ADMIN" || user?.role === "ENCARGADO" || user?.role === "SUPERVISOR";
   const staff = useStaffScope();
   const backHref = onBehalf ? staff.home : "/propietario";
   const agentDraft = useSyncExternalStore(
