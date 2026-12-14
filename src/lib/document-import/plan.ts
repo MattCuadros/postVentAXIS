@@ -10,6 +10,7 @@ import type { DocumentKind, Ticket, TicketStatus } from "@/types/domain";
 /** Estados que registra cada tipo de documento, en orden. El último es el estado final. */
 export const DOCUMENT_PATH: Record<DocumentKind, TicketStatus[]> = {
   EMAIL: ["INGRESADO"],
+  OFICIO: ["INGRESADO"],
   OI: ["INGRESADO", "EN_REVISION"],
   OT: ["INGRESADO", "EN_REVISION", "VISITA_INSPECTIVA", "ASIGNADO", "PROGRAMADO"],
   OI_FIRMADA: ["INGRESADO", "EN_REVISION", "VISITA_INSPECTIVA", "CERRADO"],

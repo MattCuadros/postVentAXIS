@@ -164,7 +164,9 @@ En **Calendario** ves las visitas y trabajos agendados de tu zona por día, sema
 
 ## Cargar documento
 
-En **Cargar documento** subes un correo, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
+En **Cargar documento** subes un correo, oficio, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
+
+**Oficios** (por ejemplo, un ORD. de un mandante institucional con su informe técnico y registro fotográfico): cada problema fotografiado («Foto N°1 …») queda como un requerimiento aparte, con su recinto y origen de falla propuestos; las fotos repetidas del mismo problema se juntan en uno. La obra se reconoce desde «ANT.» o «ANTECEDENTES»; la unidad la eliges tú. El número del oficio suele ir escrito a mano, así que la descripción cita el número del informe técnico. Si vuelves a cargar el mismo oficio, la aplicación reconoce los requerimientos ya registrados y no los duplica.
 
 ## Estadísticas
 
@@ -200,7 +202,7 @@ El Supervisor trabaja en las zonas que le asigna el Coordinador (por ejemplo, Su
 | Requerimientos | La misma bandeja e inicio del Jefe PostVenta, con todo el flujo: revisión, visita inspectiva, asignación de equipo, programación, ejecución y solicitud de recepción. |
 | Ingresar requerimiento | Registrar a mano un aviso recibido por teléfono o correo: eliges obra y unidad de tu zona y completas el requerimiento. |
 | Calendario | Las visitas y trabajos de tus zonas. |
-| Cargar documento | Registrar requerimientos desde un correo, OI, OT o informe, **solo en unidades ya existentes**. Si la unidad no existe, pídele al Jefe PostVenta que la cree. |
+| Cargar documento | Registrar requerimientos desde un correo, oficio, OI, OT o informe, **solo en unidades ya existentes**. Si la unidad no existe, pídele al Jefe PostVenta que la cree. |
 | Equipos de trabajo | Consultar las cuadrillas y subcontratos de tus zonas. |
 
 No crea obras, unidades ni usuarios, no asigna propietarios ni responsables, y no ve estadísticas, cierre de obra ni solicitudes de acceso. Si una unidad no tiene a nadie que pueda firmar la conformidad, avísale al Jefe PostVenta para que lo registre.

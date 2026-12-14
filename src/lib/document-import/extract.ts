@@ -29,7 +29,9 @@ async function loadPdf(file: File): Promise<{ pdf: PDFDocumentProxy; close: () =
   // Copia del worker de pdfjs-dist servida desde public/ (misma versión que el paquete).
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const data = new Uint8Array(await file.arrayBuffer());
-  const task = pdfjs.getDocument({ data, verbosity: 0 });
+  // Decodificadores de imágenes JBIG2/JPEG 2000 (escaneos con compresión de texto, como los oficios
+  // escaneados): sin ellos pdfjs dibuja la página sin el texto y el OCR no lee nada.
+  const task = pdfjs.getDocument({ data, verbosity: 0, wasmUrl: "/pdfjs-wasm/" });
   return { pdf: await task.promise, close: () => task.destroy() };
 }
 

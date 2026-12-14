@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     // Worker de pdfjs-dist copiado tal cual desde node_modules (código de terceros minificado).
     "public/pdf.worker.min.mjs",
+    "public/pdfjs-wasm/**",
     "**/*.min.*",
   ]),
 ]);

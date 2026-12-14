@@ -5,6 +5,7 @@
 import { parseUnitHint, unitKey } from "@/lib/document-import/match";
 import {
   emptyRequirement,
+  normalizeText,
   parseDocDate,
   sentenceCase,
   type DetectedType,
@@ -27,6 +28,7 @@ export function detectDocumentType(text: string, options: { fromOcr?: boolean } 
   if (/POST\s*VENTA/.test(upper) && /CONFORMIDAD\s+POR\s+EJECUCI|REFERENTE\s+OT|TRABAJOS\s+REALIZADOS/.test(upper)) {
     return "INFORME_AXIS";
   }
+  if (isOficio(upper)) return "OFICIO";
   if (/(^|\n)\s*ASUNTO\s*:/.test(upper) && /(^|\n)\s*DE\s*:/.test(upper)) return "EMAIL";
   return "UNKNOWN";
 }
@@ -41,6 +43,8 @@ export function parseDocument(type: DetectedType, text: string): ParsedDocument 
       return parseAxisReport(text);
     case "EMAIL":
       return parseEmail(text);
+    case "OFICIO":
+      return parseOficio(text);
     default:
       return { type, folio: null, issuedDate: null, subject: null, requirements: [emptyRequirement()], warnings: [] };
   }
@@ -520,4 +524,120 @@ function parseEmail(text: string): ParsedDocument {
   }
 
   return { type: "EMAIL", folio: null, issuedDate: requestDate, subject, requirements, warnings };
+}
+
+// ---------------------------------------------------------------------------
+// Oficio (ORD.) de un mandante institucional con informe técnico y registro fotográfico
+
+/**
+ * Oficio ordinario ("ORD. N°", "ANT.:", "MAT.:") o el informe técnico que suele acompañarlo, con
+ * una foto por problema ("Foto N°1 Filtraciones en ventanas…"). El OCR lee "N°" como "N*" o "Nº".
+ */
+function isOficio(upper: string): boolean {
+  const ord = /(^|\n)[^\n]*\bORD\.?\s*N\s*[°º*O]?/.test(upper) && /(^|\n)\s*(ANT|MAT)\.?\s*:/.test(upper);
+  const report = /INFORME\s+T[EÉ]CNICO/.test(upper) && /\bFOTO\s+N\s*[°º*]/.test(upper);
+  return ord || report;
+}
+
+const SHORT_MONTHS: Record<string, number> = {
+  ENE: 1, FEB: 2, MAR: 3, ABR: 4, MAY: 5, JUN: 6, JUL: 7, AGO: 8, SEP: 9, SET: 9, OCT: 10, NOV: 11, DIC: 12,
+};
+
+/** "20.OCT.026", "20.0CT.2026" (el OCR confunde O y 0) o "20/10/2026" → "YYYY-MM-DD". */
+function oficioDate(value: string): string | null {
+  const short = /(\d{1,2})\s*\.\s*([0O][CT]{2}|[A-Z0]{3})\s*\.\s*(\d{2,4})/i.exec(value);
+  if (short) {
+    const month = SHORT_MONTHS[short[2].toUpperCase().replace(/0/g, "O")];
+    const digits = short[3].replace(/^0(?=\d{2}$)/, "");
+    const year = digits.length === 2 ? 2000 + Number(digits) : Number(digits);
+    if (month) return parseDocDate(`${year}-${month}-${short[1]}`);
+  }
+  return null;
+}
+
+/** Recinto que nombra la descripción ("en oficina de Asesoría técnica", "de calabozo 2"…). */
+function oficioRoom(caption: string): string | null {
+  const patterns = [
+    /\b(oficina\s+de\s+[^,.;]+)/i,
+    /\b(calabozo\s+\d+(?:\s+de\s+(?:adultos?|menores))?)/i,
+    /\b(ba[ñn]os?(?:\s+de\s+[^,.;]+)?)/i,
+    /\b(sala\s+(?:de\s+)?[^,.;]+)/i,
+    /\b(cocina|casino|comedor|bodega|recepci[oó]n|hall|pasillo|escalera|techumbre|cubierta|fachada|patio|estacionamientos?)\b/i,
+    /\b((?:primer|segundo|tercer|cuarto|\d+\s*°?)\s+piso)\b/i,
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.exec(caption);
+    if (match) return sentenceCase(match[1].replace(/\s+de\s+(?:la|el)$/i, ""));
+  }
+  return null;
+}
+
+/** ¿La línea sigue la frase de la leyenda anterior? (prosa en minúscula, no ruido del OCR). */
+function continuesCaption(line: string): boolean {
+  const words = line.trim().split(/\s+/);
+  const letters = line.replace(/[^\p{L}]/gu, "").length;
+  return /^[a-záéíóúñ]/.test(line.trim()) && words.length >= 3 && letters / Math.max(1, line.replace(/\s/g, "").length) > 0.8;
+}
+
+function parseOficio(text: string): ParsedDocument {
+  const warnings: string[] = [];
+  const all = lines(text);
+  const upper = text.toUpperCase();
+
+  const ordNumber = /\bORD\.?\s*N\s*[°º*O]?[\s_]*(\d{1,5})/i.exec(text)?.[1] ?? null;
+  const reportNumber = /INFORME\s+T[EÉ]CNICO[\s\S]{0,120}?N\s*[°º*]\s*(\d{1,6})/i.exec(text)?.[1] ?? null;
+  const folio = ordNumber ? `ORD. N° ${ordNumber}` : reportNumber ? `Informe técnico N° ${reportNumber}` : null;
+  if (ordNumber) warnings.push("El número del oficio suele ir escrito a mano: revisa que corresponda.");
+
+  // Fecha del oficio ("SANTIAGO, 20.OCT.026."), del informe, o la de la firma electrónica.
+  const placeDate = /(^|\n)\s*[A-ZÁÉÍÓÚÑ ]{3,},\s*([^\n]+)/.exec(upper)?.[2] ?? "";
+  const signature = /FECHA\s*\/?\s*HORA\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i.exec(text)?.[1] ?? null;
+  const issuedDate = oficioDate(placeDate) ?? oficioDate(text) ?? parseDocDate(signature);
+
+  const subject = field(text, "\\bMAT\\.?(?=\\s*:)") ?? field(text, "MATERIA");
+  // Obra: "ANTECEDENTES: Cuartel … código Bip 30075895" (una línea) o el "ANT.:" del oficio (varias).
+  const antecedent = field(text, "ANTECEDENTES") ?? block(text, "ANT\\.?", ["MAT", "SANTIAGO", "DE"]);
+  const issuerTag = /POLIC[IÍ]A\s+DE\s+INVESTIGACIONES/i.test(text) ? " PDI" : "";
+  const projectHint = antecedent ? `${antecedent.replace(/\s*c[oó]digo\s+bip\b.*$/i, "").trim()}${issuerTag}` : null;
+
+  // Una petición por leyenda "Foto N°X …"; las fotos repetidas del mismo problema se juntan.
+  const petitions: { caption: string; photos: string[] }[] = [];
+  for (let index = 0; index < all.length; index += 1) {
+    const match = /^\s*Foto\s+N\s*[°º*]?\s*(\S{1,3}?)\.?\s+(\S.*)$/i.exec(all[index]);
+    if (!match) continue;
+    let caption = match[2].trim();
+    while (!/\.$/.test(caption) && index + 1 < all.length && continuesCaption(all[index + 1])) {
+      index += 1;
+      caption = `${caption} ${all[index].trim()}`;
+    }
+    caption = caption.replace(/\.$/, "").replace(/\s+/g, " ");
+    // El OCR lee "5", "6" o "8" como "S" o "%": el número de foto se toma del orden si no es un dígito.
+    const photo = /^\d+$/.test(match[1]) ? match[1] : String(petitions.reduce((count, item) => count + item.photos.length, 0) + 1);
+    const same = petitions.find((item) => normalizeText(item.caption) === normalizeText(caption));
+    if (same) same.photos.push(photo);
+    else petitions.push({ caption, photos: [photo] });
+  }
+
+  const reference = reportNumber ? `Informe técnico ${reportNumber}` : ordNumber ? `ORD. ${ordNumber}` : null;
+  const requirements: ParsedRequirement[] = petitions.map((petition) => {
+    const photos = petition.photos.length === 1 ? `foto ${petition.photos[0]}` : `fotos ${petition.photos.slice(0, -1).join(", ")} y ${petition.photos.at(-1)}`;
+    return {
+      ...emptyRequirement(),
+      projectHint,
+      room: oficioRoom(petition.caption),
+      // Elemento afectado sin el síntoma ("Filtraciones en ventanas…" → "ventanas…"): orienta el origen de la falla.
+      item: petition.caption.replace(/^(?:filtraci[oó]n(?:es)?|manchas?|humedad(?:es)?|fisuras?|grietas?|da[ñn]os?)\s+(?:en|de)?\s*(?:las?|los?|el)?\s*/i, ""),
+      problem: petition.caption,
+      // Se cita el informe técnico (número impreso), no el del oficio, que suele ir a mano.
+      description: `${sentenceCase(petition.caption)} (${reportNumber ? `informe técnico N° ${reportNumber}, ` : ""}${photos}).`,
+      externalRefs: reference ? [`${reference} / ${photos}`] : [],
+      requestDate: issuedDate,
+    };
+  });
+
+  if (requirements.length === 0) {
+    warnings.push("No encontramos peticiones con «Foto N°…»: completa el requerimiento con lo que pide el oficio.");
+    requirements.push({ ...emptyRequirement(), projectHint, description: subject, requestDate: issuedDate });
+  }
+  return { type: "OFICIO", folio, issuedDate, subject, requirements, warnings };
 }

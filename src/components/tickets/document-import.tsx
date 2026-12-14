@@ -43,7 +43,7 @@ interface LoadedDocument {
   parsed: ParsedDocument;
 }
 
-/** Carga de un PDF o imagen PNG/JPG (correo, OI, OT, OI firmada o informe AXIS) como requerimiento(s). Solo encargados. */
+/** Carga de un PDF o imagen PNG/JPG (correo, oficio, OI, OT, OI firmada o informe AXIS) como requerimiento(s). Solo encargados. */
 export function DocumentImport() {
   const { user } = useSession();
   const api = useDataApi();
@@ -218,7 +218,7 @@ export function DocumentImport() {
     <div className="pb-8">
       <PageHeader
         title="Cargar documento"
-        subtitle="Registra requerimientos desde un correo, una OI, una OT o un informe de trabajo, en PDF o imagen (PNG, JPG)."
+        subtitle="Registra requerimientos desde un correo, un oficio, una OI, una OT o un informe de trabajo, en PDF o imagen (PNG, JPG)."
       />
 
       {error && (
@@ -258,10 +258,11 @@ export function DocumentImport() {
           >
             <UploadIcon className="h-8 w-8 text-accent" />
             <span className="font-bold text-accent">Elegir PDF o imagen, o arrastrarlo aquí</span>
-            <span className="text-sm text-ink-secondary">Correo impreso, OI, OI firmada, OT o informe de trabajo AXIS · PDF, PNG o JPG · hasta 15 MB</span>
+            <span className="text-sm text-ink-secondary">Correo impreso, oficio, OI, OI firmada, OT o informe de trabajo AXIS · PDF, PNG o JPG · hasta 15 MB</span>
           </label>
           <ul className="mt-5 grid gap-2 text-sm text-ink-secondary sm:grid-cols-2">
             <li><strong className="text-ink">Correo:</strong> crea el requerimiento (uno por fila o punto de la lista).</li>
+            <li><strong className="text-ink">Oficio (ORD.) con informe técnico:</strong> un requerimiento por cada problema fotografiado.</li>
             <li><strong className="text-ink">OI:</strong> queda en revisión con la visita agendada.</li>
             <li><strong className="text-ink">OT:</strong> queda con el trabajo programado.</li>
             <li><strong className="text-ink">OI firmada o informe AXIS:</strong> cierra el requerimiento con la conformidad firmada.</li>
