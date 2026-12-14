@@ -26,8 +26,9 @@ export type TicketStatus =
  * OTRO: obra que no calza en los demás tipos; admite cualquier tipo de unidad o recinto.
  */
 export type ProjectType = "HABITACIONAL_EXTENSION" | "HABITACIONAL_ALTURA" | "HABITACIONAL_MIXTO" | "RETAIL" | "INSTITUCIONAL" | "URBANIZACION" | "OFICINAS" | "INDUSTRIAL" | "OTRO";
+/** BODEGA: bodega de la obra (número o código como B-001, piso 1 o subterráneo; migración 0027). */
 /** ESPACIO_COMUN: quincho, sala multiuso, piscina…; sin propietario, lo gestiona solo el comité (migración 0019). */
-export type UnitType = "CASA" | "DEPARTAMENTO" | "LOCAL" | "OFICINA" | "RECINTO" | "SECTOR" | "ESPACIO_COMUN";
+export type UnitType = "CASA" | "DEPARTAMENTO" | "LOCAL" | "OFICINA" | "RECINTO" | "SECTOR" | "BODEGA" | "ESPACIO_COMUN";
 export type WorkCrewType = "INTERNO" | "SUBCONTRATO";
 
 export interface GeoPoint {

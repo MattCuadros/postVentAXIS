@@ -15,19 +15,19 @@ export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
 };
 
 export const UNIT_TYPE_LABEL: Record<UnitType, string> = {
-  CASA: "Casa", DEPARTAMENTO: "Departamento", LOCAL: "Local", OFICINA: "Oficina", RECINTO: "Recinto", SECTOR: "Sector", ESPACIO_COMUN: "Espacio común",
+  CASA: "Casa", DEPARTAMENTO: "Departamento", LOCAL: "Local", OFICINA: "Oficina", RECINTO: "Recinto", SECTOR: "Sector", BODEGA: "Bodega", ESPACIO_COMUN: "Espacio común",
 };
 
 const UNIT_TYPES_BY_PROJECT: Record<ProjectType, UnitType[]> = {
   HABITACIONAL_EXTENSION: ["CASA", "ESPACIO_COMUN"],
-  HABITACIONAL_ALTURA: ["DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"],
-  HABITACIONAL_MIXTO: ["CASA", "DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"],
-  RETAIL: ["LOCAL", "ESPACIO_COMUN"],
+  HABITACIONAL_ALTURA: ["DEPARTAMENTO", "LOCAL", "BODEGA", "ESPACIO_COMUN"],
+  HABITACIONAL_MIXTO: ["CASA", "DEPARTAMENTO", "LOCAL", "BODEGA", "ESPACIO_COMUN"],
+  RETAIL: ["LOCAL", "BODEGA", "ESPACIO_COMUN"],
   INSTITUCIONAL: ["RECINTO", "ESPACIO_COMUN"],
   URBANIZACION: ["SECTOR", "ESPACIO_COMUN"],
-  OFICINAS: ["OFICINA", "LOCAL", "ESPACIO_COMUN"],
+  OFICINAS: ["OFICINA", "LOCAL", "BODEGA", "ESPACIO_COMUN"],
   INDUSTRIAL: ["RECINTO", "ESPACIO_COMUN"],
-  OTRO: ["RECINTO", "CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "SECTOR", "ESPACIO_COMUN"],
+  OTRO: ["RECINTO", "CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "SECTOR", "BODEGA", "ESPACIO_COMUN"],
 };
 
 /** Toda obra admite espacios comunes (último de la lista, para que no sea el tipo por defecto). */
@@ -43,6 +43,7 @@ export function unitFields(unitType: UnitType): { tower: boolean; floor: boolean
     case "LOCAL": return { tower: false, floor: true, number: true, freeText: false };
     case "RECINTO": return { tower: false, floor: true, number: false, freeText: true };
     case "SECTOR": return { tower: false, floor: false, number: false, freeText: true };
+    case "BODEGA": return { tower: true, floor: true, number: true, freeText: false };
     case "ESPACIO_COMUN": return { tower: true, floor: true, number: false, freeText: true };
   }
 }

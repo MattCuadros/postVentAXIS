@@ -5,14 +5,14 @@ import { approvalForNewProject, canEditProject, withoutUnapprovedProjects } from
 describe("project type rules", () => {
   it("exposes only the approved unit types for each project kind", () => {
     expect(allowedUnitTypes("HABITACIONAL_EXTENSION")).toEqual(["CASA", "ESPACIO_COMUN"]);
-    expect(allowedUnitTypes("HABITACIONAL_ALTURA")).toEqual(["DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"]);
-    expect(allowedUnitTypes("RETAIL")).toEqual(["LOCAL", "ESPACIO_COMUN"]);
-    expect(allowedUnitTypes("OFICINAS")).toEqual(["OFICINA", "LOCAL", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("HABITACIONAL_ALTURA")).toEqual(["DEPARTAMENTO", "LOCAL", "BODEGA", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("RETAIL")).toEqual(["LOCAL", "BODEGA", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("OFICINAS")).toEqual(["OFICINA", "LOCAL", "BODEGA", "ESPACIO_COMUN"]);
     expect(allowedUnitTypes("INSTITUCIONAL")).toEqual(["RECINTO", "ESPACIO_COMUN"]);
     expect(allowedUnitTypes("INDUSTRIAL")).toEqual(["RECINTO", "ESPACIO_COMUN"]);
     expect(allowedUnitTypes("URBANIZACION")).toEqual(["SECTOR", "ESPACIO_COMUN"]);
-    expect(allowedUnitTypes("HABITACIONAL_MIXTO")).toEqual(["CASA", "DEPARTAMENTO", "LOCAL", "ESPACIO_COMUN"]);
-    expect(allowedUnitTypes("OTRO")).toEqual(["RECINTO", "CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "SECTOR", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("HABITACIONAL_MIXTO")).toEqual(["CASA", "DEPARTAMENTO", "LOCAL", "BODEGA", "ESPACIO_COMUN"]);
+    expect(allowedUnitTypes("OTRO")).toEqual(["RECINTO", "CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "SECTOR", "BODEGA", "ESPACIO_COMUN"]);
   });
 
   it("defines owner-facing role labels and unit fields", () => {
@@ -25,6 +25,7 @@ describe("project type rules", () => {
     expect(unitFields("CASA")).toEqual({ tower: false, floor: false, number: true, freeText: false });
     expect(unitFields("LOCAL")).toEqual({ tower: false, floor: true, number: true, freeText: false });
     expect(unitFields("RECINTO").freeText).toBe(true);
+    expect(unitFields("BODEGA")).toEqual({ tower: true, floor: true, number: true, freeText: false });
   });
 });
 
