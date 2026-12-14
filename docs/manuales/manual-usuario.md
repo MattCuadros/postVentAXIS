@@ -18,6 +18,7 @@ Dirección de la aplicación: **https://post-vent-axis.vercel.app**
 |---|---|
 | Propietario o administrador | Ingresa requerimientos de sus unidades, sigue su avance y da (o no) su conformidad al trabajo. |
 | Jefe PostVenta | Atiende los requerimientos de su zona: revisión, visita inspectiva, equipo, programación, ejecución y recepción. |
+| Supervisor | Atiende los requerimientos de su zona igual que el Jefe PostVenta e ingresa requerimientos a mano o desde un documento, pero no crea obras, unidades ni usuarios, ni ve estadísticas o cierre de obra. |
 | Administrador de obra | Consulta indicadores de sus obras, en modo solo lectura y sin datos personales. |
 | Gerente | Consulta estadísticas por zona, indicadores, indicadores de obra y el listado de requerimientos de todas las zonas, en modo solo lectura. |
 | Coordinador | Ve todas las zonas, gestiona usuarios, obras, unidades y equipos, y revisa indicadores y estadísticas (antes se llamaba Superadministrador). |
@@ -145,6 +146,10 @@ Notas:
 - Puedes marcar un requerimiento como **caso especial** indicando el motivo.
 - No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
 
+## Ingresar un requerimiento a mano
+
+En **Ingresar requerimiento** registras un aviso recibido por teléfono, correo o en terreno: eliges la obra y la unidad (solo de tus zonas), el origen, el recinto y la descripción, y puedes agregar fotos. El historial registra que lo ingresaste tú.
+
 ## Responsables de la unidad
 
 Desde el detalle del requerimiento puedes agregar, editar o quitar responsables de la unidad (familiares, representante o administrador del recinto o presidente del comité) e indicar si pueden firmar la conformidad. Si la unidad no tiene propietario, puedes asignárselo ahí mismo.
@@ -163,7 +168,9 @@ En **Calendario** ves las visitas y trabajos agendados de tu zona por día, sema
 
 ## Cargar documento
 
-En **Cargar documento** subes un correo, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
+En **Cargar documento** subes un correo, oficio, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
+
+**Oficios** (por ejemplo, un ORD. de un mandante institucional con su informe técnico y registro fotográfico): cada problema fotografiado («Foto N°1 …») queda como un requerimiento aparte, con su recinto y origen de falla propuestos; las fotos repetidas del mismo problema se juntan en uno. La obra se reconoce desde «ANT.» o «ANTECEDENTES»; la unidad la eliges tú. El número del oficio suele ir escrito a mano, así que la descripción cita el número del informe técnico. Si vuelves a cargar el mismo oficio, la aplicación reconoce los requerimientos ya registrados y no los duplica.
 
 ## Estadísticas
 
@@ -178,6 +185,10 @@ En **Estadísticas** tienes el tablero de tu zona:
 
 En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Puedes darlas de alta **como Propietario** con **Dar de alta como Propietario**; la persona recibe un correo avisándole que ya puede ingresar. Luego asígnale su unidad desde el requerimiento. Para otro perfil, o para rechazar una solicitud, avísale al Coordinador.
 
+## Obras y unidades
+
+En **Obras y unidades** ves las obras de tus zonas. Puedes **crear una obra** (a mano o con **Cargar obra desde plantilla**), pero queda **pendiente de validación del Coordinador**: mientras tanto puedes cargarle unidades, pero no recibe requerimientos y solo la ven tú y el Coordinador. Si el Coordinador la rechaza, verás el motivo en la obra; corrígela con **Corregir y reenviar** y vuelve a quedar pendiente. Las **unidades** de cualquier obra de tu zona las creas, editas e importas siempre sin validación. Una obra ya aprobada solo la edita el Coordinador.
+
 ## Equipos de trabajo
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
@@ -186,7 +197,21 @@ En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zo
 
 En **Cierre de obra** consultas los documentos de calidad que el equipo de obra entregó al cierre (cada uno se abre en el Google Drive de Axis con **Abrir en Drive**, con tu cuenta Axis DC) (planos as-built, garantías, manual de uso, evaluaciones de subcontratistas y otros) de las obras de tus zonas. En **Registro de subcontratos** puedes **Importar a Equipos de trabajo** la planilla cargada (o **Importar planilla** desde tu equipo): cada fila crea o actualiza el subcontrato de esa obra con su RUT, especialidad, contacto y evaluación.
 
-# 6. Administrador de obra
+# 6. Supervisor
+
+El Supervisor trabaja en las zonas que le asigna el Coordinador (por ejemplo, Supervisor de Postventa Centro solo ve las obras y requerimientos de esa zona). Su menú tiene:
+
+| Sección | Qué puedes hacer |
+|---|---|
+| Requerimientos | La misma bandeja e inicio del Jefe PostVenta, con todo el flujo: revisión, visita inspectiva, asignación de equipo, programación, ejecución y solicitud de recepción. |
+| Ingresar requerimiento | Registrar a mano un aviso recibido por teléfono o correo: eliges obra y unidad de tu zona y completas el requerimiento. |
+| Calendario | Las visitas y trabajos de tus zonas. |
+| Cargar documento | Registrar requerimientos desde un correo, oficio, OI, OT o informe, **solo en unidades ya existentes**. Si la unidad no existe, pídele al Jefe PostVenta que la cree. |
+| Equipos de trabajo | Consultar las cuadrillas y subcontratos de tus zonas. |
+
+No crea obras, unidades ni usuarios, no asigna propietarios ni responsables, y no ve estadísticas, cierre de obra ni solicitudes de acceso. Si una unidad no tiene a nadie que pueda firmar la conformidad, avísale al Jefe PostVenta para que lo registre.
+
+# 7. Administrador de obra
 
 En **Indicadores** ves, en modo solo lectura, las fallas de tus obras (incluidas las ya entregadas) por origen, por torre y piso, y el desempeño de los equipos internos y subcontratos. No se muestran nombres, correos ni teléfonos de propietarios.
 
@@ -201,7 +226,7 @@ En **Cierre de obra** cargas los documentos de calidad que Postventa necesita al
 
 Puedes quitar un archivo mientras no esté aprobado.
 
-# 7. Gerente
+# 8. Gerente
 
 El Gerente consulta la postventa de **todas las zonas en modo solo lectura**: no cambia estados, no asigna equipos ni edita datos. Al ingresar llega a **Estadísticas por zona**.
 
@@ -214,7 +239,7 @@ El Gerente consulta la postventa de **todas las zonas en modo solo lectura**: no
 
 Al Gerente lo da de alta el Coordinador en **Usuarios** (perfil Gerente; no necesita zonas ni obras).
 
-# 8. Coordinador
+# 9. Coordinador
 
 El Coordinador ve todas las zonas y **también es Jefe PostVenta de todas ellas**: puede hacer todo lo que hacen los demás perfiles desde su propia sección.
 
@@ -223,7 +248,7 @@ El Coordinador ve todas las zonas y **también es Jefe PostVenta de todas ellas*
 | Indicadores | Resumen general por período y tipo de obra, con exportación a Excel. |
 | Estadísticas por zona | El mismo tablero del Jefe PostVenta, para todas las zonas o una en particular (muestra su Jefe PostVenta). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
-| Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (Jefe PostVenta) u obras (administrador de obra). |
+| Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (Jefe PostVenta o Supervisor) u obras (administrador de obra). |
 | Obras y unidades | **Cargar obra desde plantilla** crea una obra completa desde Excel (ver abajo). Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
 | Ingresar requerimiento | Ingresa un requerimiento a nombre de cualquier unidad (por ejemplo, un aviso por teléfono): elige obra y unidad, y sigue los mismos pasos del propietario. El historial registra que lo ingresaste tú. |
@@ -241,6 +266,10 @@ En **Obras y unidades › Cargar obra desde plantilla**:
 1. **Descargar plantilla** y abrirla en Excel. En la hoja **Obra** completas un dato por fila (nombre, código de 2 a 4 letras, tipo de obra y zona desde la lista, dirección, comuna, ubicación, fechas de recepción y, opcional, el representante) y, más abajo, la **configuración de unidades** según el tipo de obra: torres, pisos y departamentos por piso; cantidad de casas o locales; o el detalle de recintos con su piso, y los espacios comunes. La hoja **Unidades** se genera sola desde esa configuración; ahí puedes agregar la fecha de entrega y los datos del propietario de cada unidad (opcionales). **Instrucciones** explica cada paso. En obras **Habitacional mixto** (casas, edificios y locales en un mismo conjunto) y en casas o locales de cualquier obra, la columna **Dirección** guarda la dirección propia de la unidad (calle y número municipal). El tipo **Otro** es para obras que no calzan en los demás tipos y admite cualquier tipo de unidad o recinto.
 2. Guárdala y presiona **Cargar plantilla completada**. Verás un resumen: los datos de la obra, la ubicación (si la dejaste vacía se busca con la dirección y comuna; revisa que sea el lugar correcto) y cuántas unidades se crearán. Las filas con errores se listan y se omiten.
 3. **Crear obra y N unidades** guarda todo de una vez (o nada, si algo falla). Las fechas de recepción de la hoja Obra se aplican a las unidades que no traen la suya.
+
+## Validar obras creadas por un Jefe PostVenta
+
+Cuando un Jefe PostVenta crea una obra, **Obras y unidades** muestra un distintivo rojo con la cantidad por validar. En el detalle de la obra: **Aprobar obra** la deja activa para recibir requerimientos; **Corregir datos** te permite ajustarla antes de aprobar; **Rechazar** pide un motivo, que verá el Jefe PostVenta para corregirla y reenviarla (la obra y sus unidades no se borran).
 
 ## Ver la aplicación como otro perfil
 
@@ -278,7 +307,7 @@ Si la solicitud no corresponde, presiona **Rechazar** (no se envía correo).
 
 Cualquier persona con cuenta de Google puede entrar una vez dada de alta (no solo correos @axisdc.cl). El alta debe hacerla un Coordinador que haya ingresado con Google.
 
-# 9. Preguntas frecuentes
+# 10. Preguntas frecuentes
 
 **No veo un requerimiento que ingresé en otro computador.** Si lo ingresaste desde la pantalla de pruebas, quedó solo en ese navegador. Lo ingresado habiendo entrado con Google se ve desde cualquier equipo.
 

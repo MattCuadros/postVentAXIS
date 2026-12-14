@@ -47,6 +47,10 @@ describe("decideRoute con sesión", () => {
     expect(decideRoute("/admin-obra", "u-ao", "ADMIN_OBRA", true)).toEqual(NEXT);
     expect(decideRoute("/admin", "u-ao", "ADMIN_OBRA", true)).toEqual(to("/admin-obra"));
     expect(decideRoute("/propietario/nuevo", "u-p", "PROPIETARIO", true)).toEqual(NEXT);
+    expect(decideRoute("/supervisor/calendario", "u-sup", "SUPERVISOR", true)).toEqual(NEXT);
+    // El Supervisor no entra a la sección del Jefe PostVenta (estadísticas, cierre, solicitudes, obras).
+    expect(decideRoute("/encargado/estadisticas", "u-sup", "SUPERVISOR", true)).toEqual(to("/supervisor"));
+    expect(decideRoute("/supervisor", "u-enc", "ENCARGADO", true)).toEqual(to("/encargado"));
   });
 });
 

@@ -80,6 +80,8 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
 
   // El encargado solo accede a tickets de obras en sus zonas; Coordinador y Gerente, a todos.
   const readOnly = user.role === "GERENTE";
+  // El Supervisor atiende el requerimiento, pero no registra propietarios (ni crea usuarios).
+  const canAssignOwner = !readOnly && user.role !== "SUPERVISOR";
   const allowed = user.role === "ADMIN" || readOnly || (project !== undefined && user.zoneIds.includes(project.zoneId));
   if (ticket === undefined || unit === undefined || project === undefined || !allowed) {
     return (
@@ -166,12 +168,17 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
                           to: "EN_RECEPCION",
                           message: "Espacio común: asigna en la obra un administrador del recinto o presidente del comité con permiso de firma para solicitar la recepción.",
                         }
-                      : {
-                          to: "EN_RECEPCION",
-                          message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
-                          actionLabel: `Asignar ${personLower}`,
-                          onAction: () => setAssigningOwner(true),
-                        }
+                      : canAssignOwner
+                        ? {
+                            to: "EN_RECEPCION",
+                            message: "Agrega un titular o un responsable con permiso de firma para solicitar la recepción.",
+                            actionLabel: `Asignar ${personLower}`,
+                            onAction: () => setAssigningOwner(true),
+                          }
+                        : {
+                            to: "EN_RECEPCION",
+                            message: "La unidad no tiene titular ni responsable con permiso de firma: pide al Jefe PostVenta que lo registre para solicitar la recepción.",
+                          }
                     : undefined
                 }
               />
@@ -193,7 +200,7 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             ) : (
               <>
                 <p className="text-sm text-ink-secondary">Sin {personLower}.</p>
-                {!readOnly && <button type="button" className="mt-2 text-sm font-bold text-accent hover:underline" onClick={() => setAssigningOwner(true)}>
+                {canAssignOwner && <button type="button" className="mt-2 text-sm font-bold text-accent hover:underline" onClick={() => setAssigningOwner(true)}>
                   Asignar {personLower}
                 </button>}
               </>

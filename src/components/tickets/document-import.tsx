@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { buildDrafts, draftErrors, type DraftSources, type ImportDraft } from "@/components/tickets/import-draft";
+import { buildDrafts, draftErrors, withoutNewRecords, type DraftSources, type ImportDraft } from "@/components/tickets/import-draft";
 import { ImportDraftCard } from "@/components/tickets/import-draft-card";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { UploadIcon } from "@/components/ui/icons";
@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi, type ImportResult } from "@/data/api";
 import { saveDocumentFile } from "@/data/document-store";
 import { useSession } from "@/data/session-context";
+import { isProjectApproved } from "@/lib/project-approval";
 import { useStaffScope } from "@/data/use-staff-scope";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
@@ -42,11 +43,13 @@ interface LoadedDocument {
   parsed: ParsedDocument;
 }
 
-/** Carga de un PDF o imagen PNG/JPG (correo, OI, OT, OI firmada o informe AXIS) como requerimiento(s). Solo encargados. */
+/** Carga de un PDF o imagen PNG/JPG (correo, oficio, OI, OT, OI firmada o informe AXIS) como requerimiento(s). Solo encargados. */
 export function DocumentImport() {
   const { user } = useSession();
   const api = useDataApi();
   const { zoneIds, ticketBase, home } = useStaffScope();
+  // El Supervisor registra requerimientos solo en unidades existentes: no crea unidades ni propietarios.
+  const canCreateRecords = user?.role !== "SUPERVISOR";
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: projects } = useQuery(api.getProjects);
@@ -66,7 +69,7 @@ export function DocumentImport() {
   const [dragging, setDragging] = useState(false);
 
   const zoneProjects = useMemo(
-    () => (projects ?? []).filter((project) => zoneIds?.includes(project.zoneId)),
+    () => (projects ?? []).filter((project) => zoneIds?.includes(project.zoneId) && isProjectApproved(project)),
     [projects, zoneIds],
   );
   const sources: DraftSources | null = useMemo(() => {
@@ -77,6 +80,11 @@ export function DocumentImport() {
   const included = drafts.filter((draft) => draft.include);
   const errorsByKey = new Map(drafts.map((draft) => [draft.key, draftErrors(draft, sources ?? undefined)]));
   const hasErrors = included.some((draft) => Object.keys(errorsByKey.get(draft.key) ?? {}).length > 0);
+
+  function initialDrafts(parsed: ParsedDocument, current: DraftSources): ImportDraft[] {
+    const built = buildDrafts(parsed, current);
+    return canCreateRecords ? built : built.map((draft) => withoutNewRecords(draft, current.units));
+  }
 
   async function handleFile(file: File | undefined) {
     if (!file || !sources) return;
@@ -113,7 +121,7 @@ export function DocumentImport() {
           ? { ...parsed, warnings: ["No reconocimos el tipo de documento: elige el tipo correcto y completa los datos.", ...parsed.warnings] }
           : parsed,
       });
-      setDrafts(buildDrafts(parsed, sources));
+      setDrafts(initialDrafts(parsed, sources));
       setShowErrors(false);
       setStep({ name: "review" });
     } catch {
@@ -132,7 +140,7 @@ export function DocumentImport() {
     if (!loaded || !sources) return;
     const parsed = parseDocument(kind, loaded.text);
     setLoaded({ ...loaded, kind, parsed });
-    setDrafts(buildDrafts(parsed, sources));
+    setDrafts(initialDrafts(parsed, sources));
   }
 
   async function handleConfirm() {
@@ -171,7 +179,7 @@ export function DocumentImport() {
           },
           projectId: draft.projectId,
           unitId: draft.unitMode === "existing" ? draft.unitId : null,
-          newUnit: draft.unitMode === "new"
+          newUnit: canCreateRecords && draft.unitMode === "new"
             ? {
                 type: draft.newUnit.type,
                 tower: (draft.newUnit.type === "DEPARTAMENTO" || draft.newUnit.type === "OFICINA") && draft.newUnit.tower.trim() ? draft.newUnit.tower.trim().toUpperCase() : null,
@@ -183,7 +191,7 @@ export function DocumentImport() {
               }
             : null,
           ownerId: draft.ownerMode === "existing" ? draft.ownerId || null : null,
-          newOwner: draft.ownerMode === "new"
+          newOwner: canCreateRecords && draft.ownerMode === "new"
             ? { name: draft.newOwner.name.trim(), email: draft.newOwner.email.trim().toLowerCase(), phone: draft.newOwner.phone.trim() }
             : null,
           categoryId: draft.categoryId,
@@ -210,7 +218,7 @@ export function DocumentImport() {
     <div className="pb-8">
       <PageHeader
         title="Cargar documento"
-        subtitle="Registra requerimientos desde un correo, una OI, una OT o un informe de trabajo, en PDF o imagen (PNG, JPG)."
+        subtitle="Registra requerimientos desde un correo, un oficio, una OI, una OT o un informe de trabajo, en PDF o imagen (PNG, JPG)."
       />
 
       {error && (
@@ -250,10 +258,11 @@ export function DocumentImport() {
           >
             <UploadIcon className="h-8 w-8 text-accent" />
             <span className="font-bold text-accent">Elegir PDF o imagen, o arrastrarlo aquí</span>
-            <span className="text-sm text-ink-secondary">Correo impreso, OI, OI firmada, OT o informe de trabajo AXIS · PDF, PNG o JPG · hasta 15 MB</span>
+            <span className="text-sm text-ink-secondary">Correo impreso, oficio, OI, OI firmada, OT o informe de trabajo AXIS · PDF, PNG o JPG · hasta 15 MB</span>
           </label>
           <ul className="mt-5 grid gap-2 text-sm text-ink-secondary sm:grid-cols-2">
             <li><strong className="text-ink">Correo:</strong> crea el requerimiento (uno por fila o punto de la lista).</li>
+            <li><strong className="text-ink">Oficio (ORD.) con informe técnico:</strong> un requerimiento por cada problema fotografiado.</li>
             <li><strong className="text-ink">OI:</strong> queda en revisión con la visita agendada.</li>
             <li><strong className="text-ink">OT:</strong> queda con el trabajo programado.</li>
             <li><strong className="text-ink">OI firmada o informe AXIS:</strong> cierra el requerimiento con la conformidad firmada.</li>
@@ -324,6 +333,7 @@ export function DocumentImport() {
                 sources={sources}
                 errors={showErrors && draft.include ? (errorsByKey.get(draft.key) ?? {}) : {}}
                 onChange={(next) => setDrafts((current) => current.map((item) => (item.key === next.key ? next : item)))}
+                canCreateRecords={canCreateRecords}
               />
             ))}
             {showErrors && hasErrors && (

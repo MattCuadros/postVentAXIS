@@ -5,6 +5,7 @@ import { SessionContext } from "@/data/session-context";
 import { useDataContext } from "@/data/store-context";
 import type { DataState } from "@/data/store";
 import { showsExamples, withoutExamples } from "@/lib/example-data";
+import { seesUnapprovedProjects, withoutUnapprovedProjects } from "@/lib/project-approval";
 
 const KEY = "postventaxis:mostrar-ejemplos";
 const listeners = new Set<() => void>();
@@ -39,7 +40,8 @@ export function useCoordinatorExamples(): [boolean, (value: boolean) => void] {
 
 /**
  * Datos que se muestran: sin los de ejemplo para cualquier sesión real, salvo que el Coordinador los
- * active. Las escrituras siguen usando el estado completo (`useDataContext`).
+ * active, y sin las obras por validar para quien no es Coordinador ni Jefe PostVenta (también al
+ * "Ver como"). Las escrituras siguen usando el estado completo (`useDataContext`).
  */
 export function useVisibleState(): { state: DataState; examplesVisible: boolean } {
   const { state } = useDataContext();
@@ -47,6 +49,10 @@ export function useVisibleState(): { state: DataState; examplesVisible: boolean 
   const [wanted] = useCoordinatorExamples();
   const realUser = session?.realUser ?? null;
   const examplesVisible = showsExamples(realUser, state.remote, wanted);
-  const visible = useMemo(() => (examplesVisible ? state : withoutExamples(state)), [examplesVisible, state]);
+  const hideUnapproved = session?.user != null && !seesUnapprovedProjects(session.user.role);
+  const visible = useMemo(() => {
+    const shown = examplesVisible ? state : withoutExamples(state);
+    return hideUnapproved ? withoutUnapprovedProjects(shown) : shown;
+  }, [examplesVisible, hideUnapproved, state]);
   return { state: visible, examplesVisible };
 }

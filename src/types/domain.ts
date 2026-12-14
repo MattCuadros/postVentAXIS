@@ -8,7 +8,7 @@
  * ADMIN_OBRA: administrador de obra, solo lectura de indicadores de fallas de sus obras (incluidas
  * las ya entregadas). No participa en la máquina de estados de los tickets.
  */
-export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA" | "GERENTE";
+export type Role = "ADMIN" | "ENCARGADO" | "PROPIETARIO" | "ADMIN_OBRA" | "GERENTE" | "SUPERVISOR";
 
 export type TicketStatus =
   | "INGRESADO"
@@ -47,7 +47,7 @@ export interface User {
   email: string;
   phone: string;
   role: Role;
-  /** Solo ENCARGADO: zonas bajo su responsabilidad. */
+  /** Solo ENCARGADO y SUPERVISOR: zonas bajo su responsabilidad. */
   zoneIds: string[];
   /** Solo ADMIN_OBRA: obras que administra (en construcción o ya entregadas). */
   projectIds: string[];
@@ -77,7 +77,18 @@ export interface Project {
   location: GeoPoint;
   /** Solo lo ven el Coordinador y el encargado de la zona (tabla aparte en Supabase, 0016). */
   representative?: ProjectRepresentative | null;
+  /**
+   * Validación del Coordinador (migración 0023). Ausente o null = aprobada. Una obra creada por un
+   * Jefe PostVenta queda PENDIENTE: admite unidades, pero no requerimientos, hasta que se apruebe.
+   */
+  approvalStatus?: ProjectApprovalStatus | null;
+  /** Quien la creó y pidió la validación (Jefe PostVenta). */
+  requestedById?: string | null;
+  /** Motivo del rechazo, visible para quien la pidió. */
+  rejectionReason?: string | null;
 }
+
+export type ProjectApprovalStatus = "PENDIENTE" | "RECHAZADA";
 
 export interface Unit {
   id: string;
@@ -194,7 +205,7 @@ export interface Ticket {
 
 /** Datos que una transición puede registrar además del cambio de estado. */
 /** Tipos de documento que el encargado puede cargar para registrar o avanzar un requerimiento. */
-export type DocumentKind = "EMAIL" | "OI" | "OI_FIRMADA" | "OT" | "INFORME_AXIS";
+export type DocumentKind = "EMAIL" | "OFICIO" | "OI" | "OI_FIRMADA" | "OT" | "INFORME_AXIS";
 
 /** PDF adjunto a un ticket. El archivo vive en IndexedDB del navegador (src/data/document-store.ts). */
 export interface TicketDocument {

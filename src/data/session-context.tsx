@@ -34,6 +34,7 @@ interface SessionContextValue {
 /** Perfil que corresponde a la sección (ruta) para el Coordinador. */
 export function viewRoleForPath(pathname: string): Exclude<Role, "ADMIN"> | null {
   if (pathname === "/encargado" || pathname.startsWith("/encargado/")) return "ENCARGADO";
+  if (pathname === "/supervisor" || pathname.startsWith("/supervisor/")) return "SUPERVISOR";
   if (pathname === "/gerencia" || pathname.startsWith("/gerencia/")) return "GERENTE";
   if (pathname === "/admin-obra" || pathname.startsWith("/admin-obra/")) return "ADMIN_OBRA";
   if (pathname === "/propietario" || pathname.startsWith("/propietario/")) return "PROPIETARIO";
@@ -92,6 +93,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const user = useMemo(() => {
     if (!realUser || viewAs === null) return realUser;
     if (viewAs === "ENCARGADO") return { ...realUser, role: "ENCARGADO" as const, zoneIds: state.zones.map((zone) => zone.id) };
+    if (viewAs === "SUPERVISOR") return { ...realUser, role: "SUPERVISOR" as const, zoneIds: state.zones.map((zone) => zone.id) };
     if (viewAs === "GERENTE") return { ...realUser, role: "GERENTE" as const, zoneIds: [], projectIds: [] };
     if (viewAs === "ADMIN_OBRA") return { ...realUser, role: "ADMIN_OBRA" as const, projectIds: state.projects.map((project) => project.id) };
     const unit = state.units.find((item) => item.id === viewUnitId);

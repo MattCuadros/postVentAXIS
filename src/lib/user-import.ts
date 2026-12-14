@@ -9,6 +9,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   ADMIN_OBRA: "Administrador de obra",
   ADMIN: "Coordinador",
   GERENTE: "Gerente",
+  SUPERVISOR: "Supervisor",
 };
 
 /** Plural para los filtros por rol ("Jefes PostVenta", "Administradores de obra"). */
@@ -18,6 +19,7 @@ export const ROLE_LABEL_PLURAL: Record<Role, string> = {
   ADMIN_OBRA: "Administradores de obra",
   ADMIN: "Coordinadores",
   GERENTE: "Gerentes",
+  SUPERVISOR: "Supervisores",
 };
 
 /** Columnas de la plantilla, en orden. */
@@ -56,6 +58,7 @@ export function parseRole(text: string): Role | null {
   if (value.startsWith("jefe") || value.startsWith("encargad")) return "ENCARGADO";
   if (/^admin(istrador)?s+des+obra|^admins*obra/.test(value)) return "ADMIN_OBRA";
   if (value.startsWith("gerent")) return "GERENTE";
+  if (value.startsWith("supervisor")) return "SUPERVISOR";
   // "Superadministrador" es el nombre anterior del Coordinador: se sigue aceptando.
   if (value.startsWith("coordinador") || value.startsWith("admin") || value.startsWith("superadmin")) return "ADMIN";
   return null;
@@ -110,11 +113,11 @@ export function validateImport(rows: SheetRow[], zones: Zone[], existingEmails: 
       const parsedProjects = parseProjects(projectsText, projects);
 
       const errors: string[] = [];
-      const result = userSchema.safeParse({ name, email, phone, role: role ?? roleText, zoneIds: role === "ENCARGADO" ? ids : [],
+      const result = userSchema.safeParse({ name, email, phone, role: role ?? roleText, zoneIds: role === "ENCARGADO" || role === "SUPERVISOR" ? ids : [],
         projectIds: role === "ADMIN_OBRA" ? parsedProjects.ids : [],
       });
       if (!result.success) errors.push(...Object.values(fieldErrors(result.error)));
-      if (unknown.length > 0 && role === "ENCARGADO") errors.push(`Zona desconocida: ${unknown.join(", ")}.`);
+      if (unknown.length > 0 && (role === "ENCARGADO" || role === "SUPERVISOR")) errors.push(`Zona desconocida: ${unknown.join(", ")}.`);
       if (parsedProjects.unknown.length > 0 && role === "ADMIN_OBRA") {
         errors.push(`Obra desconocida: ${parsedProjects.unknown.join(", ")}.`);
       }

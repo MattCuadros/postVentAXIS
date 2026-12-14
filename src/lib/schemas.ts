@@ -85,20 +85,23 @@ function isIsoDate(value: string | null): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export const ROLE_OPTIONS = ["PROPIETARIO", "ENCARGADO", "ADMIN_OBRA", "GERENTE", "ADMIN"] as const;
+export const ROLE_OPTIONS = ["PROPIETARIO", "ENCARGADO", "SUPERVISOR", "ADMIN_OBRA", "GERENTE", "ADMIN"] as const;
 
 export const userSchema = z
   .object({
     name: requiredText("El nombre"),
     email: z.string().trim().toLowerCase().email("Correo no válido."),
     phone: requiredText("El teléfono"),
-    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Jefe PostVenta, Administrador de obra, Gerente o Coordinador)." }),
+    role: z.enum(ROLE_OPTIONS, { message: "Rol no válido (Propietario, Jefe PostVenta, Supervisor, Administrador de obra, Gerente o Coordinador)." }),
     zoneIds: z.array(z.string()),
     projectIds: z.array(z.string()).default([]),
   })
   .superRefine((user, context) => {
     if (user.role === "ENCARGADO" && user.zoneIds.length === 0) {
       context.addIssue({ code: "custom", path: ["zoneIds"], message: "Un Jefe PostVenta necesita al menos una zona." });
+    }
+    if (user.role === "SUPERVISOR" && user.zoneIds.length === 0) {
+      context.addIssue({ code: "custom", path: ["zoneIds"], message: "Un Supervisor necesita al menos una zona." });
     }
     if (user.role === "ADMIN_OBRA" && user.projectIds.length === 0) {
       context.addIssue({ code: "custom", path: ["projectIds"], message: "Un administrador de obra necesita al menos una obra." });

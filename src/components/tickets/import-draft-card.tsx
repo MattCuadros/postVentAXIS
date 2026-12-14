@@ -1,6 +1,6 @@
 "use client";
 
-import { ownerDefaults, type ImportDraft, type DraftSources } from "@/components/tickets/import-draft";
+import { ownerDefaults, withoutNewRecords, type ImportDraft, type DraftSources } from "@/components/tickets/import-draft";
 import { AlertIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -22,10 +22,12 @@ interface ImportDraftCardProps {
   sources: DraftSources;
   errors: Record<string, string>;
   onChange: (draft: ImportDraft) => void;
+  /** false (Supervisor): solo unidades existentes, sin crear unidades ni propietarios. */
+  canCreateRecords?: boolean;
 }
 
 /** Revisión de un requerimiento leído del documento: todo editable antes de registrarlo. */
-export function ImportDraftCard({ index, draft, kind, projects, sources, errors, onChange }: ImportDraftCardProps) {
+export function ImportDraftCard({ index, draft, kind, projects, sources, errors, onChange, canCreateRecords = true }: ImportDraftCardProps) {
   const linked = draft.linkedTicketId ? sources.tickets.find((ticket) => ticket.id === draft.linkedTicketId) : undefined;
   const projectUnits = sources.units.filter((unit) => unit.projectId === draft.projectId);
   const project = projects.find((item) => item.id === draft.projectId);
@@ -37,7 +39,8 @@ export function ImportDraftCard({ index, draft, kind, projects, sources, errors,
   const parsed = draft.parsed;
 
   function update(changes: Partial<ImportDraft>) {
-    onChange({ ...draft, ...changes });
+    const next = { ...draft, ...changes };
+    onChange(canCreateRecords ? next : withoutNewRecords(next, sources.units));
   }
 
   const readDates = [
@@ -139,7 +142,7 @@ export function ImportDraftCard({ index, draft, kind, projects, sources, errors,
                   {projectUnits.map((item) => (
                     <option key={item.id} value={item.id}>{unitLabel(item)}</option>
                   ))}
-                  <option value="__new">+ Crear unidad nueva</option>
+                  {canCreateRecords && <option value="__new">+ Crear unidad nueva</option>}
                 </Select>
               </div>
 
@@ -180,7 +183,7 @@ export function ImportDraftCard({ index, draft, kind, projects, sources, errors,
                 </div>
               )}
 
-              {draft.unitMode === "existing" && unit && !unitOwner && (
+              {draft.unitMode === "existing" && unit && !unitOwner && canCreateRecords && (
                 <div className="rounded-md bg-warning/10 p-4">
                   <p className="mb-3 text-xs font-bold text-warning">Esta unidad no tiene {project ? ownerLabel(project.type).toLocaleLowerCase("es") : "propietario / administrador"} registrado</p>
                   <OwnerPicker draft={draft} owners={owners} error={errors.owner} allowNone label={project ? ownerLabel(project.type) : "Propietario / Administrador"} onChange={update} />

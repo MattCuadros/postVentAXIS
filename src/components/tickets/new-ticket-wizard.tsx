@@ -1,5 +1,6 @@
 "use client";
 
+import { isProjectApproved } from "@/lib/project-approval";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -12,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useDataApi } from "@/data/api";
+import { useStaffScope } from "@/data/use-staff-scope";
 import { useSession } from "@/data/session-context";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
@@ -92,8 +94,10 @@ export function NewTicketWizard() {
   const { user, actorId } = useSession();
   const api = useDataApi();
   const userId = user?.id;
-  const onBehalf = user?.role === "ADMIN";
-  const backHref = onBehalf ? "/admin/requerimientos" : "/propietario";
+  // Personal Axis (Coordinador, Jefe PostVenta o Supervisor) ingresa a nombre de una unidad de sus zonas.
+  const onBehalf = user?.role === "ADMIN" || user?.role === "ENCARGADO" || user?.role === "SUPERVISOR";
+  const staff = useStaffScope();
+  const backHref = onBehalf ? staff.home : "/propietario";
   const agentDraft = useSyncExternalStore(
     subscribeToAgentDraft,
     getAgentDraftSnapshot,
@@ -128,7 +132,7 @@ export function NewTicketWizard() {
   // Con una sola vivienda no hace falta elegir: se preselecciona.
   const unitId = form.unitId || (units?.length === 1 ? units[0].id : "");
   const projectId = onBehalf ? projectChoice || (units?.find((item) => item.id === unitId)?.projectId ?? "") : "";
-  const projectsWithUnits = (projects ?? []).filter((item) => units?.some((candidate) => candidate.projectId === item.id)).toSorted((a, b) => a.name.localeCompare(b.name, "es"));
+  const projectsWithUnits = (projects ?? []).filter((item) => isProjectApproved(item) && (!onBehalf || staff.zoneIds?.includes(item.zoneId)) && units?.some((candidate) => candidate.projectId === item.id)).toSorted((a, b) => a.name.localeCompare(b.name, "es"));
   const projectUnits = (units ?? []).filter((item) => item.projectId === projectId);
   const ownerName = (target: Unit | undefined) => (target?.ownerId ? users?.find((item) => item.id === target.ownerId)?.name ?? "Propietario registrado" : "Sin propietario");
   const unit = units?.find((item) => item.id === unitId);
@@ -184,7 +188,7 @@ export function NewTicketWizard() {
         rejectionReason: null,
       });
       clearAgentDraft();
-      router.replace(onBehalf ? `/admin/requerimientos/${ticket.id}` : `/propietario/tickets/${ticket.id}?creado=1`);
+      router.replace(onBehalf ? `${staff.ticketBase}/${ticket.id}` : `/propietario/tickets/${ticket.id}?creado=1`);
     } catch (error) {
       setSubmitError(remoteSyncMessage(error) ?? "No pudimos enviar tu requerimiento. Intenta nuevamente.");
       setSubmitting(false);

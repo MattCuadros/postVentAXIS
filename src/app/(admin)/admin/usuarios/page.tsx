@@ -74,7 +74,7 @@ export default function UsuariosPage() {
     if (user.role === "ADMIN_OBRA") {
       return projects?.filter((project) => user.projectIds.includes(project.id)).map((project) => project.name).join(", ") || "Sin obras";
     }
-    if (user.role === "ENCARGADO") {
+    if (user.role === "ENCARGADO" || user.role === "SUPERVISOR") {
       return zones?.filter((zone) => user.zoneIds.includes(zone.id)).map((zone) => zone.name).join(", ") || "Sin zonas";
     }
     // Propietario: cada unidad con su obra ("Torre B 308 · Edificio Mirador Central").
@@ -252,7 +252,7 @@ export default function UsuariosPage() {
               setRequestToApprove(null);
               const created = user.role === "PROPIETARIO"
                 ? `${user.name} creado. Asígnale su vivienda desde Obras y unidades.`
-                : `${user.name} creado como ${user.role === "ENCARGADO" ? ROLE_LABEL[user.role] : ROLE_LABEL[user.role].toLowerCase()}.`;
+                : `${user.name} creado como ${user.role === "ENCARGADO" || user.role === "SUPERVISOR" ? ROLE_LABEL[user.role] : ROLE_LABEL[user.role].toLowerCase()}.`;
               setNotice(created);
               if (fromRequest) setNotice(created + (await notifyApproved(user)));
             }}
@@ -351,7 +351,7 @@ function UserForm({ user, initial, currentUserId, ownerUnitCount = 0, onSaved, o
     const candidate = {
       ...values,
       role: roleLocked && user ? user.role : values.role,
-      zoneIds: values.role === "ENCARGADO" ? values.zoneIds : [],
+      zoneIds: values.role === "ENCARGADO" || values.role === "SUPERVISOR" ? values.zoneIds : [],
       projectIds: values.role === "ADMIN_OBRA" ? values.projectIds : [],
     };
     const result = userSchema.safeParse(candidate);
@@ -401,9 +401,9 @@ function UserForm({ user, initial, currentUserId, ownerUnitCount = 0, onSaved, o
           <p className="mt-1 text-xs text-ink-meta">No se puede cambiar el rol porque esta persona tiene viviendas asignadas.</p>
         )}
       </div>
-      {values.role === "ENCARGADO" && (
+      {(values.role === "ENCARGADO" || values.role === "SUPERVISOR") && (
         <ChipPicker
-          legend="Zonas a cargo"
+          legend={values.role === "SUPERVISOR" ? "Zonas que supervisa" : "Zonas a cargo"}
           options={zones?.map((zone) => ({ id: zone.id, label: zone.name }))}
           selected={values.zoneIds}
           error={errors.zoneIds}

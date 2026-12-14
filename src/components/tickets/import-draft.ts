@@ -52,6 +52,20 @@ export function ownerDefaults(
   return valid ? { ownerMode: "new", ownerId: "" } : { ownerMode: "none", ownerId: "" };
 }
 
+/**
+ * Borrador para quien no crea unidades ni propietarios (Supervisor): solo unidades existentes y
+ * sin asignar propietario. La unidad ya registrada conserva el suyo.
+ */
+export function withoutNewRecords(draft: ImportDraft, units: Unit[]): ImportDraft {
+  const unit = draft.unitMode === "existing" ? units.find((item) => item.id === draft.unitId) : undefined;
+  return {
+    ...draft,
+    unitMode: "existing",
+    unitId: unit ? unit.id : "",
+    ...(unit?.ownerId ? { ownerMode: "existing" as const, ownerId: unit.ownerId } : { ownerMode: "none" as const, ownerId: "" }),
+  };
+}
+
 function titleCaseName(value: string | null): string {
   if (!value) return "";
   return value

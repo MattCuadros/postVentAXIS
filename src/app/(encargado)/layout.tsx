@@ -5,9 +5,11 @@ import { SideNav } from "@/components/session/side-nav";
 
 const NAVIGATION = [
   { href: "/encargado", label: "Requerimientos" },
+  { href: "/encargado/nuevo-requerimiento", label: "Ingresar requerimiento" },
   { href: "/encargado/estadisticas", label: "Estadísticas" },
   { href: "/encargado/calendario", label: "Calendario" },
   { href: "/encargado/documentos", label: "Cargar documento" },
+  { href: "/encargado/obras", label: "Obras y unidades" },
   { href: "/encargado/equipos", label: "Equipos de trabajo" },
   { href: "/encargado/cierre", label: "Cierre de obra" },
   { href: "/encargado/solicitudes", label: "Solicitudes", badge: "solicitudes" as const },

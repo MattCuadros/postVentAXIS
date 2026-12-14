@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useDataApi } from "@/data/api";
+import { useSession } from "@/data/session-context";
 import { remoteSyncMessage } from "@/data/remote";
 import { useQuery } from "@/data/use-query";
 import { formatCoordinates } from "@/lib/geo";
@@ -62,6 +63,9 @@ async function locate(parsed: ParsedProject): Promise<{ point: GeoPoint | null; 
 /** Alta de una obra completa desde la plantilla Excel: descargar → completar → cargar → revisar → crear. */
 export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
   const api = useDataApi();
+  const { user, realUser } = useSession();
+  // Un Jefe PostVenta solo crea obras de sus zonas, y quedan por validar del Coordinador.
+  const byChief = realUser?.role !== "ADMIN";
   const { data: zones } = useQuery(api.getZones);
   const { data: projects } = useQuery(api.getProjects);
   const { data: users } = useQuery(api.getUsers);
@@ -83,6 +87,7 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
     try {
       const { obra, unidades } = await readProjectWorkbook(file);
       const parsed = parseProjectSheet(obra, zones, projects);
+      if (byChief && parsed.values.zoneId && !user?.zoneIds.includes(parsed.values.zoneId)) parsed.errors.push("Solo puedes crear obras en tus zonas.");
       const type = parsed.values.type;
       const units = type ? validateUnitImport(unidades, [], users, type, ownerLabel(type)) : [];
       const found = parsed.errors.length === 0 ? await locate(parsed) : { point: parsed.location, label: null };
@@ -135,6 +140,7 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
         },
         units,
         [...newOwners.values()].map((owner) => ({ ...owner, role: "PROPIETARIO" as const, projectIds: [], zoneIds: [], active: true })),
+        realUser!,
       );
       const createdIds = newOwners;
       onDone({ project, units: validUnits.length, skipped: invalidUnits, newOwners: createdIds.size });
@@ -223,7 +229,7 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="secondary" disabled={saving} onClick={onCancel}>Cancelar</Button>
         <Button disabled={blocking || saving} onClick={() => void handleCreate()}>
-          {saving ? "Creando…" : `Crear obra${validUnits.length > 0 ? ` y ${validUnits.length} ${validUnits.length === 1 ? "unidad" : "unidades"}` : ""}`}
+          {saving ? "Creando…" : `Crear obra${validUnits.length > 0 ? ` y ${validUnits.length} ${validUnits.length === 1 ? "unidad" : "unidades"}` : ""}${byChief ? " (por validar)" : ""}`}
         </Button>
       </div>
     </div>

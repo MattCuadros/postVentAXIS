@@ -9,6 +9,7 @@ import { findTicketByRefs, planImport, type ImportPlan, type ImportRowData } fro
 import { nextFolio } from "@/lib/folio";
 import { todayIso } from "@/lib/format";
 import { allowedUnitTypes } from "@/lib/project-types";
+import { approvalForNewProject, isProjectApproved } from "@/lib/project-approval";
 import { isCommonArea, unitsForUser } from "@/lib/unit-access";
 import { useVisibleState } from "@/data/use-show-examples";
 import type {
@@ -144,6 +145,7 @@ export function useDataApi() {
     const project = state.projects.find((item) => item.id === unit?.projectId);
     const zone = state.zones.find((item) => item.id === project?.zoneId);
     if (!unit || !project || !zone) throw new Error("No encontramos la obra para generar el folio.");
+    if (!isProjectApproved(project)) throw new Error("La obra está pendiente de validación del Coordinador: aún no recibe requerimientos.");
     const ticket: Ticket = {
       ...input,
       id: crypto.randomUUID(),
@@ -239,6 +241,7 @@ export function useDataApi() {
     const tickets: Ticket[] = [];
     const history: TicketStatusHistory[] = [];
     const results: ImportResult[] = [];
+    const uploader = state.users.find((item) => item.id === input.userId);
     const document = {
       id: input.documentId,
       kind: input.kind,
@@ -252,6 +255,13 @@ export function useDataApi() {
       const project = state.projects.find((item) => item.id === requirement.projectId);
       const zone = state.zones.find((item) => item.id === project?.zoneId);
       if (!project || !zone) throw new Error("Obra no encontrada");
+      if (!isProjectApproved(project)) throw new Error(`La obra ${project.name} está pendiente de validación del Coordinador: aún no recibe requerimientos.`);
+      if (uploader?.role === "SUPERVISOR") {
+        const existing = requirement.unitId ? state.units.find((item) => item.id === requirement.unitId) : undefined;
+        if (!existing || requirement.newUnit || requirement.newOwner || (requirement.ownerId && requirement.ownerId !== existing.ownerId)) {
+          throw new Error("El Supervisor registra requerimientos solo en unidades existentes, sin crear unidades ni propietarios.");
+        }
+      }
 
       // El correo/documento puede traer un propietario existente (ownerId) o datos para crear uno
       // nuevo (newOwner); null si no trae ninguno (la unidad queda, o sigue, sin propietario).
@@ -464,13 +474,37 @@ export function useDataApi() {
     return state.zones;
   }, [state.zones]);
 
-  const createProject = useCallback(async (input: CreateProjectInput): Promise<Project> => {
+  /** Obra nueva. Si la crea un Jefe PostVenta queda pendiente de validación del Coordinador. */
+  const createProject = useCallback(async (input: CreateProjectInput, actor: Pick<User, "id" | "role">): Promise<Project> => {
     await simulatedLatency();
     if (state.projects.some((project) => project.code === input.code)) throw new Error("Project code already exists");
-    const project: Project = { ...input, id: crypto.randomUUID() };
+    const project: Project = { ...input, ...approvalForNewProject(actor), id: crypto.randomUUID() };
     await commit({ type: "CREATE_PROJECT", project });
     return project;
   }, [commit, state.projects]);
+
+  /**
+   * Corrige los datos de la obra. Si la edita un Jefe PostVenta (solo obras sin aprobar), vuelve a
+   * quedar pendiente: así reenvía una obra rechazada.
+   */
+  const updateProject = useCallback(async (projectId: string, changes: Partial<Omit<Project, "id" | "approvalStatus" | "requestedById" | "rejectionReason">>, actor: Pick<User, "id" | "role">): Promise<Project> => {
+    await simulatedLatency();
+    const current = latest.current.projects.find((project) => project.id === projectId);
+    if (!current) throw new Error(`Project not found: ${projectId}`);
+    if (changes.code && latest.current.projects.some((project) => project.id !== projectId && project.code === changes.code)) throw new Error("Project code already exists");
+    const resubmit = actor.role !== "ADMIN" ? { approvalStatus: "PENDIENTE" as const, requestedById: actor.id, rejectionReason: null } : {};
+    await commit({ type: "UPDATE_PROJECT", projectId, changes: { ...changes, ...resubmit } });
+    return { ...current, ...changes, ...resubmit };
+  }, [commit]);
+
+  /** Validación del Coordinador: aprueba la obra o la rechaza con un motivo (queda a la vista de quien la pidió). */
+  const reviewProject = useCallback(async (projectId: string, decision: { approve: true } | { approve: false; reason: string }): Promise<void> => {
+    await simulatedLatency();
+    const changes: Partial<Project> = decision.approve
+      ? { approvalStatus: null, rejectionReason: null }
+      : { approvalStatus: "RECHAZADA", rejectionReason: decision.reason.trim().slice(0, 500) };
+    await commit({ type: "UPDATE_PROJECT", projectId, changes });
+  }, [commit]);
 
   /**
    * Obra nueva con sus unidades y propietarios nuevos en un solo cambio (plantilla Excel): con
@@ -480,12 +514,13 @@ export function useDataApi() {
     input: CreateProjectInput,
     units: Omit<CreateUnitInput, "projectId">[],
     newOwners: CreateUserInput[],
+    actor: Pick<User, "id" | "role">,
   ): Promise<{ project: Project; users: User[]; units: Unit[] }> => {
     await simulatedLatency();
     if (latest.current.projects.some((project) => project.code === input.code)) throw new Error("Project code already exists");
     const allowed = allowedUnitTypes(input.type);
     if (units.some((unit) => !allowed.includes(unit.type))) throw new Error("Unit type is not allowed for this project");
-    const project: Project = { ...input, id: crypto.randomUUID() };
+    const project: Project = { ...input, ...approvalForNewProject(actor), id: crypto.randomUUID() };
     const users: User[] = newOwners.map((owner) => ({ ...owner, id: crypto.randomUUID() }));
     const byEmail = new Map(users.map((user) => [user.email.toLowerCase(), user.id]));
     const created: Unit[] = units.map((unit) => ({
@@ -609,6 +644,8 @@ export function useDataApi() {
     getCategories,
     getZones,
     createProject,
+    updateProject,
+    reviewProject,
     createProjectWithUnits,
     createUnit,
     updateUnit,
@@ -623,6 +660,8 @@ export function useDataApi() {
     createCrew,
     upsertCrews,
     createProject,
+    updateProject,
+    reviewProject,
     createProjectWithUnits,
     createTicket,
     createUnit,

@@ -111,7 +111,7 @@ const CATEGORY_KEYWORDS: [string, RegExp][] = [
   ["sanitarias", /desag|filtr|llave|grifer|\bwc\b|inodoro|lavamanos|lavaplatos|receptac|ducha|sifon|estanque|agua|alcantarill|malos olores|olor/],
   ["ceramicas", /ceramic|fragu|porcelanato|azulej|palmeta/],
   ["ventanas", /ventana|vidrio|termopanel|corredera|ventanal/],
-  ["techo", /techo|cubierta|canaleta|gotera|\bteja/],
+  ["techo", /techo|cubierta|canaleta|gotera|\bteja|\bcielo/],
   ["puertas", /puerta|chapa|cerradura|cerrojo|bisagra|quincaller|picaporte|manilla/],
   ["pisos", /piso|flotante|alfombra|zocalo|junquillo|parquet/],
   ["muros y tabiques", /muro|tabique|pared|grieta|fisura|yeso|volcanita/],

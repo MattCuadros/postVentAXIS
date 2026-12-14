@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftErrors, ownerDefaults, type DraftSources, type ImportDraft } from "@/components/tickets/import-draft";
+import { draftErrors, ownerDefaults, withoutNewRecords, type DraftSources, type ImportDraft } from "@/components/tickets/import-draft";
 import { emptyRequirement } from "@/lib/document-import/types";
 
 const owner = { id: "owner-1", name: "Dueño", email: "owner@example.cl", phone: "+56912345678", role: "PROPIETARIO" as const, zoneIds: [], projectIds: [], active: true };
@@ -38,5 +38,18 @@ describe("ownerDefaults", () => {
     const parsed = { ...emptyRequirement(), ownerName: "Nuevo", ownerEmail: "nuevo@example.cl", ownerPhone: "+56912345678" };
     expect(ownerDefaults(undefined, parsed, base)).toEqual({ ownerMode: "new", ownerId: "" });
     expect(ownerDefaults(undefined, emptyRequirement(), base)).toEqual({ ownerMode: "none", ownerId: "" });
+  });
+});
+
+describe("withoutNewRecords (Supervisor)", () => {
+  it("cambia una unidad nueva por elegir una existente, sin propietario nuevo", () => {
+    const result = withoutNewRecords(draft({ unitMode: "new", unitId: "", ownerMode: "new" }), base.units);
+    expect(result).toMatchObject({ unitMode: "existing", unitId: "", ownerMode: "none", ownerId: "" });
+    expect(draftErrors(result, base)).toHaveProperty("unit");
+  });
+  it("conserva el propietario de una unidad existente y no asigna uno a la que no tiene", () => {
+    expect(withoutNewRecords(draft({ ownerMode: "new" }), base.units)).toMatchObject({ ownerMode: "existing", ownerId: owner.id });
+    const emptyUnit = { ...unitWithOwner, id: "unit-empty", ownerId: null };
+    expect(withoutNewRecords(draft({ unitId: emptyUnit.id, ownerMode: "existing", ownerId: owner.id }), [emptyUnit])).toMatchObject({ ownerMode: "none", ownerId: "" });
   });
 });

@@ -4,6 +4,7 @@ export type DetectedType = DocumentKind | "UNKNOWN";
 
 export const DOCUMENT_LABEL: Record<DocumentKind, string> = {
   EMAIL: "Correo",
+  OFICIO: "Oficio (ORD.) con informe técnico",
   OI: "Orden de inspección (OI)",
   OI_FIRMADA: "OI firmada (solucionado en visita)",
   OT: "Orden de trabajo (OT)",
