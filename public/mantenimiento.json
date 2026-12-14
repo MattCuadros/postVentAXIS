@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Espacios comunes de la obra",
-      "inicio": "2026-12-12T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-11T20:26:23.032Z",
+    "completadoEn": "2026-12-12T11:29:14.599Z",
     "novedades": [
-      "Inicio del Jefe PostVenta"
+      "Espacios comunes de la obra"
     ]
   }
 }
