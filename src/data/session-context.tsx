@@ -40,7 +40,7 @@ export function viewRoleForPath(pathname: string): Exclude<Role, "ADMIN"> | null
   return null;
 }
 
-const SessionContext = createContext<SessionContextValue | null>(null);
+export const SessionContext = createContext<SessionContextValue | null>(null);
 
 function getCookie(name: string): string | null {
   const prefix = `${encodeURIComponent(name)}=`;

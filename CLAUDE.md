@@ -166,6 +166,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Datos de ejemplo
 
+- **Ocultos con sesión real** (desde 2026-12-14): `useVisibleState()` (`src/data/use-show-examples.ts`) entrega el estado sin ejemplos (`withoutExamples`) a todas las lecturas de `api.ts` (`get*`) y al selector "Ver como"; las escrituras siguen usando el estado completo. Regla en `showsExamples` (`src/lib/example-data.ts`): sesión de ejemplo (pruebas, e2e) → se ven; sesión real → ocultos, salvo el Coordinador con **"Mostrar datos de ejemplo"** en su menú de usuario (`useCoordinatorExamples`, preferencia `postventaxis:mostrar-ejemplos` de su navegador). Con ejemplos ocultos, `ExampleToggle` no se muestra. Código nuevo que lea datos para mostrarlos debe pasar por `api.get*` o `useVisibleState`, no por `useDataContext().state`.
 - Es de ejemplo todo lo que **no vino de Supabase**: la semilla (`src/mocks/data.ts`) y lo creado desde la pantalla de pruebas. `exampleChecks(state.remote)` en `src/lib/example-data.ts`, usado con el hook `useExampleData()` (`isExampleTicket`, `isExampleProject`, `isExampleUser`, `ticketsForStats`).
 - Se muestran con `ExampleBadge` ("Ejemplo") en bandejas, detalle del requerimiento, obras y usuarios, y **no suman** en indicadores ni estadísticas (`ticketsForStats`): Coordinador (`/admin`, `/admin/estadisticas`), encargado y administrador de obra. La casilla "Incluir datos de ejemplo" (`useIncludeExamples`, preferencia del navegador, apagada por defecto) los suma para demostraciones y es lo que usan las pruebas e2e.
 
