@@ -48,7 +48,8 @@ export function unitLabel(unit: Unit): string {
     const where = [unit.tower ? `Torre ${unit.tower}` : "", unit.floor === null ? "" : `piso ${unit.floor}`].filter(Boolean).join(", ");
     return `Espacio común: ${unit.number}${where ? ` (${where})` : ""}`;
   }
-  return `${unit.type === "RECINTO" ? "Recinto" : "Sector"} ${unit.number}`;
+  if (unit.type === "RECINTO") return `Recinto ${unit.number}${unit.floor === null ? "" : ` (piso ${unit.floor})`}`;
+  return `Sector ${unit.number}`;
 }
 
 /** "30 de septiembre, 10:00" (sin hora: "30 de septiembre"). */

@@ -37,7 +37,7 @@ export function unitFields(unitType: UnitType): { tower: boolean; floor: boolean
     case "DEPARTAMENTO": return { tower: true, floor: true, number: true, freeText: false };
     case "OFICINA": return { tower: true, floor: true, number: true, freeText: false };
     case "LOCAL": return { tower: false, floor: true, number: true, freeText: false };
-    case "RECINTO":
+    case "RECINTO": return { tower: false, floor: true, number: false, freeText: true };
     case "SECTOR": return { tower: false, floor: false, number: false, freeText: true };
     case "ESPACIO_COMUN": return { tower: true, floor: true, number: false, freeText: true };
   }

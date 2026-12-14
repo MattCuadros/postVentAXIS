@@ -39,7 +39,7 @@ test("el Coordinador carga una obra nueva con sus unidades desde la plantilla Ex
   const dialog = page.getByRole("dialog");
 
   const download = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Descargar plantilla" }).click();
+  await dialog.getByRole("link", { name: "Descargar plantilla" }).click();
   expect((await download).suggestedFilename()).toBe("plantilla-obra-nueva-postventaxis.xlsx");
 
   const book = XLSX.utils.book_new();
@@ -47,12 +47,16 @@ test("el Coordinador carga una obra nueva con sus unidades desde la plantilla Ex
     ["Campo", "Valor", "Ayuda"],
     ["Nombre de la obra", "Condominio Las Lomas", ""],
     ["Código de obra", "LOM", ""],
-    ["Tipo de obra", "Habitacional altura", ""],
-    ["Zona", "Postventa Sur", ""],
+    ["Tipo de obra", "Habitacional en Altura (Edificios)", ""],
+    ["Zona", "PostVenta Sur", ""],
     ["Dirección", "Camino Real 100", ""],
     ["Comuna", "Temuco", ""],
     ["Ubicación", "-38.7359, -72.5904", ""],
     ["Fecha Recepción Provisoria", "15-08-2026", ""],
+    ["Cantidad Pisos", 1, ""],
+    [],
+    ["CONFIGURACIÓN DE UNIDADES (genera la hoja Unidades)", "", ""],
+    ["Cantidad de bloques / torres", 1, ""],
   ]), "Obra");
   XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([
     ["Tipo", "Torre", "Piso", "Número", "Fecha entrega a propietario", "Fecha Recepción Provisoria", "Fecha Recepción Final Municipal", "Correo propietario", "Nombre propietario", "Teléfono propietario"],

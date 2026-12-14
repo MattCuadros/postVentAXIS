@@ -1,68 +1,35 @@
 import { looksLikeMapsShortLink, parseCoordinates } from "@/lib/geo";
-import { PROJECT_TYPES, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL, allowedUnitTypes } from "@/lib/project-types";
+import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import { representativeSchema } from "@/lib/schemas";
 import { normalize, parseSheetDate } from "@/lib/sheet";
-import { UNIT_TEMPLATE_HEADERS } from "@/lib/unit-import";
 import type { GeoPoint, Project, ProjectRepresentative, ProjectType, Zone } from "@/types/domain";
 
 /**
  * Plantilla Excel para crear una obra completa: hoja «Obra» (un dato por fila: campo en la columna A,
- * valor en la B) y hoja «Unidades» (las mismas columnas que la plantilla de unidades).
+ * valor en la B; las filas que no son campos, como la configuración que genera las unidades, se ignoran)
+ * y hoja «Unidades» (las mismas columnas que la plantilla de unidades).
  */
 export const PROJECT_FIELDS = [
-  { key: "name", label: "Nombre de la obra", hint: "Ej.: Edificio Mirador Central", required: true },
-  { key: "code", label: "Código de obra", hint: "2 a 4 letras mayúsculas, único (va en el folio). Ej.: MIR", required: true },
-  { key: "type", label: "Tipo de obra", hint: PROJECT_TYPES.map((type) => PROJECT_TYPE_LABEL[type]).join(" / "), required: true },
-  { key: "zone", label: "Zona", hint: "Postventa Centro / Postventa Sur / Postventa Austral", required: true },
-  { key: "address", label: "Dirección", hint: "Calle y número", required: true },
-  { key: "commune", label: "Comuna", hint: "", required: true },
-  { key: "location", label: "Ubicación", hint: "Coordenadas o enlace de Google Maps. Vacía: se busca con Dirección + Comuna", required: false },
-  { key: "provisional", label: "Fecha Recepción Provisoria", hint: "DD-MM-AAAA. Se aplica a todas las unidades sin fecha", required: false },
-  { key: "municipal", label: "Fecha Recepción Final Municipal", hint: "DD-MM-AAAA. Se aplica a todas las unidades sin fecha", required: false },
-  { key: "repName", label: "Representante: nombre", hint: "Opcional. Administración del edificio o comité", required: false },
-  { key: "repRole", label: "Representante: cargo", hint: "Opcional", required: false },
-  { key: "repPhone", label: "Representante: teléfono", hint: "Opcional. +56 9 1234 5678", required: false },
-  { key: "repEmail", label: "Representante: correo", hint: "Opcional", required: false },
+  { key: "name", label: "Nombre de la obra" },
+  { key: "code", label: "Código de obra" },
+  { key: "type", label: "Tipo de obra" },
+  { key: "zone", label: "Zona" },
+  { key: "address", label: "Dirección" },
+  { key: "commune", label: "Comuna" },
+  { key: "location", label: "Ubicación" },
+  { key: "provisional", label: "Fecha Recepción Provisoria" },
+  { key: "municipal", label: "Fecha Recepción Final Municipal" },
+  { key: "repName", label: "Representante: nombre" },
+  { key: "repRole", label: "Representante: cargo" },
+  { key: "repPhone", label: "Representante: teléfono" },
+  { key: "repEmail", label: "Representante: correo" },
 ] as const;
 
 type FieldKey = (typeof PROJECT_FIELDS)[number]["key"];
 
-export const PROJECT_TEMPLATE_EXAMPLE: Record<FieldKey, string> = {
-  name: "Edificio Ejemplo",
-  code: "EJE",
-  type: PROJECT_TYPE_LABEL.HABITACIONAL_ALTURA,
-  zone: "Postventa Centro",
-  address: "Av. Ejemplo 1234",
-  commune: "Santiago",
-  location: "-33.4489, -70.6693",
-  provisional: "15-08-2026",
-  municipal: "01-09-2026",
-  repName: "",
-  repRole: "",
-  repPhone: "",
-  repEmail: "",
-};
-
-/** Filas de las tres hojas de la plantilla (la interfaz las escribe en un .xlsx). */
-export function projectTemplateSheets(): { obra: string[][]; unidades: string[][]; instrucciones: string[][] } {
-  return {
-    obra: [["Campo", "Valor", "Ayuda"], ...PROJECT_FIELDS.map((field) => [field.label, PROJECT_TEMPLATE_EXAMPLE[field.key], `${field.required ? "Obligatorio. " : ""}${field.hint}`])],
-    unidades: [
-      [...UNIT_TEMPLATE_HEADERS],
-      ["Departamento", "A", "1", "101", "15-10-2026", "", "", "mgonzalez@correo.cl", "María González", "+56 9 1234 5678"],
-      ["Departamento", "A", "1", "102", "", "", "", "", "", ""],
-      ["Espacio común", "", "-1", "Quincho junto a la piscina", "", "", "", "", "", ""],
-    ],
-    instrucciones: [
-      ["Cómo cargar una obra nueva en PostventAXIS"],
-      ["1. Hoja «Obra»: completa la columna Valor (reemplaza el ejemplo). Los campos obligatorios están indicados en Ayuda."],
-      ["2. Hoja «Unidades»: una fila por unidad. Tipo según la obra: " + PROJECT_TYPES.map((type) => `${PROJECT_TYPE_LABEL[type]}: ${allowedUnitTypes(type).map((unit) => UNIT_TYPE_LABEL[unit]).join(", ")}`).join(" · ")],
-      ["3. Propietario (o administrador en obras no habitacionales) es opcional: si falta, la unidad queda sin propietario y se completa después."],
-      ["4. Fechas en formato DD-MM-AAAA. Las de la hoja Obra se aplican a las unidades que no traen la suya."],
-      ["5. Guarda el archivo y cárgalo en Obras y unidades › Cargar obra desde plantilla. Antes de crear verás un resumen con los errores por fila."],
-    ],
-  };
-}
+/** Plantilla oficial (formato Axis, con listas desplegables y generador de unidades), servida como archivo estático. */
+export const PROJECT_TEMPLATE_URL = "/plantillas/plantilla-obra-nueva-postventaxis.xlsx";
+export const PROJECT_TEMPLATE_FILENAME = "plantilla-obra-nueva-postventaxis.xlsx";
 
 export interface ParsedProject {
   values: {
@@ -85,9 +52,26 @@ export interface ParsedProject {
   errors: string[];
 }
 
-function parseProjectType(text: string): ProjectType | null {
-  const value = normalize(text).replace(/[_\s]+/g, " ");
+/** Tipos de la lista de la plantilla que la app todavía no maneja. */
+const UNSUPPORTED_TYPES = ["habitacional mixto", "otro"];
+
+/**
+ * Acepta la etiqueta de la app («Habitacional altura»), la de la lista de la plantilla
+ * («Habitacional en Altura (Edificios)») o el código («HABITACIONAL_ALTURA»).
+ */
+export function parseProjectType(text: string): ProjectType | null {
+  const value = normalize(text)
+    .replace(/\(.*?\)/g, " ")
+    .replace(/[_\s]+/g, " ")
+    .replace(/\ben\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return PROJECT_TYPES.find((type) => normalize(PROJECT_TYPE_LABEL[type]) === value || normalize(type).replace(/_/g, " ") === value) ?? null;
+}
+
+function unsupportedType(text: string): boolean {
+  const value = normalize(text).replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
+  return UNSUPPORTED_TYPES.includes(value);
 }
 
 function parseZone(text: string, zones: Zone[]): string {
@@ -124,7 +108,13 @@ export function parseProjectSheet(rows: unknown[][], zones: Zone[], projects: Pi
   if (name.length < 2) errors.push("Falta el nombre de la obra.");
   if (!/^[A-Z]{2,4}$/.test(code)) errors.push(code ? `Código "${code}" no válido: usa 2 a 4 letras mayúsculas.` : "Falta el código de obra.");
   else if (projects.some((project) => project.code === code)) errors.push(`El código ${code} ya lo usa otra obra.`);
-  if (type === null) errors.push(typeText ? `Tipo de obra "${typeText}" no válido.` : "Falta el tipo de obra.");
+  if (type === null) {
+    errors.push(
+      !typeText ? "Falta el tipo de obra."
+      : unsupportedType(typeText) ? `El tipo de obra "${typeText}" todavía no existe en PostventAXIS. Elige otro tipo de la lista.`
+      : `Tipo de obra "${typeText}" no válido.`,
+    );
+  }
   if (!zoneId) errors.push(zoneText ? `Zona "${zoneText}" no encontrada.` : "Falta la zona.");
   if (!address) errors.push("Falta la dirección.");
   if (!commune) errors.push("Falta la comuna.");

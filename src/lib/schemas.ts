@@ -53,7 +53,7 @@ export const unitSchema = z
     if (unit.type === "ESPACIO_COMUN" && unit.ownerId !== "") {
       context.addIssue({ code: "custom", path: ["ownerId"], message: "Un espacio común no tiene propietario: lo gestiona el administrador del recinto o comité." });
     }
-    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
+    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "RECINTO" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
       context.addIssue({ code: "custom", path: ["floor"], message: "El piso debe ser un número." });
     }
   });
