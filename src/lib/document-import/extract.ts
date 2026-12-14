@@ -198,3 +198,110 @@ export async function previewFirstPage(file: File): Promise<string> {
     await close();
   }
 }
+
+/** Foto incluida en el PDF (adjunto o imagen pegada en el correo), lista para adjuntarla a un requerimiento. */
+export interface DocumentPhoto {
+  id: string;
+  /** JPEG como data URL (reducida a 1600 px de lado mayor). */
+  dataUrl: string;
+  width: number;
+  height: number;
+  page: number;
+}
+
+/** Lado mínimo y proporción máxima de una foto: descarta logos, firmas, íconos y franjas decorativas. */
+const MIN_PHOTO_SIDE = 100;
+const MAX_PHOTO_RATIO = 2;
+const MAX_PHOTO_SIDE = 1600;
+const MAX_PHOTOS = 40;
+
+interface PdfImageObject {
+  width: number;
+  height: number;
+  bitmap?: ImageBitmap;
+  data?: Uint8ClampedArray | Uint8Array;
+  kind?: number;
+}
+
+function imageObjectToCanvas(image: PdfImageObject): HTMLCanvasElement | null {
+  const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  if (image.bitmap) {
+    context.drawImage(image.bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+  if (!image.data) return null;
+  // kind 2 = RGB (3 bytes por pixel), 3 = RGBA; 1 = blanco y negro (no son fotos).
+  const pixels = image.width * image.height;
+  const rgba = new Uint8ClampedArray(pixels * 4);
+  if (image.kind === 3 && image.data.length >= pixels * 4) rgba.set(image.data.subarray(0, pixels * 4));
+  else if (image.kind === 2 && image.data.length >= pixels * 3) {
+    for (let index = 0; index < pixels; index += 1) {
+      rgba[index * 4] = image.data[index * 3];
+      rgba[index * 4 + 1] = image.data[index * 3 + 1];
+      rgba[index * 4 + 2] = image.data[index * 3 + 2];
+      rgba[index * 4 + 3] = 255;
+    }
+  } else return null;
+  const full = document.createElement("canvas");
+  full.width = image.width;
+  full.height = image.height;
+  full.getContext("2d")?.putImageData(new ImageData(rgba, image.width, image.height), 0, 0);
+  context.drawImage(full, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function readImageObject(objs: { get: (id: string, callback: (value: unknown) => void) => void }, id: string): Promise<PdfImageObject | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 3000);
+    objs.get(id, (value) => {
+      clearTimeout(timer);
+      resolve(value && typeof value === "object" ? (value as PdfImageObject) : null);
+    });
+  });
+}
+
+/**
+ * Fotos que trae un PDF (por ejemplo, las miniaturas de los adjuntos de un correo impreso o las
+ * imágenes pegadas en él), en el orden del documento. Si algo falla, devuelve las que alcanzó a leer.
+ */
+export async function extractPdfPhotos(file: File): Promise<DocumentPhoto[]> {
+  if (!isPdfFile(file)) return [];
+  const pdfjs = await import("pdfjs-dist");
+  const { pdf, close } = await loadPdf(file);
+  const photos: DocumentPhoto[] = [];
+  const seen = new Set<string>();
+  try {
+    for (let number = 1; number <= pdf.numPages && photos.length < MAX_PHOTOS; number += 1) {
+      const page = await pdf.getPage(number);
+      const operators = await page.getOperatorList();
+      for (let index = 0; index < operators.fnArray.length && photos.length < MAX_PHOTOS; index += 1) {
+        if (operators.fnArray[index] !== pdfjs.OPS.paintImageXObject) continue;
+        const id = String(operators.argsArray[index]?.[0] ?? "");
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const store = id.startsWith("g_") ? page.commonObjs : page.objs;
+        const image = await readImageObject(store as never, id);
+        if (!image) continue;
+        const short = Math.min(image.width, image.height);
+        const long = Math.max(image.width, image.height);
+        if (short < MIN_PHOTO_SIDE || long / short > MAX_PHOTO_RATIO) continue;
+        const canvas = imageObjectToCanvas(image);
+        if (!canvas) continue;
+        photos.push({ id: `p${number}-${photos.length + 1}`, dataUrl: canvas.toDataURL("image/jpeg", 0.85), width: canvas.width, height: canvas.height, page: number });
+      }
+    }
+  } catch {
+    // Fotos que no se pudieron leer: se sigue con las que hay (el texto ya se leyó aparte).
+  } finally {
+    await close();
+  }
+  return photos;
+}
+

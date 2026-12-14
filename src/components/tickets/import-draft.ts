@@ -28,6 +28,8 @@ export interface ImportDraft {
   description: string;
   /** Ticket que ya tiene una referencia del documento: se avanza en vez de crear uno nuevo. */
   linkedTicketId: string | null;
+  /** Fotos del documento (o agregadas en la revisión) que se adjuntan a este requerimiento. */
+  photoIds: string[];
 }
 
 export interface DraftSources {
@@ -109,6 +111,7 @@ export function buildDrafts(document: ParsedDocument, sources: DraftSources): Im
       room: linked?.room ?? (parsed.room ? sentenceCase(parsed.room) : ""),
       description: linked?.description ?? description,
       linkedTicketId: linked?.id ?? null,
+      photoIds: [],
     };
   });
 }

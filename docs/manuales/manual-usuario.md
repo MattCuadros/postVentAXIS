@@ -170,6 +170,10 @@ En **Calendario** ves las visitas y trabajos agendados de tu zona por día, sema
 
 En **Cargar documento** subes un correo, oficio, OI, OI firmada, OT o informe AXIS en PDF o imagen. La aplicación lee el documento, propone los requerimientos y te deja revisar y corregir cada dato antes de registrarlos. Si el documento corresponde a un requerimiento existente, lo hace avanzar.
 
+**Correos con una lista de observaciones** (por ejemplo, las observaciones de una comisión de recepción): cada observación de la lista queda como un requerimiento aparte, aunque la lista venga sin números ni viñetas, con el recinto que nombra («Sala de Informaciones», «Of. Entrevistas») ya propuesto.
+
+**Fotos del documento:** la aplicación muestra las fotos que trae el PDF (por ejemplo, las miniaturas de los adjuntos de un correo impreso). En cada requerimiento, toca las fotos que muestran esa falla; una misma foto puede ir en varios. El correo no dice qué foto corresponde a cada observación, así que esa elección la haces tú. Las miniaturas de un correo impreso son pequeñas: con **Agregar fotos** puedes sumar los adjuntos originales descargados del correo y elegirlos igual. Las fotos elegidas quedan en el requerimiento como fotos del problema.
+
 **Oficios** (por ejemplo, un ORD. de un mandante institucional con su informe técnico y registro fotográfico): cada problema fotografiado («Foto N°1 …») queda como un requerimiento aparte, con su recinto y origen de falla propuestos; las fotos repetidas del mismo problema se juntan en uno. La obra se reconoce desde «ANT.» o «ANTECEDENTES»; la unidad la eliges tú. El número del oficio suele ir escrito a mano, así que la descripción cita el número del informe técnico. Si vuelves a cargar el mismo oficio, la aplicación reconoce los requerimientos ya registrados y no los duplica.
 
 ## Estadísticas

@@ -12,7 +12,7 @@ function draft(overrides: Partial<ImportDraft>): ImportDraft {
     key: "draft", include: true, parsed: emptyRequirement(), projectId: project.id, unitMode: "existing", unitId: unitWithOwner.id,
     newUnit: { type: "CASA", tower: "", number: "" }, ownerMode: "new", ownerId: "",
     newOwner: { name: "", email: "", phone: "" }, categoryId: "cat", room: "Baño", description: "Falla suficientemente larga",
-    linkedTicketId: null, ...overrides,
+    linkedTicketId: null, photoIds: [], ...overrides,
   };
 }
 

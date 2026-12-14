@@ -19,6 +19,7 @@ import type {
   ResponsibleRelation,
   Ticket,
   TicketChanges,
+  TicketMedia,
   TicketStatus,
   TicketStatusHistory,
   Unit,
@@ -51,6 +52,8 @@ export interface ImportRequirementInput {
   categoryId: string;
   room: string;
   description: string;
+  /** Fotos (JPEG en data URL) que se adjuntan al requerimiento como fotos del problema. */
+  photos?: string[];
 }
 
 export interface ImportDocumentInput {
@@ -322,6 +325,16 @@ export function useDataApi() {
         ...(plan.scheduled ? { scheduledDate: plan.scheduled.date, scheduledTime: plan.scheduled.time } : {}),
       };
 
+      const photoMedia: TicketMedia[] = (requirement.photos ?? []).map((url) => ({
+        id: crypto.randomUUID(),
+        url,
+        type: "IMAGE",
+        durationSeconds: null,
+        stage: "PROBLEMA",
+        uploadedById: input.userId,
+        createdAt: new Date().toISOString(),
+      }));
+
       let ticket: Ticket;
       if (existing) {
         const refs = [...new Set([...existing.externalRefs, ...requirement.row.externalRefs])];
@@ -331,6 +344,7 @@ export function useDataApi() {
           status: plan.status,
           externalRefs: refs,
           documents: [...existing.documents, document],
+          media: [...existing.media, ...photoMedia],
           encargadoId: existing.encargadoId ?? input.userId,
           updatedAt: lastAt,
         };
@@ -345,7 +359,7 @@ export function useDataApi() {
           room: requirement.room,
           description: requirement.description,
           status: plan.status,
-          media: [],
+          media: photoMedia,
           createdById: input.userId,
           encargadoId: input.userId,
           crewId: null,

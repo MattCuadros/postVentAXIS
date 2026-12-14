@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
+import type { DocumentPhoto } from "@/lib/document-import/extract";
 import { DOCUMENT_PATH } from "@/lib/document-import/plan";
 import { ownerLabel } from "@/lib/project-types";
 import { formatDateAndTime, formatLongDate, unitLabel } from "@/lib/format";
@@ -24,10 +25,12 @@ interface ImportDraftCardProps {
   onChange: (draft: ImportDraft) => void;
   /** false (Supervisor): solo unidades existentes, sin crear unidades ni propietarios. */
   canCreateRecords?: boolean;
+  /** Fotos del documento y las agregadas en la revisión, para elegir cuáles van con este requerimiento. */
+  photos?: DocumentPhoto[];
 }
 
 /** Revisión de un requerimiento leído del documento: todo editable antes de registrarlo. */
-export function ImportDraftCard({ index, draft, kind, projects, sources, errors, onChange, canCreateRecords = true }: ImportDraftCardProps) {
+export function ImportDraftCard({ index, draft, kind, projects, sources, errors, onChange, canCreateRecords = true, photos = [] }: ImportDraftCardProps) {
   const linked = draft.linkedTicketId ? sources.tickets.find((ticket) => ticket.id === draft.linkedTicketId) : undefined;
   const projectUnits = sources.units.filter((unit) => unit.projectId === draft.projectId);
   const project = projects.find((item) => item.id === draft.projectId);
@@ -220,6 +223,44 @@ export function ImportDraftCard({ index, draft, kind, projects, sources, errors,
                 onChange={(event) => update({ description: event.target.value })}
               />
             </>
+          )}
+
+          {photos.length > 0 && (
+            <fieldset>
+              <legend className="text-sm font-bold text-ink">
+                Fotos de este requerimiento
+                <span className="ml-2 font-normal text-ink-secondary">
+                  {draft.photoIds.length === 0 ? "ninguna elegida" : `${draft.photoIds.length} elegida${draft.photoIds.length === 1 ? "" : "s"}`}
+                </span>
+              </legend>
+              <p className="mt-0.5 text-xs text-ink-secondary">Toca las fotos que muestran esta falla; una foto puede ir en varios requerimientos.</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {photos.map((photo, photoIndex) => {
+                  const selected = draft.photoIds.includes(photo.id);
+                  return (
+                    <li key={photo.id}>
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`Foto ${photoIndex + 1}`}
+                        title={`Foto ${photoIndex + 1}`}
+                        onClick={() => update({ photoIds: selected ? draft.photoIds.filter((id) => id !== photo.id) : [...draft.photoIds, photo.id] })}
+                        className={cn(
+                          "relative block h-20 w-20 overflow-hidden rounded-md border-2 bg-surface-muted transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                          selected ? "border-accent" : "border-line-soft opacity-70 hover:opacity-100",
+                        )}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- imagen leída en el navegador */}
+                        <img src={photo.dataUrl} alt="" className="h-full w-full object-cover" />
+                        <span className={cn("absolute left-1 top-1 rounded-pill px-1.5 text-[11px] font-bold", selected ? "bg-accent text-white" : "bg-surface/90 text-ink")}>
+                          {selected ? "✓ " : ""}{photoIndex + 1}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
           )}
 
           {(readDates.length > 0 || parsed.externalRefs.length > 0) && (

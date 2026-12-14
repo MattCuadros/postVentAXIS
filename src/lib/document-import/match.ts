@@ -113,16 +113,19 @@ const CATEGORY_KEYWORDS: [string, RegExp][] = [
   ["ventanas", /ventana|vidrio|termopanel|corredera|ventanal/],
   ["techo", /techo|cubierta|canaleta|gotera|\bteja|\bcielo/],
   ["puertas", /puerta|chapa|cerradura|cerrojo|bisagra|quincaller|picaporte|manilla/],
-  ["pisos", /piso|flotante|alfombra|zocalo|junquillo|parquet/],
+  ["pisos", /piso|flotante|alfombra|zocalo|junquillo|parquet|guardapolvo|gaurdapolvo/],
   ["muros y tabiques", /muro|tabique|pared|grieta|fisura|yeso|volcanita/],
   ["pintura", /pintura|descascar|pintad|desprendimiento/],
 ];
+
+const FLOOR_LOCATION = /\b\d+\s*(er|ro|do|to|vo|no|mo|avo)?\s*piso\b|\bpiso\s*\d+\b|\b(primer|segundo|tercer|cuarto|quinto|sexto|ultimo)\s+piso\b/g;
 
 /** Categoría por palabras clave del ítem, problema y descripción (en ese orden de prioridad). */
 export function matchCategory(texts: (string | null)[], categories: TicketCategory[]): TicketCategory | null {
   for (const text of texts) {
     if (!text) continue;
-    const normalized = normalizeText(text);
+    // "1er piso", "piso 2", "segundo piso" dicen dónde está la falla, no que sea del piso.
+    const normalized = normalizeText(text).replace(FLOOR_LOCATION, " ");
     for (const [name, pattern] of CATEGORY_KEYWORDS) {
       if (!pattern.test(normalized)) continue;
       const category = categories.find((item) => normalizeText(item.name) === name);

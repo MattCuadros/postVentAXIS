@@ -55,7 +55,7 @@ async function loadImage(file: File): Promise<{ source: CanvasImageSource; width
   return { source: image, width: image.naturalWidth, height: image.naturalHeight };
 }
 
-async function compressPhoto(file: File): Promise<string> {
+export async function compressPhoto(file: File): Promise<string> {
   const image = await loadImage(file);
   try {
     const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));

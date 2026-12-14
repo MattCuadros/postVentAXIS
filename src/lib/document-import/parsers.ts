@@ -243,7 +243,7 @@ function parseAxisReport(text: string): ParsedDocument {
 
 const EMAIL_NOISE = [
   /CONFIDENCIALIDAD|uso exclusivo del emisor|copia de esta informaci|respondiendo este mismo|borre todos los archivos|Imprime s\s?ó\s?lo/i,
-  /^\d{1,2}\/\d{1,2}\/\d{2},\s+\d{1,2}:\d{2}\s+Correo de/i,
+  /^\d{1,2}\/\d{1,2}\/\d{2},\s+\d{1,2}:\d{2}(\s*[ap]\.?\s?m\.?)?\s+Correo de/i,
   /^https?:\/\//i,
   /^\d+\s+mensajes?$/i,
   /^\d+K$/,
@@ -275,7 +275,9 @@ function parseSender(line: string): { name: string | null; email: string | null 
   const angled = /^"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(rest);
   if (angled) {
     const email = firstEmail(angled[2]);
-    return email ? { name: angled[1].trim() || null, email } : null;
+    // "Nombre Apellido (Área)": el área no es parte del nombre.
+    const name = angled[1].replace(/\s*\([^)]*\)\s*$/, "").trim();
+    return email ? { name: name || null, email } : null;
   }
   const email = firstEmail(rest);
   return email ? { name: null, email } : null;
@@ -308,7 +310,7 @@ function splitMessages(allLines: string[]): EmailMessage[] {
     }
     if (!current) continue;
     if (inHeaders) {
-      if (/^Enviado el\s*:/i.test(line)) current.sent = parseSpanishDateTime(line);
+      if (/^(Enviado(\s+el)?|Sent|Fecha)\s*:/i.test(line)) current.sent = parseSpanishDateTime(line);
       if (/^Asunto\s*:/i.test(line)) {
         current.subject = cleanSubject(line.replace(/^Asunto\s*:/i, ""));
         inHeaders = false;
@@ -442,6 +444,64 @@ function parseNumberedItems(body: string[]): ParsedRequirement[] {
   }));
 }
 
+const LIST_BULLET = /^[•·▪▫◦●○■□►▶➢➤✓✔\-–—*]\s*/;
+/** Líneas que no son una observación: saludo, presentación de la lista, despedida o firma. */
+const LIST_NOT_ITEM = /^(estimad[oa@]s?|hola|buen[oa]s\b|junto con|adjunt[oa]|reenv[ií]o|env[ií]o|te env[ií]o|les? env[ií]o|a continuaci[oó]n|favor|quedo|gracias|atte\b|saludos|atentamente|cordialmente|por favor|para:|cc:|enviado)/i;
+const LIST_CLOSING = /^(saludos|atentamente|atte\b|cordialmente|quedo atent|muchas gracias|gracias)|^[━─_=]{3,}/i;
+
+/**
+ * Lista sin números (viñetas que el PDF del correo no conserva): un renglón por observación, como
+ * «Pintura soplada en Of. Entrevistas». Se busca el tramo más largo de renglones cortos, que
+ * empiezan con mayúscula y no continúan un párrafo; se corta en la despedida (antes de la firma).
+ */
+function parseListedItems(body: string[]): ParsedRequirement[] {
+  const kept: string[] = [];
+  for (const raw of body) {
+    const line = raw.trim();
+    if (LIST_CLOSING.test(line)) break;
+    kept.push(line);
+  }
+
+  let best: string[] = [];
+  let run: string[] = [];
+  const close = () => {
+    if (run.length > best.length) best = run;
+    run = [];
+  };
+  kept.forEach((line, index) => {
+    const text = line.replace(LIST_BULLET, "").trim();
+    const next = kept.slice(index + 1).find((item) => item !== "") ?? "";
+    const previous = index > 0 ? kept[index - 1] : "";
+    const isItem =
+      text.length >= 8 &&
+      text.length <= 140 &&
+      /^[A-ZÁÉÍÓÚÑ0-9]/.test(text) &&
+      !LIST_NOT_ITEM.test(text) &&
+      !/[,:;]$/.test(text) &&
+      !text.includes("@") &&
+      // Renglón de un párrafo partido: el siguiente sigue en minúscula o el anterior quedó a medias.
+      !/^[a-záéíóúñ]/.test(next) &&
+      !(previous.length >= 90 && !/[.!?]$/.test(previous));
+    if (isItem) run.push(text);
+    else if (text !== "") close();
+  });
+  close();
+  if (best.length < 2) return [];
+
+  return best.map((text) => {
+    const description = text.replace(/\s+/g, " ").replace(/\.$/, "").trim();
+    return { ...emptyRequirement(), room: placeFromText(description) ?? roomFromText(description), description };
+  });
+}
+
+/** Recinto con nombre propio en recintos institucionales: «Sala de guardia e Informaciones», «Of. Entrevistas». */
+function placeFromText(value: string): string | null {
+  const match = /\b(sala\s+de\s+[^,.;]+|of(?:icina)?\.?\s+(?:de\s+)?[A-ZÁÉÍÓÚÑ][^,.;]*|camar[ií]n(?:es)?\s+[^,.;(]+|ba[ñn]os?\s+(?:de\s+)?[^,.;(/]+)/i.exec(value);
+  if (!match) return null;
+  const place = match[1].replace(/\s+/g, " ").trim();
+  return place.charAt(0).toLocaleUpperCase("es") + place.slice(1);
+}
+
 /** Cuerpo del mensaje sin saludo ni despedida. */
 function plainBody(body: string[]): string | null {
   const kept: string[] = [];
@@ -484,6 +544,8 @@ function parseEmail(text: string): ParsedDocument {
       break;
     }
     requirements = parseNumberedItems(message.body);
+    if (requirements.length > 0) break;
+    requirements = parseListedItems(message.body);
     if (requirements.length > 0) break;
   }
   if (requirements.length === 0) {
