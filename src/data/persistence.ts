@@ -1,4 +1,5 @@
 import { localPart, type DataState } from "@/data/store";
+import { categories as seedCategories } from "@/mocks/data";
 import type { Project, ProjectType, Ticket, TicketMedia, TicketMediaStage, Zone } from "@/types/domain";
 
 export const STORAGE_KEY = "postventaxis:datos";
@@ -268,6 +269,15 @@ const MIGRATIONS: Record<number, (state: DataState) => DataState> = {
   9: migrateV9toV10,
 };
 
+/**
+ * Orígenes de falla: son datos de referencia, no del navegador. Al leer lo guardado se usa siempre
+ * la lista vigente (con los orígenes nuevos, «Otros» al final) más cualquiera que solo exista ahí.
+ */
+function withSeedCategories(state: DataState): DataState {
+  const known = new Set(seedCategories.map((category) => category.id));
+  return { ...state, categories: [...seedCategories, ...state.categories.filter((category) => !known.has(category.id))] };
+}
+
 export function loadState(raw: string | null = readRaw()): DataState | null {
   if (!raw) return null;
 
@@ -280,7 +290,7 @@ export function loadState(raw: string | null = readRaw()): DataState | null {
     for (let version = stored.version; version < VERSION; version += 1) {
       state = MIGRATIONS[version](state);
     }
-    return state;
+    return withSeedCategories(state);
   } catch {
     return null;
   }

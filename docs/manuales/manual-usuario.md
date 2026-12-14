@@ -92,7 +92,7 @@ Al entrar ves la lista de requerimientos de tus unidades, con su folio, fecha y 
 ## Ingresar un requerimiento (4 pasos)
 
 1. **¿Dónde está el problema?** Elige la unidad.
-2. **¿Qué tipo de problema es?** Elige el origen de la falla (sanitarias, cerámicas, ventanas, etc.).
+2. **¿Qué tipo de problema es?** Elige el origen de la falla (sanitarias, artefactos sanitarios, sistema eléctrico, cielo falso, muebles de cocina, ventanas, etc.).
 3. **Cuéntanos qué pasa.** Indica el recinto, describe el problema y agrega fotos o un video corto (máximo 5 segundos).
 4. **Revisa y envía.** Confirma los datos. Recibirás el folio del requerimiento.
 
