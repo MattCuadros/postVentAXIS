@@ -1,5 +1,12 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Estadísticas: ingresados por obra con colores",
+      "inicio": "2026-12-15T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
     "completadoEn": "2026-12-14T19:47:01.925Z",
     "novedades": [
