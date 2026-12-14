@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Nuevos orígenes de falla",
-      "inicio": "2026-12-15T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-14T19:20:16.774Z",
+    "completadoEn": "2026-12-14T19:47:01.925Z",
     "novedades": [
-      "Correos: un requerimiento por observación, con sus fotos"
+      "Nuevos orígenes de falla"
     ]
   }
 }
