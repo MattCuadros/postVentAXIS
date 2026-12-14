@@ -106,9 +106,29 @@ export function matchOwner(email: string | null, users: User[], unit: Unit | nul
   return null;
 }
 
+/**
+ * Palabras clave por origen, en orden de prioridad: gana el primero que calce y exista en la lista
+ * de orígenes. Los más específicos van antes (ej. «extracción baño/ducha» es Extracción y Clima, no
+ * Sanitarias; «cielo falso» es Cielo Falso y, si ese origen no existe, Techo).
+ */
 const CATEGORY_KEYWORDS: [string, RegExp][] = [
+  ["mobiliario urbano", /mobiliario urbano|\bbancas?\b|escano|basurero|bolardo|juegos infantiles|bicicletero|paradero/],
+  ["veredas elementos decorativos", /vereda|solerill|adoquin|pavimento|jardinera|decorativ/],
+  ["sistema extraccion y clima", /extrac|ventilac|\bclima|aire acondicionado|campana/],
   ["calefaccion y gas", /caldera|termostato|calefac|radiador|calefont|\bgas\b|estufa/],
-  ["sanitarias", /desag|filtr|llave|grifer|\bwc\b|inodoro|lavamanos|lavaplatos|receptac|ducha|sifon|estanque|agua|alcantarill|malos olores|olor/],
+  ["cielo falso", /cielo falso|cielo americano|planchas? de cielo/],
+  ["cubiertas de cocina", /cubiertas? de (cocina|granito|cuarzo|marmol)|meson|encimera/],
+  ["accesorios de bano cocina", /accesorio|toallero|portarrollo|porta rollo|jabonera|percha|espejo|barra de apoyo|dispensador/],
+  ["muebles de bano", /vanitorio|botiquin|mueble (de )?bano/],
+  ["muebles de closet", /closet|walk ?in|cajonera|barra de colgar/],
+  ["muebles de cocina", /muebles? (de )?cocina|alacena|mueble (alto|bajo|aereo)|cajon|kitchenette/],
+  ["artefactos electricos", /luminaria|lampara|ampolleta|\bfoco|artefacto electrico|timbre|citofono|\bhorno|extractor de cocina/],
+  ["sistema electrico", /electric|enchufe|interruptor|tablero|automatico|cortocircuito|\bluz\b|cableado|\bdiferencial/],
+  ["sanitarias", /desag|filtr|llave|grifer|sifon|estanque|agua|alcantarill|malos olores|olor|ducha/],
+  ["artefactos sanitarios", /\bwc\b|inodoro|lavamanos|lavaplatos|\btina\b|receptac|urinario|bidet|artefacto sanitario/],
+  // Si la lista no trae «Artefactos Sanitarios», estos siguen contando como Sanitarias.
+  ["sanitarias", /\bwc\b|inodoro|lavamanos|lavaplatos|receptac/],
+  ["estructuras metalicas", /metalic|baranda|pasamano|\breja|porton|soldadura|oxid/],
   ["ceramicas", /ceramic|fragu|porcelanato|azulej|palmeta/],
   ["ventanas", /ventana|vidrio|termopanel|corredera|ventanal/],
   ["techo", /techo|cubierta|canaleta|gotera|\bteja|\bcielo/],

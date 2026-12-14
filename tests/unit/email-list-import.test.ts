@@ -103,3 +103,26 @@ describe("matchCategory: la ubicación en un piso no es una falla de pisos", () 
     expect(matchCategory(["Piso flotante levantado en living"], categories)?.id).toBe("pisos");
   });
 });
+
+describe("matchCategory: orígenes de falla agregados el 2026-12-14", () => {
+  it("reconoce los orígenes nuevos con la lista completa", async () => {
+    const { matchCategory } = await import("@/lib/document-import/match");
+    const { categories } = await import("@/mocks/data");
+    const origin = (text: string) => matchCategory([text], categories)?.name;
+    expect(origin("Extracción baño/ducha de camarines hombre")).toBe("Sistema Extracción y Clima");
+    expect(origin("Cielo falso con manchas similares a humedad")).toBe("Cielo Falso");
+    expect(origin("Enchufe de la cocina sin energía")).toBe("Sistema Eléctrico");
+    expect(origin("Luminaria del pasillo no enciende")).toBe("Artefactos Eléctricos");
+    expect(origin("Inodoro suelto")).toBe("Artefactos Sanitarios");
+    expect(origin("Llave de lavamanos gotea")).toBe("Sanitarias");
+    expect(origin("Toallero desprendido")).toBe("Accesorios de Baño/Cocina");
+    expect(origin("Puerta de mueble de cocina descuadrada")).toBe("Muebles de Cocina");
+    expect(origin("Closet del dormitorio con repisa suelta")).toBe("Muebles de Closet");
+    expect(origin("Vanitorio hinchado")).toBe("Muebles de Baño");
+    expect(origin("Mesón de cocina trizado")).toBe("Cubiertas de Cocina");
+    expect(origin("Baranda de escalera suelta")).toBe("Estructuras Metálicas");
+    expect(origin("Vereda trizada en el acceso")).toBe("Veredas/Elementos Decorativos");
+    expect(origin("Banca de plaza dañada")).toBe("Mobiliario Urbano");
+    expect(categories.at(-1)?.name).toBe("Otros");
+  });
+});
