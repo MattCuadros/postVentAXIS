@@ -48,12 +48,14 @@ export const unitSchema = z
     provisionalDeliveryDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
     municipalReceptionDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
     deliveryDate: z.string().nullable().refine(isIsoDate, "La fecha debe ser válida."),
+    /** Dirección propia (casas y locales); "" = la de la obra. */
+    address: z.string().trim().max(200, "La dirección es muy larga (máximo 200 caracteres).").optional().default(""),
   })
   .superRefine((unit, context) => {
     if (unit.type === "ESPACIO_COMUN" && unit.ownerId !== "") {
       context.addIssue({ code: "custom", path: ["ownerId"], message: "Un espacio común no tiene propietario: lo gestiona el administrador del recinto o comité." });
     }
-    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
+    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "RECINTO" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
       context.addIssue({ code: "custom", path: ["floor"], message: "El piso debe ser un número." });
     }
   });

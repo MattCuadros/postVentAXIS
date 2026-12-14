@@ -7,7 +7,7 @@ import { useDataApi } from "@/data/api";
 import { remoteSyncMessage } from "@/data/remote";
 import { useQuery } from "@/data/use-query";
 import { formatCoordinates } from "@/lib/geo";
-import { parseProjectSheet, projectTemplateSheets, type ParsedProject } from "@/lib/project-import";
+import { parseProjectSheet, PROJECT_TEMPLATE_FILENAME, PROJECT_TEMPLATE_URL, type ParsedProject } from "@/lib/project-import";
 import { ownerLabel, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import type { SheetRow } from "@/lib/sheet";
 import { validateUnitImport, type UnitImportRow } from "@/lib/unit-import";
@@ -70,22 +70,6 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  async function handleTemplate() {
-    const XLSX = await import("xlsx");
-    const sheets = projectTemplateSheets();
-    const book = XLSX.utils.book_new();
-    const obra = XLSX.utils.aoa_to_sheet(sheets.obra);
-    obra["!cols"] = [{ wch: 34 }, { wch: 36 }, { wch: 70 }];
-    const unidades = XLSX.utils.aoa_to_sheet(sheets.unidades);
-    unidades["!cols"] = sheets.unidades[0].map(() => ({ wch: 22 }));
-    const instrucciones = XLSX.utils.aoa_to_sheet(sheets.instrucciones);
-    instrucciones["!cols"] = [{ wch: 120 }];
-    XLSX.utils.book_append_sheet(book, obra, "Obra");
-    XLSX.utils.book_append_sheet(book, unidades, "Unidades");
-    XLSX.utils.book_append_sheet(book, instrucciones, "Instrucciones");
-    XLSX.writeFile(book, "plantilla-obra-nueva-postventaxis.xlsx");
-  }
 
   async function handleFile(file: File | undefined) {
     if (!file || !zones || !projects || !users) return;
@@ -168,8 +152,8 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
     <div className="flex flex-col gap-5">
       <ol className="flex flex-col gap-2 text-sm text-ink-secondary">
         <li>
-          1. Descarga la plantilla y completa la hoja <strong className="text-ink">Obra</strong> (un dato por fila) y la hoja <strong className="text-ink">Unidades</strong> (una fila por unidad).{" "}
-          <button type="button" className="font-bold text-accent hover:underline" onClick={() => void handleTemplate()}>Descargar plantilla</button>
+          1. Descarga la plantilla y ábrela en Excel. Completa la hoja <strong className="text-ink">Obra</strong>: los datos de la obra y, según el tipo, la configuración (torres, pisos, casas o el detalle de recintos y espacios comunes). La hoja <strong className="text-ink">Unidades</strong> se genera sola; ahí puedes agregar fechas y datos de cada propietario.{" "}
+          <a href={PROJECT_TEMPLATE_URL} download={PROJECT_TEMPLATE_FILENAME} className="font-bold text-accent hover:underline">Descargar plantilla</a>
         </li>
         <li>2. Guárdala y cárgala aquí. Verás un resumen antes de crear nada.</li>
         <li>3. Las unidades con errores se omiten; las puedes agregar después desde la obra.</li>
@@ -220,6 +204,11 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
               <strong>{validUnits.length}</strong> {validUnits.length === 1 ? "unidad lista" : "unidades listas"} para crear
               {invalidUnits > 0 && <> · <strong className="text-danger">{invalidUnits}</strong> con errores (se omiten)</>}
             </p>
+            {review.units.length === 0 && review.parsed.errors.length === 0 && (
+              <p className="mt-1 text-ink-secondary">
+                La hoja «Unidades» llegó vacía. Revisa la configuración en la hoja «Obra» y guarda el archivo en Excel (las unidades se calculan al abrirlo). Si creas la obra así, las unidades se agregan después desde su detalle.
+              </p>
+            )}
             {invalidUnits > 0 && (
               <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5 text-ink-secondary">
                 {review.units.filter((row) => row.errors.length > 0 || !row.unit).map((row) => (

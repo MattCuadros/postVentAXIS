@@ -3,7 +3,7 @@ import { unitLabel } from "@/lib/format";
 import { fieldErrors, unitSchema } from "@/lib/schemas";
 import { normalize, parseSheetDate, pick, type SheetRow } from "@/lib/sheet";
 import type { Unit, UnitType, User } from "@/types/domain";
-import { allowedUnitTypes, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL } from "@/lib/project-types";
+import { allowedUnitTypes, PROJECT_TYPE_LABEL, UNIT_TYPE_LABEL, unitHasAddress } from "@/lib/project-types";
 import type { ProjectType } from "@/types/domain";
 
 /** Columnas de la plantilla de unidades, en orden. */
@@ -18,6 +18,7 @@ export const UNIT_TEMPLATE_HEADERS = [
   "Correo propietario",
   "Nombre propietario",
   "Teléfono propietario",
+  "Dirección",
 ] as const;
 
 export const UNIT_TEMPLATE_EXAMPLE = [
@@ -78,9 +79,13 @@ function parseType(text: string): UnitType | null {
   return null;
 }
 
-/** Clave para detectar unidades repetidas dentro de la obra. */
-function unitKey(type: UnitType, tower: string | null, number: string): string {
-  return `${type}|${normalize(tower ?? "")}|${normalize(number)}`;
+/**
+ * Clave para detectar unidades repetidas dentro de la obra. Recintos y espacios comunes se nombran
+ * (Comedor, Quincho) y el mismo nombre puede repetirse en otro piso, así que para ellos cuenta el piso.
+ */
+function unitKey(type: UnitType, tower: string | null, number: string, floor: number | null): string {
+  const byFloor = type === "RECINTO" || type === "ESPACIO_COMUN" ? `|${floor ?? ""}` : "";
+  return `${type}|${normalize(tower ?? "")}|${normalize(number)}${byFloor}`;
 }
 
 const newOwnerSchema = z.object({
@@ -142,7 +147,7 @@ function resolveOwner(
 export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], users: User[], projectType: ProjectType = "HABITACIONAL_ALTURA", personLabel = "Propietario"): UnitImportRow[] {
   const allowed = allowedUnitTypes(projectType);
   const person = personLabel.toLocaleLowerCase("es");
-  const takenUnits = new Map(existingUnits.map((unit) => [unitKey(unit.type, unit.tower, unit.number), unit]));
+  const takenUnits = new Map(existingUnits.map((unit) => [unitKey(unit.type, unit.tower, unit.number, unit.floor), unit]));
   const seenUnits = new Set<string>();
   const newOwners = new Map<string, NewOwner>();
 
@@ -159,6 +164,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       const tower = pick(row, "Torre");
       const floor = pick(row, "Piso");
       const number = pick(row, "Número");
+      const address = pick(row, "Dirección") || pick(row, "Dirección (casas y locales)");
       const dateText = pick(row, "Fecha entrega a propietario") || pick(row, "Fecha entrega");
       const deliveryDate = parseSheetDate(dateText);
       const provisionalText = pick(row, "Fecha Recepción Provisoria");
@@ -178,12 +184,13 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       const parsed = unitSchema.safeParse({
         type: type ?? "DEPARTAMENTO",
         tower: type === "DEPARTAMENTO" || type === "OFICINA" || type === "ESPACIO_COMUN" ? tower : "",
-        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" || type === "ESPACIO_COMUN" ? floor : "",
+        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" || type === "RECINTO" || type === "ESPACIO_COMUN" ? floor : "",
         number,
         ownerId: "",
         deliveryDate: deliveryDate ?? null,
         provisionalDeliveryDate: provisionalDeliveryDate ?? null,
         municipalReceptionDate: municipalReceptionDate ?? null,
+        address: type !== null && unitHasAddress(type) ? address : "",
       });
       if (!parsed.success) {
         for (const [field, message] of Object.entries(fieldErrors(parsed.error))) {
@@ -198,11 +205,12 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
           : {
               type,
               tower: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "ESPACIO_COMUN" || tower === "" ? null : tower,
-              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" && type !== "ESPACIO_COMUN" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
+              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" && type !== "RECINTO" && type !== "ESPACIO_COMUN" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
               number,
               deliveryDate,
               provisionalDeliveryDate,
               municipalReceptionDate,
+              ...(unitHasAddress(type) && address ? { address: address.slice(0, 200) } : {}),
             };
 
       const commonArea = type === "ESPACIO_COMUN";
@@ -214,7 +222,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       let unit = unitFields;
       let assignToUnitId: string | null = null;
       if (unitFields) {
-        const key = unitKey(unitFields.type, unitFields.tower, unitFields.number);
+        const key = unitKey(unitFields.type, unitFields.tower, unitFields.number, unitFields.floor);
         const takenUnit = takenUnits.get(key);
         if (seenUnits.has(key)) {
           errors.push("Unidad repetida en el archivo.");

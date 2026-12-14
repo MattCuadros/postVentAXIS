@@ -158,7 +158,7 @@ export function ProjectDetail({ projectId }: { projectId: string }) {
                 const open = tickets?.filter((ticket) => ticket.unitId === unit.id && !isClosed(ticket.status)).length ?? 0;
                 return (
                   <tr key={unit.id} className="border-b border-line-soft last:border-b-0">
-                    <td className="py-4 pr-4 font-bold text-ink">{unitLabel(unit)}</td>
+                    <td className="py-4 pr-4 font-bold text-ink">{unitLabel(unit)}{unit.address && <span className="block text-xs font-normal text-ink-secondary">{unit.address}</span>}</td>
                     <td className="py-4 pr-4 text-ink">{UNIT_TYPE_LABEL[unit.type]}{unit.floor === null ? "" : ` · piso ${unit.floor}`}</td>
                     <td className="py-4 pr-4 text-ink">
                       {owner ? <>{owner.name}<span className="block text-xs text-ink-meta">{owner.email}</span></> : <span className="text-ink-meta">Sin {ownerLabel(project.type).toLocaleLowerCase("es")}</span>}

@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import * as XLSX from "xlsx";
 import { describe, expect, it } from "vitest";
-import { parseProjectSheet, projectTemplateSheets } from "@/lib/project-import";
+import { parseProjectSheet, parseProjectType, PROJECT_TEMPLATE_URL } from "@/lib/project-import";
+import { validateUnitImport } from "@/lib/unit-import";
 import { parseRole } from "@/lib/user-import";
 import { decideRoute } from "@/proxy";
 import type { Zone } from "@/types/domain";
@@ -25,13 +29,58 @@ const COMPLETE = {
 };
 
 describe("plantilla de obra nueva", () => {
-  it("la plantilla trae las hojas Obra, Unidades e Instrucciones, con ejemplo válido", () => {
-    const sheets = projectTemplateSheets();
-    expect(sheets.obra[0]).toEqual(["Campo", "Valor", "Ayuda"]);
-    expect(sheets.unidades[0][0]).toBe("Tipo");
-    const parsed = parseProjectSheet(sheets.obra, zones, []);
+  it("la plantilla descargable viene limpia, con sus hojas y los campos que lee la app", () => {
+    const book = XLSX.read(readFileSync(join(process.cwd(), "public", PROJECT_TEMPLATE_URL)));
+    expect(book.SheetNames).toEqual(["Obra", "Unidades", "Instrucciones", "Listas", "Generador"]);
+    const obra = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets.Obra, { header: 1, defval: "" });
+    const parsed = parseProjectSheet(obra, zones, []);
+    expect(parsed.values).toMatchObject({ name: "", code: "", type: null, zoneId: "", address: "", commune: "" });
+    expect(parsed.errors).toEqual(expect.arrayContaining(["Falta el nombre de la obra.", "Falta el tipo de obra.", "Falta la zona."]));
+    const unidades = XLSX.utils.sheet_to_json<Record<string, unknown>>(book.Sheets.Unidades, { defval: "" });
+    expect(unidades.filter((row) => String(row.Tipo ?? "") !== "")).toEqual([]);
+    const listas = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets.Listas, { header: 1, defval: "" });
+    const types = listas.slice(1).map((row) => String(row[0])).filter(Boolean);
+    expect(types).toHaveLength(9);
+    expect(types.filter((type) => parseProjectType(type) === null)).toEqual([]);
+  });
+
+  it("acepta los tipos y zonas de las listas de la plantilla", () => {
+    expect(parseProjectType("Habitacional en Extensión (Casas)")).toBe("HABITACIONAL_EXTENSION");
+    expect(parseProjectType("Habitacional en Altura (Edificios)")).toBe("HABITACIONAL_ALTURA");
+    expect(parseProjectType("Institucional")).toBe("INSTITUCIONAL");
+    expect(parseProjectType("HABITACIONAL_ALTURA")).toBe("HABITACIONAL_ALTURA");
+    expect(parseProjectType("Otro")).toBe("OTRO");
+    const parsed = parseProjectSheet(sheet({ ...COMPLETE, "Tipo de obra": "Habitacional Mixto (Casas-Edificios-Locales Com)", Zona: "PostVenta Sur", "Cantidad Pisos": "4" }), zones, []);
     expect(parsed.errors).toEqual([]);
-    expect(parsed.values.code).toBe("EJE");
+    expect(parsed.values).toMatchObject({ type: "HABITACIONAL_MIXTO", zoneId: "z-sur" });
+  });
+
+  it("obra mixta: casas con dirección propia, departamentos por bloque y locales", () => {
+    const rows = validateUnitImport([
+      { Tipo: "Casa", "Número": "12", "Dirección": "Los Aromos 1450" },
+      { Tipo: "Departamento", Torre: "B", Piso: "3", "Número": "301", "Dirección": "No aplica" },
+      { Tipo: "Local", Piso: "1", "Número": "L2", "Dirección": "Av. Central 220, local 2" },
+      { Tipo: "Recinto", "Número": "Sala eléctrica" },
+    ], [], [], "HABITACIONAL_MIXTO", "Propietario");
+    expect(rows[0].unit).toMatchObject({ type: "CASA", number: "12", address: "Los Aromos 1450" });
+    expect(rows[1].unit).toMatchObject({ type: "DEPARTAMENTO", tower: "B", floor: 3 });
+    expect(rows[1].unit).not.toHaveProperty("address");
+    expect(rows[2].unit).toMatchObject({ type: "LOCAL", address: "Av. Central 220, local 2" });
+    expect(rows[3].errors[0]).toMatch(/no admite unidades de tipo Recinto/);
+    const otro = validateUnitImport([{ Tipo: "Recinto", "Número": "Sala eléctrica" }, { Tipo: "Sector", "Número": "Tramo 1" }], [], [], "OTRO", "Administrador");
+    expect(otro.map((row) => row.errors)).toEqual([[], []]);
+  });
+
+  it("recintos con el mismo nombre en pisos distintos no se toman como repetidos", () => {
+    const rows = validateUnitImport([
+      { Tipo: "Recinto", Torre: "", Piso: "1", "Número": "Comedor" },
+      { Tipo: "Recinto", Torre: "", Piso: "2", "Número": "Comedor" },
+      { Tipo: "Recinto", Torre: "", Piso: "2", "Número": "Comedor" },
+      { Tipo: "Espacio común", Torre: "", Piso: "1", "Número": "Hall Acceso" },
+    ], [], [], "INSTITUCIONAL", "Administrador");
+    expect(rows.map((row) => row.label)).toEqual(["Recinto Comedor (piso 1)", "Recinto Comedor (piso 2)", "Recinto Comedor (piso 2)", "Espacio común: Hall Acceso (piso 1)"]);
+    expect(rows.map((row) => row.errors)).toEqual([[], [], ["Unidad repetida en el archivo."], []]);
+    expect(rows[1].unit).toMatchObject({ type: "RECINTO", floor: 2, number: "Comedor" });
   });
 
   it("lee los datos de la obra, normaliza código, tipo y zona", () => {

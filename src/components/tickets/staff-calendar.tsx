@@ -249,7 +249,7 @@ function EventDetail({ item, unit, projects, users, crews }: EventDetailProps) {
   const personLower = person.toLocaleLowerCase("es");
   const crew = crews.find((candidate) => candidate.id === ticket.crewId);
   const place = [project?.name, unit ? unitLabel(unit) : null].filter(Boolean).join(" · ");
-  const location = project ? `${project.address}, ${project.commune}` : "";
+  const location = project ? `${unit?.address || project.address}, ${project.commune}` : "";
   const googleUrl = googleCalendarUrl({
     title: `${KIND_LABEL[item.kind]} postventa ${ticket.folio} · ${place}`,
     date: item.date,
