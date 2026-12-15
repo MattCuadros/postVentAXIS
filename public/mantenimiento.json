@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Estadísticas por obra con colores, bodegas en la plantilla de obra e informe completo",
-      "inicio": "2026-12-16T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-14T19:47:01.925Z",
+    "completadoEn": "2026-12-15T16:11:30.610Z",
     "novedades": [
-      "Nuevos orígenes de falla"
+      "Estadísticas por obra con colores, bodegas en la plantilla de obra e informe completo"
     ]
   }
 }
