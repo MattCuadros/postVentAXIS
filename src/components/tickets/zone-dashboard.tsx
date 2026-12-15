@@ -83,6 +83,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
   const { data: zones } = useQuery(api.getZones);
   const { data: categories } = useQuery(api.getCategories);
   const { data: crews } = useQuery(api.getCrews);
+  const { data: responsibles } = useQuery(api.getUnitResponsibles);
 
   const [filters, setFilters] = useState<StatsFilters>(DEFAULT_FILTERS);
   const [exporting, setExporting] = useState(false);
@@ -166,7 +167,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
     if (reportKind === "RESUMIDO" || !history || !users || !projects) return { bytes: summary, filename };
     // Completo: el resumen y una ficha por requerimiento de la tabla, con sus fotos (se arma en el navegador).
     const [{ appendDetailPages }, { loadReportPhoto }] = await Promise.all([import("@/lib/ticket-detail-pdf"), import("@/data/report-photos")]);
-    const entries = detailEntries(shownRows, { history, users, projects }, { includeContact });
+    const entries = detailEntries(shownRows, { history, users, projects, units, responsibles }, { includeContact });
     return { bytes: await appendDetailPages(summary, entries, loadReportPhoto), filename: filename.replace(/^estadisticas-/, "informe-completo-") };
   }
 
