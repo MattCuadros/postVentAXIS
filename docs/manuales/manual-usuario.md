@@ -73,6 +73,13 @@ En el menú con tu nombre, **Mi perfil** muestra tus datos.
 
 El nombre, el correo y el perfil los administra el Coordinador.
 
+## Ayuda
+
+El botón **Ayuda** (arriba, junto a tu nombre) tiene dos opciones:
+
+- **Descargar manual:** descarga en PDF el manual de tu perfil (el Coordinador descarga además el manual técnico).
+- **Proponer mejora o reportar error:** elige si es una propuesta de mejora o un error, cuéntalo con tus palabras y, si quieres, adjunta una captura de pantalla. Le llega por correo al equipo de PostventAXIS con tu nombre, tu perfil y la pantalla donde estabas, para poder responderte. Si el envío de correos no está activo, se abre tu correo con el mensaje listo.
+
 ## Cerrar sesión
 
 Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
