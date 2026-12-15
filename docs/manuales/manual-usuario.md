@@ -186,6 +186,7 @@ En **Estadísticas** tienes el tablero de tu zona:
 - Filtros por zona, tipo de obra, obra, origen de la falla, equipo y estado.
 - Indicadores (ingresados, abiertos, atrasados, cierres, días promedio a la visita y al cierre, esperando conformidad, no procede). Al presionar uno, la tabla muestra los requerimientos que lo componen.
 - **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a cualquier dirección.
+- **Informe resumido o completo.** Sobre los filtros eliges el tipo de informe para el PDF y el correo. **Resumido** es la hoja de siempre. **Completo** agrega una ficha por cada requerimiento de la tabla: obra, unidad, dirección, origen, recinto, estado, fechas, equipo, descripción, diagnóstico de la visita y hasta 4 fotos del problema. Sirve, por ejemplo, para enviarle al eléctrico todos los requerimientos abiertos de «Sistema Eléctrico»: filtra Origen = Sistema Eléctrico, Estado = Abiertos y período «Todo», elige Completo y envía. Por defecto no lleva datos del titular; marca «Incluir contacto del propietario» solo si quien lo recibe debe coordinar directo con él. Si el informe pesa más de 3 MB, la app lo descarga para que lo adjuntes desde tu correo (o acota los filtros).
 
 ## Solicitudes de acceso
 
