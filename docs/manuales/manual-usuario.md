@@ -73,6 +73,13 @@ En el menú con tu nombre, **Mi perfil** muestra tus datos.
 
 El nombre, el correo y el perfil los administra el Coordinador.
 
+## Ayuda
+
+El botón **Ayuda** (arriba, junto a tu nombre) tiene dos opciones:
+
+- **Descargar manual:** descarga en PDF el manual de tu perfil (el Coordinador descarga además el manual técnico).
+- **Proponer mejora o reportar error:** elige si es una propuesta de mejora o un error, cuéntalo con tus palabras y, si quieres, adjunta una captura de pantalla. Le llega por correo al equipo de PostventAXIS con tu nombre, tu perfil y la pantalla donde estabas, para poder responderte. Si el envío de correos no está activo, se abre tu correo con el mensaje listo.
+
 ## Cerrar sesión
 
 Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
@@ -145,6 +152,7 @@ Notas:
 - En la visita puedes confirmar o reclasificar el origen de la falla.
 - Puedes marcar un requerimiento como **caso especial** indicando el motivo.
 - No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
+- **Tarjeta del requerimiento:** en el detalle, **Descargar PDF** genera una hoja con el folio, la obra y la unidad, la dirección con su comuna, un enlace **Ver obra en Google Maps**, la descripción, el diagnóstico de la visita y hasta 4 fotos del problema, lista para enviar por correo o WhatsApp. En el teléfono aparece también **Compartir**, que la manda directo a WhatsApp u otra aplicación. Marca **Incluir datos del propietario y responsables** solo si quien la recibe debe contactarlos.
 
 ## Ingresar un requerimiento a mano
 
@@ -186,7 +194,7 @@ En **Estadísticas** tienes el tablero de tu zona:
 - Filtros por zona, tipo de obra, obra, origen de la falla, equipo y estado.
 - Indicadores (ingresados, abiertos, atrasados, cierres, días promedio a la visita y al cierre, esperando conformidad, no procede). Al presionar uno, la tabla muestra los requerimientos que lo componen.
 - **Descargar PDF**, **Descargar Excel** y **Enviar** el informe por correo a cualquier dirección.
-- **Informe resumido o completo.** Sobre los filtros eliges el tipo de informe para el PDF y el correo. **Resumido** es la hoja de siempre. **Completo** agrega una ficha por cada requerimiento de la tabla: obra, unidad, dirección, origen, recinto, estado, fechas, equipo, descripción, diagnóstico de la visita y hasta 4 fotos del problema. Sirve, por ejemplo, para enviarle al eléctrico todos los requerimientos abiertos de «Sistema Eléctrico»: filtra Origen = Sistema Eléctrico, Estado = Abiertos y período «Todo», elige Completo y envía. Por defecto no lleva datos del titular; marca «Incluir contacto del propietario» solo si quien lo recibe debe coordinar directo con él. Si el informe pesa más de 3 MB, la app lo descarga para que lo adjuntes desde tu correo (o acota los filtros).
+- **Informe resumido o completo.** Sobre los filtros eliges el tipo de informe para el PDF y el correo. **Resumido** es la hoja de siempre. **Completo** agrega una ficha por cada requerimiento de la tabla: obra, unidad, dirección, origen, recinto, estado, fechas, equipo, descripción, diagnóstico de la visita, un enlace a la ubicación de la obra en Google Maps y hasta 4 fotos del problema. Sirve, por ejemplo, para enviarle al eléctrico todos los requerimientos abiertos de «Sistema Eléctrico»: filtra Origen = Sistema Eléctrico, Estado = Abiertos y período «Todo», elige Completo y envía. Por defecto no lleva datos del titular; marca «Incluir contacto del propietario» solo si quien lo recibe debe coordinar directo con él (incluye también a los responsables de la unidad, como el administrador del comité en los espacios comunes). Si el informe pesa más de 3 MB, la app lo descarga para que lo adjuntes desde tu correo (o acota los filtros).
 
 ## Solicitudes de acceso
 

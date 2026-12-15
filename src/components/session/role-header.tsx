@@ -8,6 +8,7 @@ import { hasGoogleSession, signOutGoogle } from "@/data/google-auth";
 import { useSession } from "@/data/session-context";
 import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
+import { HelpMenu } from "@/components/session/help-menu";
 import { useDataContext } from "@/data/store-context";
 import { useCoordinatorExamples } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
@@ -127,6 +128,7 @@ export function RoleHeader() {
         {user && (
           <div className="flex items-center gap-3">
           <ViewAsSelect />
+          <HelpMenu user={user} />
           <div ref={menuRef} className="relative">
             <button
               type="button"

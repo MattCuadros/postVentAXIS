@@ -21,6 +21,9 @@ export interface MailMessage {
   /** Párrafos del cuerpo; el enlace va aparte, como botón. */
   paragraphs: string[];
   link?: { label: string; href: string };
+  /** Responder a (por ejemplo, quien envió una sugerencia). */
+  replyTo?: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 }
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
@@ -55,7 +58,7 @@ export async function sendMail(message: MailMessage): Promise<boolean> {
       auth: { user: REPORT_SMTP_USER, pass: REPORT_SMTP_PASS },
     });
     const { html, text } = renderMail(message);
-    await transport.sendMail({ from: REPORT_FROM, to: message.to, subject: message.subject, html, text });
+    await transport.sendMail({ from: REPORT_FROM, to: message.to, replyTo: message.replyTo, subject: message.subject, html, text, attachments: message.attachments });
     return true;
   } catch {
     return false;

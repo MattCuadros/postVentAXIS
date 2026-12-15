@@ -28,7 +28,9 @@ describe("informe completo", () => {
     expect(entry.diagnosis).toBe("Enchufe sin tierra en cocina; cambiar.");
     expect(entry.photos).toHaveLength(DETAIL_PHOTOS_PER_TICKET);
     expect(entry.photos.every((url) => !url.endsWith(",v") && !url.endsWith(",s"))).toBe(true);
-    expect(entries.every((item) => item.contact === null)).toBe(true);
+    expect(entries.every((item) => item.contacts.length === 0)).toBe(true);
+    expect(entry.mapUrl).toMatch(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+    expect(entry.address).toBe("Av. Ejemplo 1234, Santiago");
   });
 
   it("con contacto, lleva nombre, teléfono y correo del titular", () => {
@@ -36,7 +38,7 @@ describe("informe completo", () => {
     const entries = detailEntries(stats.rows, { history, users: state.users, projects: state.projects }, { includeContact: true });
     const withOwner = stats.rows.findIndex((row) => row.unit?.ownerId);
     const owner = state.users.find((user) => user.id === stats.rows[withOwner].unit!.ownerId)!;
-    expect(entries[withOwner].contact).toMatchObject({ name: owner.name, email: owner.email, phone: owner.phone });
+    expect(entries[withOwner].contacts[0]).toMatchObject({ name: owner.name, email: owner.email, phone: owner.phone });
   });
 
   it("agrega las fichas al PDF resumido, también si una foto no se puede leer", async () => {
@@ -45,6 +47,8 @@ describe("informe completo", () => {
     const summary = await PDFDocument.create();
     summary.addPage([841.89, 595.28]);
     const bytes = await appendDetailPages(await summary.save(), entries, async () => null);
+    const card = await PDFDocument.load(await appendDetailPages(null, entries.slice(0, 1), async () => null, { title: "Requerimiento X" }));
+    expect(card.getPageCount()).toBe(1);
     const result = await PDFDocument.load(bytes);
     expect(result.getPageCount()).toBeGreaterThan(1);
   });

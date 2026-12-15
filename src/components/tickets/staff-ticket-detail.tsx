@@ -8,6 +8,7 @@ import { AssignOwnerDialog } from "@/components/tickets/assign-owner-dialog";
 import { MediaThumb } from "@/components/tickets/media-thumb";
 import { StaffActions } from "@/components/tickets/staff-actions";
 import { TicketHistory } from "@/components/tickets/ticket-history";
+import { TicketCardPdf } from "@/components/tickets/ticket-card-pdf";
 import { AlertIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -184,6 +185,18 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
               />
             </div>
             )}
+          </Panel>
+
+          <Panel title="Tarjeta del requerimiento">
+            <TicketCardPdf
+              ticket={ticket}
+              unit={unit}
+              category={category?.name ?? "Sin origen"}
+              crew={crew?.name ?? ""}
+              days={days}
+              personLabel={person}
+              sources={{ history: history ?? [], users: users ?? [], projects, units, responsibles: responsibles ?? [] }}
+            />
           </Panel>
 
           {!isCommonArea(unit) && (
