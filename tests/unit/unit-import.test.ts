@@ -137,7 +137,7 @@ describe("validateUnitImport: tipos permitidos por obra", () => {
   it("adapta las columnas y etiquetas de persona en obras no habitacionales", () => {
     const headers = unitTemplateHeadersForRole("Administrador");
     expect(headers).toContain("Correo administrador");
-    expect(unitTemplateExampleForProject("RETAIL").map((example) => example[0])).toEqual(["Local", "Espacio común"]);
+    expect(unitTemplateExampleForProject("RETAIL").map((example) => example[0])).toEqual(["Local", "Bodega", "Espacio común"]);
     const retailRow = Object.fromEntries(headers.map((header, index) => [header, ["Local", "", "", "8", "15-10-2026", "", "", ""][index]]));
     const [result] = validateUnitImport([retailRow], [], users, "RETAIL", "Administrador");
     expect(result.errors).toEqual([]);
@@ -164,5 +164,33 @@ describe("fechas de unidad en la plantilla", () => {
   it("rechaza una fecha incorrecta en cualquiera de las columnas", () => {
     const [result] = validateUnitImport([{ ...row("Departamento", "A", "1", "503"), "Fecha Recepción Provisoria": "31-02-2026" }], [], users);
     expect(result.errors).toContain('Fecha "31-02-2026" no válida: usa DD-MM-AAAA.');
+  });
+});
+
+describe("bodegas", () => {
+  it("acepta código con prefijo o solo número, en primer piso o subterráneo, sin propietario", () => {
+    const result = validateUnitImport(
+      [row("Bodega", "", "-1", "B-001"), row("Bodega", "", "-2", "001"), row("Bod.", "", "1", "002"), row("Departamento", "A", "3", "301")],
+      [],
+      users,
+    );
+    expect(result.map((item) => item.errors)).toEqual([[], [], [], []]);
+    expect(result.map((item) => [item.unit?.type, item.unit?.number, item.unit?.floor])).toEqual([
+      ["BODEGA", "B-001", -1],
+      ["BODEGA", "001", -2],
+      ["BODEGA", "002", 1],
+      ["DEPARTAMENTO", "301", 3],
+    ]);
+    expect(result[0].label).toBe("Bodega B-001 (piso -1)");
+  });
+
+  it("no se repite el mismo código de bodega en la obra", () => {
+    const result = validateUnitImport([row("Bodega", "", "-1", "B-001"), row("Bodega", "", "-2", "B-001")], [], users);
+    expect(result[1].errors.length).toBeGreaterThan(0);
+  });
+
+  it("una obra de extensión no admite bodegas", () => {
+    const [result] = validateUnitImport([row("Bodega", "", "1", "B-001")], [], users, "HABITACIONAL_EXTENSION");
+    expect(result.errors.length).toBeGreaterThan(0);
   });
 });

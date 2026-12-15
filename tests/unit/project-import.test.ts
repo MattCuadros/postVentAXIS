@@ -44,6 +44,17 @@ describe("plantilla de obra nueva", () => {
     expect(types.filter((type) => parseProjectType(type) === null)).toEqual([]);
   });
 
+  it("la plantilla pregunta por bodegas (piso y código de la primera) y las genera como unidades", () => {
+    const book = XLSX.read(readFileSync(join(process.cwd(), "public", PROJECT_TEMPLATE_URL)), { cellFormula: true });
+    const obra = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets.Obra, { header: 1, defval: "" });
+    const labels = obra.map((row) => String(row[0] ?? ""));
+    expect(labels).toEqual(expect.arrayContaining(["BODEGAS", "¿Tiene bodegas?", "Tramo"]));
+    const header = obra.find((row) => row[0] === "Tramo")!;
+    expect(header.slice(1, 4)).toEqual(["Piso", "Código de la primera bodega", "Cantidad de bodegas"]);
+    expect(String(book.Sheets.Generador.Z3?.f ?? "")).toContain("Obra!$C$87");
+    expect(String(book.Sheets.Unidades.A2?.f ?? "")).toContain("Generador!Z3");
+  });
+
   it("acepta los tipos y zonas de las listas de la plantilla", () => {
     expect(parseProjectType("Habitacional en Extensión (Casas)")).toBe("HABITACIONAL_EXTENSION");
     expect(parseProjectType("Habitacional en Altura (Edificios)")).toBe("HABITACIONAL_ALTURA");

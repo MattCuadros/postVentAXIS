@@ -3,6 +3,7 @@
  * semana, 2 semanas, mes, 3 meses o todo), con filtros. Funciones puras: la pantalla y el Excel
  * usan exactamente los mismos cálculos.
  */
+import { REPORT_OTHER_COLOR, REPORT_PALETTE } from "@/lib/zone-stats-report";
 import type { CountRow } from "@/lib/metrics";
 import { isClosed, MAIN_FLOW, STATUS_LABEL } from "@/lib/ticket-status";
 import type { Project, Ticket, TicketCategory, TicketStatus, TicketStatusHistory, Unit, WorkCrew } from "@/types/domain";
@@ -55,6 +56,15 @@ export interface TrendRow {
   label: string;
   ingresados: number;
   cerrados: number;
+  /** Ingresados del tramo por serie de obra (`TrendSeries.key`). */
+  byProject: Record<string, number>;
+}
+
+/** Obra (o «Otras obras») con su color en el gráfico de ingresados. */
+export interface TrendSeries {
+  key: string;
+  name: string;
+  color: string;
 }
 
 export interface StatsRow {
@@ -97,6 +107,8 @@ export interface ZoneStats {
   byProject: CountRow[];
   byCrew: CountRow[];
   trend: TrendRow[];
+  /** Obras del gráfico, de más a menos ingresos; las que no caben en la paleta van juntas en «Otras obras». */
+  trendSeries: TrendSeries[];
 }
 
 export const STALE_DAYS = 30;
@@ -250,13 +262,36 @@ export function computeZoneStats(filters: StatsFilters, sources: StatsSources, n
 
   const firstTicket = tickets.reduce<string | null>((min, ticket) => (min === null || ticket.createdAt < min ? ticket.createdAt : min), null);
   const trendStart = start ?? startOfDay(firstTicket ? new Date(firstTicket) : now);
-  const trend = buildBuckets(filters.period, trendStart, now).map((bucket) => {
+  const buckets = buildBuckets(filters.period, trendStart, now);
+  const inTrend = (iso: string) => buckets.some((bucket) => new Date(iso) >= bucket.from && new Date(iso) < bucket.to);
+  const projectTotals = new Map<string, { name: string; total: number }>();
+  for (const ticket of scoped) {
+    if (!inTrend(ticket.createdAt)) continue;
+    const project = projectOf(ticket);
+    const id = project?.id ?? "—";
+    const entry = projectTotals.get(id) ?? { name: project?.name ?? "Sin obra", total: 0 };
+    entry.total += 1;
+    projectTotals.set(id, entry);
+  }
+  const ranked = [...projectTotals.entries()].sort((a, b) => b[1].total - a[1].total || a[1].name.localeCompare(b[1].name, "es"));
+  const namedCount = Math.min(ranked.length, REPORT_PALETTE.length);
+  const trendSeries: TrendSeries[] = ranked.slice(0, namedCount).map(([id, entry], index) => ({ key: `obra:${id}`, name: entry.name, color: REPORT_PALETTE[index] }));
+  if (ranked.length > namedCount) trendSeries.push({ key: "otras", name: "Otras obras", color: REPORT_OTHER_COLOR });
+  const seriesKey = (ticket: Ticket) => {
+    const key = `obra:${projectOf(ticket)?.id ?? "—"}`;
+    return trendSeries.some((series) => series.key === key) ? key : "otras";
+  };
+  const trend = buckets.map((bucket) => {
     const within = (iso: string | null) => iso !== null && new Date(iso) >= bucket.from && new Date(iso) < bucket.to;
+    const entered = scoped.filter((ticket) => within(ticket.createdAt));
+    const byProject: Record<string, number> = {};
+    for (const ticket of entered) byProject[seriesKey(ticket)] = (byProject[seriesKey(ticket)] ?? 0) + 1;
     return {
       id: bucket.id,
       label: bucket.label,
-      ingresados: scoped.filter((ticket) => within(ticket.createdAt)).length,
+      ingresados: entered.length,
       cerrados: scoped.filter((ticket) => within(closedAtOf(ticket))).length,
+      byProject,
     };
   });
 
@@ -282,6 +317,7 @@ export function computeZoneStats(filters: StatsFilters, sources: StatsSources, n
     byProject: countBy(rows.map((row) => row.project)),
     byCrew: countBy(rows.map((row) => row.crew)),
     trend,
+    trendSeries,
   };
 }
 

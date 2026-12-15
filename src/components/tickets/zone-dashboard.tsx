@@ -35,12 +35,22 @@ import {
 import { parseRecipients } from "@/lib/report-email-schema";
 import { ExampleBadge, ExampleToggle } from "@/components/ui/example-badge";
 import { useIncludeExamples } from "@/data/use-include-examples";
+import { DETAIL_MAX_TICKETS, detailEntries, type ReportKind } from "@/lib/ticket-detail-report";
 import { useExampleData } from "@/data/use-example-data";
 
 const oneDecimal = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const rangeDate = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric" });
 const TABLE_LIMIT = 50;
 const STAT_LABELS: Record<StatKey, string> = { ingresados: "Ingresados en el período", abiertos: "Abiertos", atrasados: `Abiertos hace más de ${STALE_DAYS} días`, cerradosEnPeriodo: "Cierres conformes en el período", diasVisita: "Días promedio hasta la visita", diasCierre: "Días promedio de cierre", enRecepcion: "Esperando conformidad", noProcede: "No procede" };
+
+/** Tope del PDF para enviarlo desde la app (el servidor acepta hasta 4 MB y el cuerpo va en base64). */
+const MAX_EMAIL_PDF_BYTES = 3 * 1024 * 1024;
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  return btoa(binary);
+}
 
 function days(value: number | null): string {
   return value === null ? "—" : oneDecimal.format(value);
@@ -83,6 +93,8 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
   const [emailNotice, setEmailNotice] = useState<{ tone: "success" | "danger" | "info"; text: string } | null>(null);
   const [recentRecipients, setRecentRecipients] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
+  const [reportKind, setReportKind] = useState<ReportKind>("RESUMIDO");
+  const [includeContact, setIncludeContact] = useState(false);
   const [includeExamples, setIncludeExamples] = useIncludeExamples();
   const [requestedStat, setSelectedStat] = useState<StatKey | null>(() => STAT_KEYS.find((key) => key === searchParams.get("ver")) ?? null);
   const set = <K extends keyof StatsFilters>(key: K, value: StatsFilters[K]) => {
@@ -149,7 +161,13 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
       },
     }) });
     if (!response.ok) throw new Error("No se pudo generar el informe PDF");
-    return { bytes: new Uint8Array(await response.arrayBuffer()), filename: response.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "estadisticas-postventaxis.pdf" };
+    const summary = new Uint8Array(await response.arrayBuffer());
+    const filename = response.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "estadisticas-postventaxis.pdf";
+    if (reportKind === "RESUMIDO" || !history || !users || !projects) return { bytes: summary, filename };
+    // Completo: el resumen y una ficha por requerimiento de la tabla, con sus fotos (se arma en el navegador).
+    const [{ appendDetailPages }, { loadReportPhoto }] = await Promise.all([import("@/lib/ticket-detail-pdf"), import("@/data/report-photos")]);
+    const entries = detailEntries(shownRows, { history, users, projects }, { includeContact });
+    return { bytes: await appendDetailPages(summary, entries, loadReportPhoto), filename: filename.replace(/^estadisticas-/, "informe-completo-") };
   }
 
   async function handlePdfDownload() {
@@ -172,7 +190,9 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
       if (!pdf || !ctx) return;
       const { zoneStatsSummary } = await import("@/lib/export-zone-stats");
       const summary = zoneStatsSummary(ctx);
-      const result: SendReportEmailResult = await sendReportEmail({ to: parsed.data, ...summary, attachment: { filename: pdf.filename, content: btoa(String.fromCharCode(...pdf.bytes)) } });
+      const result: SendReportEmailResult = pdf.bytes.byteLength > MAX_EMAIL_PDF_BYTES
+        ? { ok: false, reason: "NO_DISPONIBLE" }
+        : await sendReportEmail({ to: parsed.data, ...summary, attachment: { filename: pdf.filename, content: toBase64(pdf.bytes) } });
       if (result.ok) {
         setRecipientText(""); setEmailNotice({ tone: "success", text: `Informe enviado a ${parsed.data.join(", ")}.` });
         const updated = [...parsed.data, ...recentRecipients.filter((email) => !parsed.data.includes(email))].slice(0, 5);
@@ -183,7 +203,9 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
         const anchor = document.createElement("a"); anchor.href = url; anchor.download = pdf.filename; anchor.click(); URL.revokeObjectURL(url);
         const maxText = 1800; const mailText = summary.text.length > maxText ? `${summary.text.slice(0, maxText - 55)}\n(resumen recortado; ver PDF adjunto)` : summary.text;
         window.location.href = `mailto:${encodeURIComponent(parsed.data.join(","))}?subject=${encodeURIComponent(summary.subject)}&body=${encodeURIComponent(mailText)}`;
-        setEmailNotice({ tone: "info", text: "Te descargamos el informe y abrimos tu correo con el mensaje listo. Adjunta el archivo descargado antes de enviar." });
+        setEmailNotice({ tone: "info", text: pdf.bytes.byteLength > MAX_EMAIL_PDF_BYTES
+          ? `El informe completo pesa ${(pdf.bytes.byteLength / 1024 / 1024).toFixed(1)} MB, más de lo que se puede enviar desde la app. Te lo descargamos y abrimos tu correo con el mensaje listo: adjúntalo antes de enviar (o acota los filtros).`
+          : "Te descargamos el informe y abrimos tu correo con el mensaje listo. Adjunta el archivo descargado antes de enviar." });
       } else setEmailNotice({
         tone: "danger",
         text: result.reason === "RECHAZADO"
@@ -231,6 +253,16 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
           </div>
           <Button type="submit" variant="secondary" disabled={emailBusy || !stats}>{emailBusy ? "Enviando…" : "Enviar"}</Button>
         </form>
+        <fieldset className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink">
+          <legend className="sr-only">Tipo de informe</legend>
+          <span className="font-bold">Informe (PDF y correo):</span>
+          <label className="flex min-h-11 items-center gap-2"><input type="radio" name="report-kind" checked={reportKind === "RESUMIDO"} onChange={() => setReportKind("RESUMIDO")} className="h-4 w-4 accent-accent" />Resumido</label>
+          <label className="flex min-h-11 items-center gap-2"><input type="radio" name="report-kind" checked={reportKind === "COMPLETO"} onChange={() => setReportKind("COMPLETO")} className="h-4 w-4 accent-accent" />Completo, con el detalle y fotos de cada requerimiento</label>
+          {reportKind === "COMPLETO" && (
+            <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={includeContact} onChange={(event) => setIncludeContact(event.target.checked)} className="h-4 w-4 accent-accent" />Incluir contacto del {personRole}</label>
+          )}
+        </fieldset>
+        {reportKind === "COMPLETO" && <p className="mt-1 text-xs text-ink-muted">Incluye los {Math.min(shownRows.length, DETAIL_MAX_TICKETS)} requerimientos de la tabla{selectedLabel ? ` (${selectedLabel.toLocaleLowerCase("es")})` : ""} con los filtros vigentes{shownRows.length > DETAIL_MAX_TICKETS ? `; se omiten los que pasan de ${DETAIL_MAX_TICKETS}` : ""}. {includeContact ? "Lleva nombre, teléfono y correo del titular: revisa a quién lo envías." : "Sin datos personales del titular."}</p>}
         {emailNotice && <Notice tone={emailNotice.tone} className="mt-3">{emailNotice.text}</Notice>}
       </section>
 
@@ -317,7 +349,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
             <p className="mb-4 mt-1 text-sm text-ink-secondary">
               {filters.period === "SEMANA" || filters.period === "DOS_SEMANAS" ? "Por día" : filters.period === "TODO" ? "Por mes" : "Por semana (desde el día indicado)"}
             </p>
-            <TrendChart data={stats.trend} />
+            <TrendChart data={stats.trend} series={stats.trendSeries} />
           </section>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">

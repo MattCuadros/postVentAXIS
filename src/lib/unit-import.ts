@@ -40,6 +40,7 @@ export function unitTemplateExampleForProject(projectType: ProjectType): string[
     OFICINA: ["Oficina", "B", "12", "1203", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
     RECINTO: ["Recinto", "", "", "Pabellón Norte", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
     SECTOR: ["Sector", "", "", "Tramo 2", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
+    BODEGA: ["Bodega", "", "-1", "B-001", "15-10-2026", "15-08-2026", "01-09-2026", "", "", ""],
     ESPACIO_COMUN: ["Espacio común", "", "1", "Quincho junto a piscina", "15-10-2026", "15-08-2026", "", "", "", ""],
   };
   return allowedUnitTypes(projectType).map((type) => examples[type]);
@@ -75,6 +76,7 @@ function parseType(text: string): UnitType | null {
   if (value.startsWith("oficina") || value.startsWith("of." ) || value === "of") return "OFICINA";
   if (value.startsWith("recinto")) return "RECINTO";
   if (value.startsWith("sector")) return "SECTOR";
+  if (value.startsWith("bod")) return "BODEGA";
   if (value.startsWith("espacio") || value.startsWith("area comun") || value.startsWith("comun")) return "ESPACIO_COMUN";
   return null;
 }
@@ -159,7 +161,7 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
       const warnings: string[] = [];
       const typeText = pick(row, "Tipo");
       const detectedType = parseType(typeText);
-      const privateTypes = allowed.filter((item) => item !== "ESPACIO_COMUN");
+      const privateTypes = allowed.filter((item) => item !== "ESPACIO_COMUN" && item !== "BODEGA");
       const type = detectedType ?? (!typeText && privateTypes.length === 1 ? privateTypes[0] : null);
       const tower = pick(row, "Torre");
       const floor = pick(row, "Piso");
@@ -183,8 +185,8 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
 
       const parsed = unitSchema.safeParse({
         type: type ?? "DEPARTAMENTO",
-        tower: type === "DEPARTAMENTO" || type === "OFICINA" || type === "ESPACIO_COMUN" ? tower : "",
-        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" || type === "RECINTO" || type === "ESPACIO_COMUN" ? floor : "",
+        tower: type === "DEPARTAMENTO" || type === "OFICINA" || type === "BODEGA" || type === "ESPACIO_COMUN" ? tower : "",
+        floor: type === "DEPARTAMENTO" || type === "OFICINA" || type === "LOCAL" || type === "RECINTO" || type === "BODEGA" || type === "ESPACIO_COMUN" ? floor : "",
         number,
         ownerId: "",
         deliveryDate: deliveryDate ?? null,
@@ -204,8 +206,8 @@ export function validateUnitImport(rows: SheetRow[], existingUnits: Unit[], user
           ? null
           : {
               type,
-              tower: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "ESPACIO_COMUN" || tower === "" ? null : tower,
-              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" && type !== "RECINTO" && type !== "ESPACIO_COMUN" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
+              tower: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "BODEGA" && type !== "ESPACIO_COMUN" || tower === "" ? null : tower,
+              floor: type !== "DEPARTAMENTO" && type !== "OFICINA" && type !== "LOCAL" && type !== "RECINTO" && type !== "BODEGA" && type !== "ESPACIO_COMUN" || floor === "" || !/^-?\d+$/.test(floor) ? null : Number(floor),
               number,
               deliveryDate,
               provisionalDeliveryDate,

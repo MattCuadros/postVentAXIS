@@ -39,7 +39,7 @@ export const representativeSchema = z
 
 export const unitSchema = z
   .object({
-    type: z.enum(["DEPARTAMENTO", "CASA", "LOCAL", "OFICINA", "RECINTO", "SECTOR", "ESPACIO_COMUN"]),
+    type: z.enum(["DEPARTAMENTO", "CASA", "LOCAL", "OFICINA", "RECINTO", "SECTOR", "BODEGA", "ESPACIO_COMUN"]),
     tower: z.string().trim(),
     floor: z.string().trim(),
     number: requiredText("El número o nombre"),
@@ -55,7 +55,7 @@ export const unitSchema = z
     if (unit.type === "ESPACIO_COMUN" && unit.ownerId !== "") {
       context.addIssue({ code: "custom", path: ["ownerId"], message: "Un espacio común no tiene propietario: lo gestiona el administrador del recinto o comité." });
     }
-    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "RECINTO" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
+    if ((unit.type === "DEPARTAMENTO" || unit.type === "OFICINA" || unit.type === "LOCAL" || unit.type === "RECINTO" || unit.type === "BODEGA" || unit.type === "ESPACIO_COMUN") && unit.floor !== "" && !/^-?\d+$/.test(unit.floor)) {
       context.addIssue({ code: "custom", path: ["floor"], message: "El piso debe ser un número." });
     }
   });

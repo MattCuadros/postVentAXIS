@@ -213,7 +213,7 @@ export function DocumentImport() {
           newUnit: canCreateRecords && draft.unitMode === "new"
             ? {
                 type: draft.newUnit.type,
-                tower: (draft.newUnit.type === "DEPARTAMENTO" || draft.newUnit.type === "OFICINA") && draft.newUnit.tower.trim() ? draft.newUnit.tower.trim().toUpperCase() : null,
+                tower: (draft.newUnit.type === "DEPARTAMENTO" || draft.newUnit.type === "OFICINA" || draft.newUnit.type === "BODEGA") && draft.newUnit.tower.trim() ? draft.newUnit.tower.trim().toUpperCase() : null,
                 floor: null,
                 number: draft.newUnit.number.trim().toUpperCase(),
                 provisionalDeliveryDate: null,

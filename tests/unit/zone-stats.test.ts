@@ -47,6 +47,17 @@ describe("computeZoneStats", () => {
     expect(stats.trend.reduce((sum, row) => sum + row.ingresados, 0)).toBe(stats.ingresados);
   });
 
+  it("cada columna de ingresados se reparte por obra, con un color distinto por obra", () => {
+    const stats = run({ period: "TODO" });
+    for (const row of stats.trend) {
+      expect(Object.values(row.byProject).reduce((sum, count) => sum + count, 0)).toBe(row.ingresados);
+      for (const key of Object.keys(row.byProject)) expect(stats.trendSeries.map((series) => series.key)).toContain(key);
+    }
+    const colors = stats.trendSeries.map((series) => series.color);
+    expect(new Set(colors).size).toBe(colors.length);
+    expect(stats.trendSeries.map((series) => series.name)).toEqual(expect.arrayContaining(stats.byProject.slice(0, 6).map((row) => row.label)));
+  });
+
   it("los filtros acotan el resultado", () => {
     const all = run({ period: "TODO" });
     const open = run({ period: "TODO", status: "ABIERTOS" });
