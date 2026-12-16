@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { compressPhoto } from "@/components/tickets/media-picker";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { DownloadIcon, MailIcon } from "@/components/ui/icons";
+import { DownloadIcon, MailIcon, PlayIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Textarea } from "@/components/ui/textarea";
+import { openOnboardingTour } from "@/components/session/onboarding-tour";
 import { FEEDBACK_KIND_LABEL, FEEDBACK_KINDS, feedbackMail, feedbackSchema, MANUALS_BY_ROLE, MAX_SCREENSHOT_BYTES, type FeedbackKind } from "@/lib/help";
 import { ROLE_LABEL } from "@/lib/user-import";
 import type { User } from "@/types/domain";
@@ -61,6 +62,15 @@ export function HelpMenu({ user }: { user: User }) {
               <span>Descargar {manual.label.charAt(0).toLocaleLowerCase("es") + manual.label.slice(1)}<span className="block text-xs text-ink-meta">PDF</span></span>
             </a>
           ))}
+          <button
+            type="button"
+            role="menuitem"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft"
+            onClick={() => { setOpen(false); openOnboardingTour(); }}
+          >
+            <PlayIcon className="h-5 w-5 shrink-0 text-accent" />
+            <span>Recorrido guiado<span className="block text-xs text-ink-meta">Lo principal de tu perfil, por capítulos</span></span>
+          </button>
           <button
             type="button"
             role="menuitem"

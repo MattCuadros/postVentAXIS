@@ -9,6 +9,7 @@ import { useSession } from "@/data/session-context";
 import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { HelpMenu } from "@/components/session/help-menu";
+import { OnboardingTour } from "@/components/session/onboarding-tour";
 import { useDataContext } from "@/data/store-context";
 import { useCoordinatorExamples } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
@@ -118,6 +119,7 @@ export function RoleHeader() {
   }
 
   return (
+    <>
     <header className="translucent-surface sticky top-0 z-30 bg-surface/80 shadow-[0_5px_16px_rgba(0,31,92,0.06)] backdrop-blur-md backdrop-saturate-150" ref={headerRef}>
       <div className="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-5">
@@ -219,5 +221,8 @@ export function RoleHeader() {
         </p>
       )}
     </header>
+    {/* Fuera del encabezado: su desenfoque de fondo encerraría al panel fijo. */}
+    <OnboardingTour />
+    </>
   );
 }

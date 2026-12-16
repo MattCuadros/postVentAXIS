@@ -99,6 +99,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0025_documento_oficio | Valor OFICIO de document_kind (oficio ordinario con informe técnico; cada petición es un requerimiento). |
 | 0026_nuevos_origenes_falla | 13 orígenes de falla nuevos en ticket_categories (Sistema Eléctrico, Sistema Extracción y Clima, Cielo Falso, Estructuras Metálicas, cubiertas y muebles de cocina, muebles de closet y baño, artefactos eléctricos y sanitarios, accesorios de baño/cocina, veredas/elementos decorativos y mobiliario urbano). |
 | 0027_bodegas | Tipo de unidad BODEGA (enum unit_type): bodegas con código (B-001 o 001), piso y torre opcional. |
+| 0028_recorrido_guiado | Columna users.onboarding (avance del recorrido guiado) y RPC my_onboarding / save_my_onboarding: cada persona lee y guarda solo el suyo. |
 | 0015_encargado_solo_aprueba | El Jefe PostVenta puede aprobar solicitudes (como propietario); rechazar queda solo para el Coordinador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
 | 0008_solicitudes_acceso | Tabla access_requests y funciones request_access(), list_access_requests() y resolve_access_request(). |

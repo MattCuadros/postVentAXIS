@@ -75,8 +75,11 @@ El nombre, el correo y el perfil los administra el Coordinador.
 
 ## Ayuda
 
-El botón **Ayuda** (arriba, junto a tu nombre) tiene dos opciones:
+La primera vez que entras, la pantalla inicial te da la bienvenida y te ofrece un **recorrido guiado** por lo más importante de tu perfil, en 4 o 5 capítulos (por ejemplo, para el Jefe PostVenta: inicio y bandeja, atender un requerimiento, ingresar requerimientos y documentos, calendario, y estadísticas e informes). Presiona **Empezar recorrido** o, si ya conoces la aplicación, **Ya conozco la app**. En el panel del recorrido, cada capítulo explica para qué sirve la pantalla y cómo se usa: **Ir a la pantalla** te lleva a ella, **Entendido** lo marca como visto y **Saltar capítulo** lo deja pasar. Puedes **Minimizar** el panel y seguir trabajando, o saltar todo el recorrido. Tu avance queda guardado en tu cuenta, así que no se repite en otro computador o teléfono.
 
+El botón **Ayuda** (arriba, junto a tu nombre) tiene tres opciones:
+
+- **Recorrido guiado:** vuelve a abrir el recorrido donde lo dejaste (o desde el principio, si ya lo terminaste).
 - **Descargar manual:** descarga en PDF el manual de tu perfil (el Coordinador descarga además el manual técnico).
 - **Proponer mejora o reportar error:** elige si es una propuesta de mejora o un error, cuéntalo con tus palabras y, si quieres, adjunta una captura de pantalla. Le llega por correo al equipo de PostventAXIS con tu nombre, tu perfil y la pantalla donde estabas, para poder responderte. Si el envío de correos no está activo, se abre tu correo con el mensaje listo.
 
