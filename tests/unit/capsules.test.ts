@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { capsulesFor, formatDuration, groupByStage, parseCapsule, stageLabel, type TrainingCapsule } from "@/lib/capsules";
+import {
+  capsulesFor, formatDuration, groupByStage, ONBOARDING_HREF, onboardingProgress, parseCapsule, reachedSeen, stageLabel, type TrainingCapsule,
+} from "@/lib/capsules";
 
 const row = (id: string, stage: number, position: number, roles: string[]) => ({
   id, stage, position, title: `Cápsula ${id}`, roles, video_path: `etapa${stage}/${id}.mp4`, poster_path: `etapa${stage}/${id}.jpg`, duration_seconds: 75,
@@ -11,7 +13,7 @@ const capsules = [
   row("1-01", 1, 1, ["ENCARGADO", "ADMIN"]),
 ].map(parseCapsule) as TrainingCapsule[];
 
-describe("cápsulas de capacitación", () => {
+describe("cápsulas del Onboarding", () => {
   it("lee las filas de Supabase y descarta las incompletas", () => {
     expect(capsules[0]).toMatchObject({ id: "2-01", videoPath: "etapa2/2-01.mp4", posterPath: "etapa2/2-01.jpg", durationSeconds: 75, roles: ["ADMIN"] });
     expect(parseCapsule({ id: "x", stage: 1, position: 1, title: "Sin video" })).toBeNull();
@@ -37,5 +39,27 @@ describe("cápsulas de capacitación", () => {
     expect(formatDuration(75)).toBe("1:15");
     expect(formatDuration(59)).toBe("0:59");
     expect(formatDuration(null)).toBe("");
+  });
+
+  it("una cápsula queda vista al llegar al 90 % del video", () => {
+    expect(reachedSeen(89, 100)).toBe(false);
+    expect(reachedSeen(90, 100)).toBe(true);
+    expect(reachedSeen(10, Number.NaN)).toBe(false);
+    expect(reachedSeen(0, 0)).toBe(false);
+  });
+
+  it("calcula el avance del Onboarding sobre las cápsulas del perfil", () => {
+    const own = capsulesFor(capsules, "ENCARGADO");
+    expect(onboardingProgress(own, new Set())).toEqual({ seen: 0, total: 2, percent: 0, complete: false });
+    // Una cápsula de otra etapa no suma al avance del Jefe PostVenta.
+    expect(onboardingProgress(own, new Set(["1-01", "2-01"]))).toEqual({ seen: 1, total: 2, percent: 50, complete: false });
+    expect(onboardingProgress(own, new Set(["1-01", "1-02"]))).toMatchObject({ percent: 100, complete: true });
+    expect(onboardingProgress([], new Set(["1-01"]))).toMatchObject({ total: 0, complete: false });
+  });
+
+  it("el Onboarding vive en la pantalla de cada perfil que lo tiene", () => {
+    expect(ONBOARDING_HREF.ADMIN).toBe("/admin/onboarding");
+    expect(ONBOARDING_HREF.ENCARGADO).toBe("/encargado/onboarding");
+    expect(ONBOARDING_HREF.PROPIETARIO).toBeUndefined();
   });
 });

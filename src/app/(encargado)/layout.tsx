@@ -13,7 +13,6 @@ const NAVIGATION = [
   { href: "/encargado/equipos", label: "Equipos de trabajo" },
   { href: "/encargado/cierre", label: "Cierre de obra" },
   { href: "/encargado/solicitudes", label: "Solicitudes", badge: "solicitudes" as const },
-  { href: "/encargado/capacitacion", label: "Capacitación" },
 ];
 
 export default function EncargadoLayout({ children }: { children: ReactNode }) {

@@ -1,5 +1,6 @@
-import { CapsulesView } from "@/components/session/capsules-view";
+import { redirect } from "next/navigation";
 
+/** La sección «Capacitación» pasó a ser el Onboarding (Ayuda → Onboarding). */
 export default function CapacitacionPage() {
-  return <CapsulesView />;
+  redirect("/admin/onboarding");
 }
