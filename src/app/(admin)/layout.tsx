@@ -15,6 +15,7 @@ const NAVIGATION = [
   { href: "/admin/obras", label: "Obras y unidades", badge: "obras" as const },
   { href: "/admin/equipos", label: "Equipos de trabajo" },
   { href: "/admin/cierre", label: "Cierre de obra" },
+  { href: "/admin/capacitacion", label: "Capacitación" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
