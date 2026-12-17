@@ -70,3 +70,30 @@ export function formatDuration(seconds: number | null): string {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/** Una cápsula cuenta como vista cuando el video llega a este porcentaje (o termina). */
+export const SEEN_THRESHOLD = 0.9;
+
+export function reachedSeen(currentTime: number, duration: number): boolean {
+  return Number.isFinite(duration) && duration > 0 && currentTime / duration >= SEEN_THRESHOLD;
+}
+
+export interface OnboardingProgressSummary {
+  seen: number;
+  total: number;
+  percent: number;
+  complete: boolean;
+}
+
+/** Avance del Onboarding: cuántas de las cápsulas de su perfil ya vio la persona. */
+export function onboardingProgress(capsules: TrainingCapsule[], seenIds: ReadonlySet<string>): OnboardingProgressSummary {
+  const total = capsules.length;
+  const seen = capsules.filter((capsule) => seenIds.has(capsule.id)).length;
+  return { seen, total, percent: total === 0 ? 0 : Math.round((seen / total) * 100), complete: total > 0 && seen === total };
+}
+
+/** Pantalla del Onboarding de cada perfil que lo tiene. */
+export const ONBOARDING_HREF: Partial<Record<Role, string>> = {
+  ADMIN: "/admin/onboarding",
+  ENCARGADO: "/encargado/onboarding",
+};
