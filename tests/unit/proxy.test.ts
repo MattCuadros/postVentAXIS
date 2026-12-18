@@ -125,3 +125,11 @@ describe("pantallas de acceso abiertas", () => {
     for (const path of ["/registro", "/restablecer", "/solicitud"]) expect(decideRoute(path, undefined, undefined, false)).toEqual(NEXT);
   });
 });
+
+describe("página para instalar la app", () => {
+  it("/instalar se abre con y sin sesión", () => {
+    expect(decideRoute("/instalar", undefined, undefined, false)).toEqual(NEXT);
+    expect(decideRoute("/instalar", "u-enc", "ENCARGADO", false)).toEqual(NEXT);
+    expect(decideRoute("/instalar", "u-admin", "ADMIN", false)).toEqual(NEXT);
+  });
+});
