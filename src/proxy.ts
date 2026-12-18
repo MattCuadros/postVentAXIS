@@ -22,6 +22,8 @@ export function decideRoute(pathname: string, userId: string | undefined, role: 
   if (pathname.startsWith("/auth/")) return { action: "next" };
   // La solicitud de acceso se completa con la sesión de Google, antes de tener usuario en la app.
   if (pathname === "/solicitud" || pathname === "/registro" || pathname === "/restablecer") return { action: "next" };
+  // Página para instalar la app en el escritorio: se abre con o sin sesión (va en correos).
+  if (pathname === "/instalar") return { action: "next" };
 
   if (!userId || !isRole(role)) {
     const allowed = pathname === "/login" || (testMode && pathname === "/pruebas");
@@ -61,7 +63,7 @@ async function verifiedSession(request: NextRequest): Promise<{ userId?: string;
 }
 
 /** Pantallas de acceso que no dependen del perfil (se abren con o sin sesión de Supabase). */
-const OPEN_PATHS = new Set(["/solicitud", "/registro", "/restablecer"]);
+const OPEN_PATHS = new Set(["/solicitud", "/registro", "/restablecer", "/instalar"]);
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
