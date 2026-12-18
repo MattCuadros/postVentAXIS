@@ -26,12 +26,12 @@ export default function InstalarPage() {
   const [platform, setPlatform] = useState<InstallPlatform>("otro");
 
   useEffect(() => {
-    setPlatform(detectPlatform(navigator.userAgent));
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setStage("instalada");
-      return;
-    }
-    if (window.__pvInstallPrompt) setStage("lista");
+    // El estado inicial se lee del navegador después del primer render (no existe en el servidor).
+    const init = window.setTimeout(() => {
+      setPlatform(detectPlatform(navigator.userAgent));
+      if (window.matchMedia("(display-mode: standalone)").matches) setStage("instalada");
+      else if (window.__pvInstallPrompt) setStage("lista");
+    }, 0);
     const onReady = () => setStage("lista");
     const onInstalled = () => setStage("instalada");
     window.addEventListener(INSTALL_READY_EVENT, onReady);
@@ -40,6 +40,7 @@ export default function InstalarPage() {
     return () => {
       window.removeEventListener(INSTALL_READY_EVENT, onReady);
       window.removeEventListener("appinstalled", onInstalled);
+      window.clearTimeout(init);
       window.clearTimeout(timer);
     };
   }, []);
