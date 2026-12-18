@@ -1,5 +1,5 @@
 import { hasGoogleSession } from "@/data/google-auth";
-import { parseCapsule, type TrainingCapsule } from "@/lib/capsules";
+import { parseCapsule, parseProgressByUser, type TrainingCapsule, type UserOnboardingProgress } from "@/lib/capsules";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
 /**
@@ -74,5 +74,41 @@ export async function videoUrl(path: string): Promise<string | null> {
     return error ? null : data.signedUrl;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Avance del Onboarding de todas las personas (solo el Coordinador; a otros perfiles la base les
+ * responde vacío). null si no hay sesión real o no se pudo leer.
+ */
+export async function listOnboardingProgressByUser(): Promise<Map<string, UserOnboardingProgress> | null> {
+  if (!hasGoogleSession()) return null;
+  try {
+    const { data, error } = await supabaseBrowser().rpc("onboarding_progress_by_user");
+    if (error) return null;
+    return parseProgressByUser(data);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Avisa cuando alguien marca una cápsula como vista (Supabase Realtime sobre `capsule_progress`;
+ * la RLS deja que el Coordinador reciba los avances de todos). Devuelve la función para dejar de
+ * escuchar. Si Realtime no está disponible, no avisa: quien la usa también relee cada cierto tiempo.
+ */
+export function subscribeOnboardingProgress(onChange: () => void): () => void {
+  if (!hasGoogleSession()) return () => {};
+  try {
+    const client = supabaseBrowser();
+    const channel = client
+      .channel(`avance-onboarding-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "capsule_progress" }, () => onChange())
+      .subscribe();
+    return () => {
+      void client.removeChannel(channel);
+    };
+  } catch {
+    return () => {};
   }
 }

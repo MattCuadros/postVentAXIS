@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  capsulesFor, formatDuration, groupByStage, ONBOARDING_HREF, onboardingProgress, parseCapsule, reachedSeen, stageLabel, type TrainingCapsule,
+  capsulesFor, formatDuration, groupByStage, ONBOARDING_HREF, onboardingProgress, parseCapsule, parseProgressByUser, progressFromCounts, reachedSeen, stageLabel, type TrainingCapsule,
 } from "@/lib/capsules";
 
 const row = (id: string, stage: number, position: number, roles: string[]) => ({
@@ -61,5 +61,34 @@ describe("cápsulas del Onboarding", () => {
     expect(ONBOARDING_HREF.ADMIN).toBe("/admin/onboarding");
     expect(ONBOARDING_HREF.ENCARGADO).toBe("/encargado/onboarding");
     expect(ONBOARDING_HREF.PROPIETARIO).toBeUndefined();
+  });
+});
+
+describe("avance del Onboarding por usuario (lista de Usuarios)", () => {
+  it("calcula el porcentaje sobre las cápsulas del perfil", () => {
+    expect(progressFromCounts(5, 22)).toEqual({ seen: 5, total: 22, percent: 23, complete: false, lastSeenAt: null });
+    expect(progressFromCounts(22, 22).complete).toBe(true);
+  });
+
+  it("un perfil sin cápsulas queda en total 0 (Sin onboarding)", () => {
+    expect(progressFromCounts(0, 0)).toMatchObject({ total: 0, percent: 0, complete: false });
+  });
+
+  it("no pasa del 100 % ni acepta números inválidos", () => {
+    expect(progressFromCounts(30, 12)).toMatchObject({ seen: 12, percent: 100, complete: true });
+    expect(progressFromCounts(Number.NaN, -3)).toMatchObject({ seen: 0, total: 0 });
+  });
+
+  it("lee la respuesta de la base e ignora filas mal formadas", () => {
+    const byUser = parseProgressByUser([
+      { userId: "u-1", seen: 3, total: 12, lastSeenAt: "2026-12-18T13:00:00.000Z" },
+      { userId: "u-2", seen: 0, total: 0, lastSeenAt: null },
+      { seen: 1, total: 2 },
+      null,
+    ]);
+    expect(byUser.size).toBe(2);
+    expect(byUser.get("u-1")).toMatchObject({ percent: 25, lastSeenAt: "2026-12-18T13:00:00.000Z" });
+    expect(byUser.get("u-2")?.total).toBe(0);
+    expect(parseProgressByUser(null).size).toBe(0);
   });
 });

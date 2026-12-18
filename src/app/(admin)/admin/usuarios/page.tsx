@@ -21,6 +21,8 @@ import { AccessRequests, type AccessRequest } from "@/components/admin/access-re
 import { ExampleBadge } from "@/components/ui/example-badge";
 import { useExampleData } from "@/data/use-example-data";
 import { remoteSyncMessage } from "@/data/remote";
+import { OnboardingProgressCell } from "@/components/admin/onboarding-progress-cell";
+import { useTeamOnboarding } from "@/data/use-team-onboarding";
 
 type RoleFilter = Role | "TODOS";
 type DialogKind = "create" | "edit" | "import" | "deactivate" | null;
@@ -30,7 +32,9 @@ const FILTERS: RoleFilter[] = ["TODOS", ...ROLE_OPTIONS];
 export default function UsuariosPage() {
   const { isExampleUser } = useExampleData();
   const api = useDataApi();
-  const { user: currentUser } = useSession();
+  const { user: currentUser, realUser } = useSession();
+  // Avance del Onboarding de cada persona, en vivo (solo el Coordinador con sesión real).
+  const onboarding = useTeamOnboarding(realUser?.role === "ADMIN");
   const { data: users } = useQuery(api.getUsers);
   const { data: zones } = useQuery(api.getZones);
   const { data: projects } = useQuery(api.getProjects);
@@ -183,13 +187,22 @@ export default function UsuariosPage() {
         </div>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-lg border border-line-soft bg-surface px-6 py-2 shadow-card">
-          <table className="w-full min-w-[52rem] text-left text-sm">
+          <table className="w-full min-w-[60rem] text-left text-sm">
             <thead>
               <tr className="border-b border-line-soft">
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Nombre</th>
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Contacto</th>
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Rol</th>
                 <th scope="col" className="py-4 pr-4 font-bold text-ink">Zonas, obras o vivienda</th>
+                <th scope="col" className="py-4 pr-4 font-bold text-ink">
+                  Onboarding
+                  {onboarding.status === "lista" && (
+                    <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal text-ink-meta" title="Se actualiza solo cuando alguien termina una cápsula">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />
+                      en vivo
+                    </span>
+                  )}
+                </th>
                 <th scope="col" className="py-4 text-right font-bold text-ink">Acciones</th>
               </tr>
             </thead>
@@ -214,6 +227,9 @@ export default function UsuariosPage() {
                     </td>
                     <td className="py-4 pr-4 text-ink">{ROLE_LABEL[user.role]}</td>
                     <td className="py-4 pr-4 text-ink-secondary">{detail(user)}</td>
+                    <td className="py-4 pr-4">
+                      <OnboardingProgressCell state={onboarding} userId={user.id} userName={user.name} />
+                    </td>
                     <td className="py-4 text-right">
                       <div className="flex justify-end gap-3">
                         <Button variant="ghost" onClick={() => openDialog("edit", user)}>Editar</Button>
