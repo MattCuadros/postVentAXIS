@@ -30,3 +30,11 @@ test("el propietario no tiene Onboarding en Ayuda", async ({ page, context }) =>
   await expect(page.getByRole("menuitem", { name: /Recorrido guiado/ })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveCount(0);
 });
+
+test("la lista de Usuarios del Coordinador tiene la columna de avance del Onboarding", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  await page.goto("/admin/usuarios");
+  await expect(page.getByRole("columnheader", { name: /Onboarding/ })).toBeVisible();
+  // Con usuarios de ejemplo no hay avance real: la celda muestra un guion, no un 0 %.
+  await expect(page.getByTitle("Sin datos de Onboarding").first()).toBeVisible();
+});
