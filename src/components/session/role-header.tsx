@@ -10,6 +10,7 @@ import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { HelpMenu } from "@/components/session/help-menu";
 import { OnboardingTour } from "@/components/session/onboarding-tour";
+import { OnboardingWelcome } from "@/components/session/onboarding-welcome";
 import { useDataContext } from "@/data/store-context";
 import { useCoordinatorExamples } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
@@ -221,6 +222,7 @@ export function RoleHeader() {
         </p>
       )}
     </header>
+    <OnboardingWelcome />
     {/* Fuera del encabezado: su desenfoque de fondo encerraría al panel fijo. */}
     <OnboardingTour />
     </>

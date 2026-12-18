@@ -1,0 +1,99 @@
+import type { Role } from "@/types/domain";
+
+/**
+ * Cápsulas de capacitación grabadas con Sixa (migración 0029). La tabla `training_capsules` define
+ * quién ve cada una; aquí solo vive la lógica pura para mostrarlas.
+ */
+export interface TrainingCapsule {
+  id: string;
+  stage: number;
+  position: number;
+  title: string;
+  roles: Role[];
+  videoPath: string;
+  posterPath: string | null;
+  durationSeconds: number | null;
+}
+
+/** Perfiles que por ahora tienen la sección «Capacitación». */
+export const CAPSULE_ROLES: readonly Role[] = ["ADMIN", "ENCARGADO"];
+
+export const STAGE_LABEL: Record<number, string> = {
+  1: "Etapa 1 · Jefe PostVenta",
+  2: "Etapa 2 · Coordinador",
+};
+
+export function stageLabel(stage: number): string {
+  return STAGE_LABEL[stage] ?? `Etapa ${stage}`;
+}
+
+/** Fila de Supabase a cápsula. Devuelve null si falta algo esencial. */
+export function parseCapsule(row: unknown): TrainingCapsule | null {
+  if (!row || typeof row !== "object") return null;
+  const r = row as Record<string, unknown>;
+  if (typeof r.id !== "string" || typeof r.title !== "string" || typeof r.video_path !== "string") return null;
+  const stage = Number(r.stage);
+  const position = Number(r.position);
+  if (!Number.isInteger(stage) || !Number.isInteger(position)) return null;
+  const duration = r.duration_seconds == null ? null : Number(r.duration_seconds);
+  return {
+    id: r.id,
+    stage,
+    position,
+    title: r.title,
+    roles: Array.isArray(r.roles) ? (r.roles.filter((role) => typeof role === "string") as Role[]) : [],
+    videoPath: r.video_path,
+    posterPath: typeof r.poster_path === "string" && r.poster_path ? r.poster_path : null,
+    durationSeconds: duration !== null && Number.isFinite(duration) && duration > 0 ? Math.round(duration) : null,
+  };
+}
+
+/**
+ * Cápsulas que corresponden al perfil con que se mira la pantalla. La base ya filtra por el perfil
+ * real; esto además respeta «Ver como» (un Coordinador viendo como Jefe PostVenta ve solo lo suyo).
+ */
+export function capsulesFor(capsules: TrainingCapsule[], role: Role): TrainingCapsule[] {
+  return capsules
+    .filter((capsule) => capsule.roles.includes(role))
+    .sort((a, b) => a.stage - b.stage || a.position - b.position);
+}
+
+export function groupByStage(capsules: TrainingCapsule[]): { stage: number; capsules: TrainingCapsule[] }[] {
+  const groups = new Map<number, TrainingCapsule[]>();
+  for (const capsule of capsules) groups.set(capsule.stage, [...(groups.get(capsule.stage) ?? []), capsule]);
+  return [...groups.entries()].sort(([a], [b]) => a - b).map(([stage, items]) => ({ stage, capsules: items }));
+}
+
+/** 75 → "1:15". */
+export function formatDuration(seconds: number | null): string {
+  if (seconds === null) return "";
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/** Una cápsula cuenta como vista cuando el video llega a este porcentaje (o termina). */
+export const SEEN_THRESHOLD = 0.9;
+
+export function reachedSeen(currentTime: number, duration: number): boolean {
+  return Number.isFinite(duration) && duration > 0 && currentTime / duration >= SEEN_THRESHOLD;
+}
+
+export interface OnboardingProgressSummary {
+  seen: number;
+  total: number;
+  percent: number;
+  complete: boolean;
+}
+
+/** Avance del Onboarding: cuántas de las cápsulas de su perfil ya vio la persona. */
+export function onboardingProgress(capsules: TrainingCapsule[], seenIds: ReadonlySet<string>): OnboardingProgressSummary {
+  const total = capsules.length;
+  const seen = capsules.filter((capsule) => seenIds.has(capsule.id)).length;
+  return { seen, total, percent: total === 0 ? 0 : Math.round((seen / total) * 100), complete: total > 0 && seen === total };
+}
+
+/** Pantalla del Onboarding de cada perfil que lo tiene. */
+export const ONBOARDING_HREF: Partial<Record<Role, string>> = {
+  ADMIN: "/admin/onboarding",
+  ENCARGADO: "/encargado/onboarding",
+};
