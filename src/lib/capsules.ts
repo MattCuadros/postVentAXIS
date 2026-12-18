@@ -97,3 +97,35 @@ export const ONBOARDING_HREF: Partial<Record<Role, string>> = {
   ADMIN: "/admin/onboarding",
   ENCARGADO: "/encargado/onboarding",
 };
+
+/** Avance del Onboarding de una persona según la base (lista de Usuarios del Coordinador). */
+export interface UserOnboardingProgress extends OnboardingProgressSummary {
+  lastSeenAt: string | null;
+}
+
+/** Desde conteos: total 0 significa que el perfil no tiene cápsulas («Sin onboarding»). */
+export function progressFromCounts(seen: number, total: number, lastSeenAt: string | null = null): UserOnboardingProgress {
+  const safeTotal = Number.isFinite(total) && total > 0 ? Math.floor(total) : 0;
+  const safeSeen = Number.isFinite(seen) && seen > 0 ? Math.min(Math.floor(seen), safeTotal) : 0;
+  return {
+    seen: safeSeen,
+    total: safeTotal,
+    percent: safeTotal === 0 ? 0 : Math.round((safeSeen / safeTotal) * 100),
+    complete: safeTotal > 0 && safeSeen === safeTotal,
+    lastSeenAt,
+  };
+}
+
+/** Respuesta de `onboarding_progress_by_user()` a un mapa por usuario. Ignora filas mal formadas. */
+export function parseProgressByUser(rows: unknown): Map<string, UserOnboardingProgress> {
+  const result = new Map<string, UserOnboardingProgress>();
+  if (!Array.isArray(rows)) return result;
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue;
+    const r = row as Record<string, unknown>;
+    if (typeof r.userId !== "string") continue;
+    const lastSeenAt = typeof r.lastSeenAt === "string" && r.lastSeenAt ? r.lastSeenAt : null;
+    result.set(r.userId, progressFromCounts(Number(r.seen), Number(r.total), lastSeenAt));
+  }
+  return result;
+}
