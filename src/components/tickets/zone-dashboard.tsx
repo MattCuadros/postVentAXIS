@@ -211,6 +211,8 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
         tone: "danger",
         text: result.reason === "RECHAZADO"
           ? "No pudimos enviar a esa dirección. Revisa que el correo esté bien escrito e intenta de nuevo."
+          : result.reason === "LIMITE"
+            ? "Enviaste 10 informes en la última hora. Espera un rato o descarga el PDF y envíalo desde tu correo."
           : result.reason === "SIN_SESION"
             ? "Tu sesión no permite enviar el informe. Cierra sesión, vuelve a ingresar e intenta de nuevo."
             : "No pudimos conectar con el servicio de correo. Intenta de nuevo.",

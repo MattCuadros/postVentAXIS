@@ -14,3 +14,14 @@ export async function routeSession(): Promise<{ supabase: SupabaseClient; user: 
 export function sameOrigin(request: Request): boolean {
   return request.headers.get("origin") === new URL(request.url).origin;
 }
+
+/**
+ * Reserva un envío de correo para quien llama (límite por hora en la base de datos, migración 0029).
+ * Si la base no responde, no se envía.
+ */
+export async function takeMailSlot(supabase: SupabaseClient, kind: "FEEDBACK" | "INFORME"): Promise<"OK" | "LIMITE" | "ERROR"> {
+  const { data, error } = await supabase.rpc("take_mail_slot", { p_kind: kind });
+  const status = (data as { status?: string } | null)?.status;
+  if (error) return "ERROR";
+  return status === "OK" ? "OK" : status === "LIMITE" ? "LIMITE" : "ERROR";
+}
