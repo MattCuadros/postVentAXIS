@@ -138,11 +138,12 @@ export type DataAction =
 
 /** Ticket resultante de una transición; lo usan el reducer y `api.ts` para devolver la entidad resuelta. */
 export function applyTransition(ticket: Ticket, to: TicketStatus, changedAt: string, changes: TicketChanges = {}): Ticket {
-  const { media, ...fields } = changes;
+  const { media, documents, ...fields } = changes;
   return {
     ...ticket,
     ...fields,
     media: media ? [...ticket.media, ...media] : ticket.media,
+    documents: documents ? [...ticket.documents, ...documents] : ticket.documents,
     status: to,
     updatedAt: changedAt,
   };

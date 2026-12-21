@@ -27,11 +27,12 @@ export interface OnboardingProgress {
 
 const ch = (id: string, title: string, href: string, summary: string, steps: string[]): OnboardingChapter => ({ id, title, href, summary, steps });
 
-const staffAttend = (base: string) => ch("atender", "Atender un requerimiento", base,
+const staffAttend = (base: string, extra: string[] = []) => ch("atender", "Atender un requerimiento", base,
   "Cada requerimiento avanza paso a paso hasta la conformidad del propietario.", [
     "Abre un requerimiento desde la bandeja: los botones muestran solo los pasos permitidos según su estado.",
     "Primero la revisión y la visita inspectiva (con diagnóstico); después asignas el equipo y programas el trabajo.",
     "Al terminar, «Solicitar recepción» deja el requerimiento esperando la conformidad de quien puede firmar.",
+    ...extra,
     "«Tarjeta del requerimiento» genera un PDF para enviarlo por correo o WhatsApp.",
   ]);
 
@@ -71,7 +72,7 @@ export const CHAPTERS_BY_ROLE: Record<Role, OnboardingChapter[]> = {
         "Las tarjetas muestran los últimos ingresados, los abiertos, por revisar y esperando conformidad, y tu agenda de hoy.",
         "Filtra la tabla por estado, obra u origen y abre cada requerimiento.",
       ]),
-    staffAttend("/encargado"),
+    staffAttend("/encargado", ["Si el propietario firmó el acta de recepción, «Registrar acta de conformidad firmada» cierra el requerimiento con el acta adjunta (PDF o foto)."]),
     ch("ingresar", "Ingresar requerimientos y documentos", "/encargado/documentos",
       "Registra lo que llega por teléfono, correo, oficio, OI u OT.", [
         "«Ingresar requerimiento»: eliges obra y unidad y completas el aviso a nombre del propietario.",
@@ -161,7 +162,7 @@ export const CHAPTERS_BY_ROLE: Record<Role, OnboardingChapter[]> = {
     ch("requerimientos", "Requerimientos", "/admin/requerimientos",
       "Todos los requerimientos, con el mismo flujo que el Jefe PostVenta.", [
         "Abre uno para revisarlo, registrar la visita, asignar equipo y programar.",
-        "Solo tú puedes registrar la conformidad que el propietario dio fuera de la app (acta, correo o llamada).",
+        "Puedes registrar la conformidad que el propietario dio fuera de la app (acta, correo o llamada), adjuntando el acta si la tienes. El Jefe PostVenta también cierra, pero solo con el acta firmada adjunta.",
       ]),
     ch("obras", "Obras y unidades", "/admin/obras",
       "Crea obras a mano o con la plantilla Excel y valida las que proponen los Jefes PostVenta.", [

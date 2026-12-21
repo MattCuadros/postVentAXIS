@@ -147,6 +147,7 @@ Dentro del requerimiento, los botones muestran solo los pasos permitidos según 
 | Equipo asignado | Programar trabajo | Trabajo programado |
 | Trabajo programado | Iniciar trabajo (o Reprogramar) | En ejecución |
 | En ejecución | Solicitar recepción | Esperando conformidad |
+| Esperando conformidad | Registrar acta de conformidad firmada (solo Jefe PostVenta) | Cerrado |
 | En revisión o Visita inspectiva | Marcar como no procede (con motivo) | No procede |
 
 Notas:
@@ -155,6 +156,7 @@ Notas:
 - En la visita puedes confirmar o reclasificar el origen de la falla.
 - Puedes marcar un requerimiento como **caso especial** indicando el motivo.
 - No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
+- Si el propietario firmó el **acta de recepción** en papel, el Jefe PostVenta usa **Registrar acta de conformidad firmada**: adjunta el acta como PDF o foto (hasta 15 MB), y el requerimiento se cierra con el acta en sus documentos. Sin acta no se puede cerrar desde aquí; la conformidad por correo o llamada la registra el Coordinador.
 - **Tarjeta del requerimiento:** en el detalle, **Descargar PDF** genera una hoja con el folio, la obra y la unidad, la dirección con su comuna, un enlace **Ver obra en Google Maps**, la descripción, el diagnóstico de la visita y hasta 4 fotos del problema, lista para enviar por correo o WhatsApp. En el teléfono aparece también **Compartir**, que la manda directo a WhatsApp u otra aplicación. Marca **Incluir datos del propietario y responsables** solo si quien la recibe debe contactarlos.
 
 ## Ingresar un requerimiento a mano
@@ -303,10 +305,10 @@ Si una obra aparece con el distintivo **EJEMPLO** porque se creó o importó sol
 
 Cuando un requerimiento está en **Esperando conformidad** y el propietario respondió fuera de la aplicación (acta firmada, correo o llamada), puedes registrar su respuesta:
 
-- **Registrar conformidad del propietario:** cierra el requerimiento.
+- **Registrar conformidad del propietario:** cierra el requerimiento. Si tienes el acta firmada, puedes adjuntarla (PDF o foto).
 - **Registrar que no está conforme:** vuelve a Trabajo programado para reprogramarlo.
 
-En ambos casos debes indicar cómo respondió el propietario; queda en el historial que lo registraste tú. El Jefe PostVenta no tiene esta opción.
+En ambos casos debes indicar cómo respondió el propietario; queda en el historial que lo registraste tú. El Jefe PostVenta solo puede cerrar con el acta firmada adjunta (**Registrar acta de conformidad firmada**); la conformidad por correo o llamada y la no conformidad las registra el Coordinador.
 
 ## Solicitudes de acceso
 

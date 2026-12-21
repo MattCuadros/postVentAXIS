@@ -173,7 +173,7 @@ export function planSync(prev: DataState, next: DataState): PendingSync | null {
       const before = prevMaps.tickets.get(ticket.id) as Ticket | undefined;
       const knownDocs = new Set(isRemote("tickets", ticket.id) ? (before?.documents ?? []).map((doc) => doc.id) : []);
       for (const doc of ticket.documents) {
-        if (!knownDocs.has(doc.id)) uploads.push({ path: `documentos/${doc.id}`, load: () => loadDocumentFile(doc.id), contentType: "application/pdf" });
+        if (!knownDocs.has(doc.id)) uploads.push({ path: `documentos/${doc.id}`, load: () => loadDocumentFile(doc.id).then((file) => (file && !file.type ? new Blob([file], { type: "application/pdf" }) : file)) });
       }
       const media = ticket.media.map((item): TicketMedia => {
         if (item.url.startsWith(STORAGE_PREFIX)) return item;
