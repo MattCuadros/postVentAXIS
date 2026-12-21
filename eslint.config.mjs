@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".git/**",
     ".worktrees/**",
     "test-results/**",
+    // Informe de Playwright: si queda de una corrida anterior (p. ej. una prueba inestable), no se revisa.
+    "playwright-report/**",
     "coverage/**",
     // Worker de pdfjs-dist copiado tal cual desde node_modules (código de terceros minificado).
     "public/pdf.worker.min.mjs",
