@@ -29,7 +29,7 @@ function writeDismissed(userId: string) {
 }
 
 /**
- * Bienvenida al Onboarding (Coordinador y Jefe PostVenta): una ventana con Sixa que aparece al
+ * Bienvenida al Onboarding (todos los perfiles con cápsulas): una ventana con Sixa que aparece al
  * ingresar mientras la persona no haya visto el 100 % de sus cápsulas. Se cierra con «Más tarde»,
  * la X, Esc o al ir al Onboarding, y no vuelve hasta el próximo ingreso. No aparece en «Ver como».
  */
