@@ -206,7 +206,8 @@ export interface Ticket {
 
 /** Datos que una transición puede registrar además del cambio de estado. */
 /** Tipos de documento que el encargado puede cargar para registrar o avanzar un requerimiento. */
-export type DocumentKind = "EMAIL" | "OFICIO" | "OI" | "OI_FIRMADA" | "OT" | "INFORME_AXIS";
+/** ACTA_RECEPCION: acta de conformidad firmada por el propietario (PDF o imagen), al cerrar desde "Esperando conformidad". */
+export type DocumentKind = "EMAIL" | "OFICIO" | "OI" | "OI_FIRMADA" | "OT" | "INFORME_AXIS" | "ACTA_RECEPCION";
 
 /** PDF adjunto a un ticket. El archivo vive en IndexedDB del navegador (src/data/document-store.ts). */
 export interface TicketDocument {
@@ -229,6 +230,8 @@ export interface TicketChanges {
   categoryId?: string;
   /** Fotos y videos de terreno: se agregan a los existentes. */
   media?: TicketMedia[];
+  /** Documentos (ej. acta de conformidad firmada): se agregan a los existentes. */
+  documents?: TicketDocument[];
 }
 
 export interface TicketStatusHistory {

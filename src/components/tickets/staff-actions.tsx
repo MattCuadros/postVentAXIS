@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useDataApi } from "@/data/api";
+import { saveDocumentFile } from "@/data/document-store";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
 import { formatDateAndTime, isValidTime, todayIso } from "@/lib/format";
@@ -40,7 +41,21 @@ interface FormSpec {
   media?: TicketMediaStage;
   category?: boolean;
   rejection?: boolean;
+  /** Acta de conformidad firmada (PDF o imagen): "required" la exige, "optional" la ofrece. */
+  acta?: "required" | "optional";
   submitLabel: string;
+}
+
+/** Formatos y tamaño aceptados para el acta de conformidad firmada. */
+const ACTA_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
+const MAX_ACTA_MB = 15;
+
+/** Error del archivo del acta, o null si sirve. */
+export function actaFileError(file: File | null, required: boolean): string | null {
+  if (!file) return required ? "Adjunta el acta firmada (PDF o foto)." : null;
+  if (file.type !== "application/pdf" && !file.type.startsWith("image/")) return "El acta debe ser un PDF o una imagen.";
+  if (file.size > MAX_ACTA_MB * 1024 * 1024) return `El acta no puede superar ${MAX_ACTA_MB} MB.`;
+  return null;
 }
 
 const FORMS: Partial<Record<TicketStatus, FormSpec>> = {
@@ -92,6 +107,7 @@ const OWNER_RESPONSE_FORMS: Partial<Record<TicketStatus, FormSpec>> = {
     title: "Registrar conformidad del propietario",
     description: "Úsalo cuando el propietario dio su conformidad fuera de la app. El requerimiento se cierra y queda en el historial que lo registraste tú.",
     comment: { label: "Cómo dio su conformidad", required: true, placeholder: "Ej.: acta de recepción firmada el 05-12, o correo del 04-12." },
+    acta: "optional",
     submitLabel: "Registrar conformidad",
   },
   PROGRAMADO: {
@@ -102,8 +118,18 @@ const OWNER_RESPONSE_FORMS: Partial<Record<TicketStatus, FormSpec>> = {
   },
 };
 
-/** Formulario de una transición: depende del estado de origen y del de destino. */
-function formFor(from: TicketStatus, to: TicketStatus): FormSpec | undefined {
+/** El Jefe PostVenta cierra desde "Esperando conformidad" solo con el acta firmada adjunta. */
+const SIGNED_ACTA_FORM: FormSpec = {
+  title: "Registrar acta de conformidad firmada",
+  description: "Adjunta el acta de recepción firmada por el propietario (PDF o foto). El requerimiento se cierra y el acta queda en sus documentos.",
+  comment: { label: "Observaciones (opcional)", required: false, placeholder: "Ej.: acta firmada en terreno el 05-12." },
+  acta: "required",
+  submitLabel: "Registrar conformidad",
+};
+
+/** Formulario de una transición: depende del estado de origen, del de destino y de quién actúa. */
+function formFor(from: TicketStatus, to: TicketStatus, role: Role): FormSpec | undefined {
+  if (from === "EN_RECEPCION" && to === "CERRADO" && role === "ENCARGADO") return SIGNED_ACTA_FORM;
   return from === "EN_RECEPCION" ? OWNER_RESPONSE_FORMS[to] : FORMS[to];
 }
 
@@ -197,7 +223,7 @@ export function StaffActions({
 
   if (transitions.length === 0 && !canMarkSpecial && !canScheduleVisit) return null;
 
-  const spec = open ? formFor(ticket.status, open.to) : undefined;
+  const spec = open ? formFor(ticket.status, open.to, role) : undefined;
 
   return (
     <>
@@ -219,7 +245,7 @@ export function StaffActions({
               size="lg"
               variant={transition.to === "NO_PROCEDE" ? "danger" : index === 0 ? "primary" : "secondary"}
               disabled={busy}
-              onClick={() => (formFor(ticket.status, transition.to) ? setOpen(transition) : void run(transition))}
+              onClick={() => (formFor(ticket.status, transition.to, role) ? setOpen(transition) : void run(transition))}
             >
               {running === transition && !open ? "Guardando…" : transition.action}
             </Button>
@@ -370,8 +396,10 @@ function TransitionForm({
   const [comment, setComment] = useState("");
   const [media, setMedia] = useState<PickedMedia[]>([]);
   const [categoryId, setCategoryId] = useState(ticket.categoryId);
+  const [acta, setActa] = useState<File | null>(null);
+  const [savingActa, setSavingActa] = useState(false);
   const [errors, setErrors] = useState<
-    Partial<Record<"crew" | "date" | "time" | "comment" | "category", string>>
+    Partial<Record<"crew" | "date" | "time" | "comment" | "category" | "acta", string>>
   >({});
 
   function buildSchema() {
@@ -402,7 +430,8 @@ function TransitionForm({
       });
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
+    const actaError = spec.acta ? actaFileError(acta, spec.acta === "required") : null;
     const result = buildSchema().safeParse({
       crew: crewId,
       date,
@@ -411,12 +440,13 @@ function TransitionForm({
       category: categoryId,
     });
 
-    if (!result.success) {
+    if (!result.success || actaError) {
       const next: typeof errors = {};
-      for (const issue of result.error.issues) {
+      for (const issue of result.success ? [] : result.error.issues) {
         const field = issue.path[0] as keyof typeof errors;
         next[field] ??= issue.message;
       }
+      if (actaError) next.acta = actaError;
       setErrors(next);
       return;
     }
@@ -447,6 +477,22 @@ function TransitionForm({
     const text = [dateNote, result.data.comment || undefined, reclassified].filter(Boolean).join(" · ") || undefined;
 
     if (spec.rejection && text) changes.rejectionReason = text;
+    if (spec.acta && acta) {
+      // El archivo queda en este navegador y, si el requerimiento es real, se sube a Storage al sincronizar.
+      const id = crypto.randomUUID();
+      setSavingActa(true);
+      try {
+        await saveDocumentFile(id, acta);
+      } catch {
+        setErrors({ acta: "No se pudo leer el archivo. Intenta de nuevo." });
+        return;
+      } finally {
+        setSavingActa(false);
+      }
+      changes.documents = [{ id, kind: "ACTA_RECEPCION", fileName: acta.name, size: acta.size, uploadedById: userId, uploadedAt: now }];
+      onSubmit([text, "Acta de conformidad firmada adjunta: " + acta.name].filter(Boolean).join(" · "), changes);
+      return;
+    }
     onSubmit(text, changes);
   }
 
@@ -563,6 +609,28 @@ function TransitionForm({
         }}
       />
 
+      {spec.acta && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="acta-file" className="text-sm font-bold text-ink">
+            Acta de conformidad firmada{spec.acta === "optional" ? " (opcional)" : ""}
+          </label>
+          <input
+            id="acta-file"
+            name="acta-file"
+            type="file"
+            accept={ACTA_ACCEPT}
+            aria-invalid={errors.acta ? true : undefined}
+            className="text-sm text-ink file:mr-3 file:rounded-md file:border file:border-accent file:bg-surface file:px-3 file:py-2 file:text-sm file:font-bold file:text-accent"
+            onChange={(event) => {
+              setActa(event.target.files?.[0] ?? null);
+              setErrors((current) => ({ ...current, acta: undefined }));
+            }}
+          />
+          <p className="text-xs text-ink-meta">PDF o foto del acta, hasta {MAX_ACTA_MB} MB.</p>
+          {errors.acta && <p className="text-sm text-danger" role="alert">{errors.acta}</p>}
+        </div>
+      )}
+
       {spec.media && (
         <div>
           <p className="mb-2 text-sm font-bold text-ink">Fotos o video de terreno (opcional)</p>
@@ -581,10 +649,10 @@ function TransitionForm({
         <Button variant="secondary" disabled={busy} onClick={onCancel}>Cancelar</Button>
         <Button
           variant={spec.rejection ? "danger" : "primary"}
-          disabled={busy}
-          onClick={handleSubmit}
+          disabled={busy || savingActa}
+          onClick={() => void handleSubmit()}
         >
-          {busy ? "Guardando…" : spec.submitLabel}
+          {busy || savingActa ? "Guardando…" : spec.submitLabel}
         </Button>
       </div>
     </div>

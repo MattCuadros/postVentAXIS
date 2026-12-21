@@ -30,12 +30,14 @@ describe("ticket status flow", () => {
     expect(TRANSITIONS.ASIGNADO[0].to).toBe("PROGRAMADO");
   });
 
-  it("el Coordinador registra la respuesta del propietario; el encargado no", () => {
+  it("el Coordinador registra la respuesta del propietario; el encargado solo cierra (con acta)", () => {
     expect(availableTransitions("EN_RECEPCION", "ADMIN").map((t) => [t.to, t.requiresComment])).toEqual([
       ["CERRADO", true],
       ["PROGRAMADO", true],
     ]);
-    expect(canTransition("EN_RECEPCION", "CERRADO", "ENCARGADO")).toBe(false);
+    expect(availableTransitions("EN_RECEPCION", "ENCARGADO").map((t) => t.to)).toEqual(["CERRADO"]);
+    expect(canTransition("EN_RECEPCION", "PROGRAMADO", "ENCARGADO")).toBe(false);
+    expect(canTransition("EN_RECEPCION", "CERRADO", "SUPERVISOR")).toBe(false);
     expect(canTransition("EN_RECEPCION", "CERRADO", "PROPIETARIO")).toBe(true);
     expect(requiresOwnerAction("EN_RECEPCION")).toBe(true);
   });

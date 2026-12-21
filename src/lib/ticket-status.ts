@@ -79,6 +79,8 @@ export const TRANSITIONS: Record<TicketStatus, Transition[]> = {
     // firmada, correo, llamada), dejando constancia de cómo la dio.
     { to: "CERRADO", roles: ["ADMIN"], action: "Registrar conformidad del propietario", requiresComment: true },
     { to: "PROGRAMADO", roles: ["ADMIN"], action: "Registrar que no está conforme", requiresComment: true },
+    // El Jefe PostVenta cierra solo con el acta de conformidad firmada (PDF o imagen) adjunta.
+    { to: "CERRADO", roles: ["ENCARGADO"], action: "Registrar acta de conformidad firmada", requiresComment: false },
   ],
   CERRADO: [],
   NO_PROCEDE: [],
