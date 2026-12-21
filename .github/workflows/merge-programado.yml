@@ -135,9 +135,16 @@ jobs:
             if npm run typecheck && npm run lint && npm run test && npm run build \
               && npx playwright install --with-deps chromium && npm run test:e2e; then
               git checkout master
-              git merge --no-ff "origin/$rama" -m "Merge $rama (mantenimiento programado 04:00)"
-              FUSIONADAS+=("$rama")
-              echo "✅ $rama fusionada."
+              if git merge --no-ff "origin/$rama" -m "Merge $rama (mantenimiento programado 04:00)"; then
+                FUSIONADAS+=("$rama")
+                echo "✅ $rama fusionada."
+              else
+                # Conflicto con master (otro cambio entró después de agendar): no se fusiona, no
+                # bloquea las demás ramas y queda agendada; hay que traer master a la rama y resolver.
+                git merge --abort
+                echo "::error title=Conflicto con master::$rama choca con master. Trae master a la rama, resuelve el conflicto y vuelve a subirla; sigue agendada."
+              fi
+              git branch -D ci-verify
             else
               git checkout master
               git branch -D ci-verify
