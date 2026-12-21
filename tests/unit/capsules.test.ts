@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  capsulesFor, formatDuration, groupByStage, ONBOARDING_HREF, onboardingProgress, parseCapsule, parseProgressByUser, progressFromCounts, reachedSeen, stageLabel, type TrainingCapsule,
+  CAPSULE_ROLES, capsulesFor, formatDuration, groupByStage, ONBOARDING_HREF, onboardingProgress, parseCapsule, parseProgressByUser, progressFromCounts, reachedSeen, stageLabel, type TrainingCapsule,
 } from "@/lib/capsules";
 
 const row = (id: string, stage: number, position: number, roles: string[]) => ({
@@ -32,7 +32,10 @@ describe("cápsulas del Onboarding", () => {
     expect(groups.map((group) => [group.stage, group.capsules.length])).toEqual([[1, 2], [2, 1]]);
     expect(stageLabel(1)).toBe("Etapa 1 · Jefe PostVenta");
     expect(stageLabel(2)).toBe("Etapa 2 · Coordinador");
-    expect(stageLabel(5)).toBe("Etapa 5");
+    expect(stageLabel(3)).toBe("Etapa 3 · Propietario o administrador");
+    expect(stageLabel(4)).toBe("Etapa 4 · Gerente");
+    expect(stageLabel(5)).toBe("Etapa 5 · Encargado de postventa");
+    expect(stageLabel(6)).toBe("Etapa 6");
   });
 
   it("muestra la duración en minutos y segundos", () => {
@@ -60,7 +63,12 @@ describe("cápsulas del Onboarding", () => {
   it("el Onboarding vive en la pantalla de cada perfil que lo tiene", () => {
     expect(ONBOARDING_HREF.ADMIN).toBe("/admin/onboarding");
     expect(ONBOARDING_HREF.ENCARGADO).toBe("/encargado/onboarding");
-    expect(ONBOARDING_HREF.PROPIETARIO).toBeUndefined();
+    expect(ONBOARDING_HREF.PROPIETARIO).toBe("/propietario/onboarding");
+    expect(ONBOARDING_HREF.GERENTE).toBe("/gerencia/onboarding");
+    expect(ONBOARDING_HREF.SUPERVISOR).toBe("/supervisor/onboarding");
+    // El Administrador de obra no tiene cápsulas.
+    expect(ONBOARDING_HREF.ADMIN_OBRA).toBeUndefined();
+    expect(CAPSULE_ROLES).not.toContain("ADMIN_OBRA");
   });
 });
 

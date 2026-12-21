@@ -15,12 +15,15 @@ export interface TrainingCapsule {
   durationSeconds: number | null;
 }
 
-/** Perfiles que por ahora tienen la sección «Capacitación». */
-export const CAPSULE_ROLES: readonly Role[] = ["ADMIN", "ENCARGADO"];
+/** Perfiles que tienen Onboarding con cápsulas (todos menos el Administrador de obra). */
+export const CAPSULE_ROLES: readonly Role[] = ["ADMIN", "ENCARGADO", "PROPIETARIO", "GERENTE", "SUPERVISOR"];
 
 export const STAGE_LABEL: Record<number, string> = {
   1: "Etapa 1 · Jefe PostVenta",
   2: "Etapa 2 · Coordinador",
+  3: "Etapa 3 · Propietario o administrador",
+  4: "Etapa 4 · Gerente",
+  5: "Etapa 5 · Encargado de postventa",
 };
 
 export function stageLabel(stage: number): string {
@@ -96,6 +99,9 @@ export function onboardingProgress(capsules: TrainingCapsule[], seenIds: Readonl
 export const ONBOARDING_HREF: Partial<Record<Role, string>> = {
   ADMIN: "/admin/onboarding",
   ENCARGADO: "/encargado/onboarding",
+  PROPIETARIO: "/propietario/onboarding",
+  GERENTE: "/gerencia/onboarding",
+  SUPERVISOR: "/supervisor/onboarding",
 };
 
 /** Avance del Onboarding de una persona según la base (lista de Usuarios del Coordinador). */

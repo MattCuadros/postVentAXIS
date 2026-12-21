@@ -97,7 +97,7 @@ export function OnboardingCapsulesView() {
 
       {state.status === "cargando" && <ContentSkeleton label="Cargando cápsulas…" lines={4} />}
       {state.status === "sin-sesion" && (
-        <Notice className="mt-6">Las cápsulas se ven al ingresar con tu cuenta de Google. Las sesiones de ejemplo no tienen videos.</Notice>
+        <Notice className="mt-6">Las cápsulas se ven al ingresar con tu propia cuenta. Las sesiones de ejemplo no tienen videos.</Notice>
       )}
       {state.status === "error" && (
         <Notice tone="danger" className="mt-6">No pudimos cargar las cápsulas. Revisa tu conexión y vuelve a abrir esta página.</Notice>

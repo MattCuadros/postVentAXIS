@@ -11,7 +11,7 @@ test("el Jefe PostVenta abre su Onboarding desde el menú Ayuda", async ({ page,
   await expect(page).toHaveURL(/\/encargado\/onboarding$/);
   await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
   // Las sesiones de ejemplo no tienen videos: los videos viven en Supabase.
-  await expect(page.getByText(/Las cápsulas se ven al ingresar con tu cuenta de Google/)).toBeVisible();
+  await expect(page.getByText(/Las cápsulas se ven al ingresar con tu propia cuenta/)).toBeVisible();
 });
 
 test("el Coordinador también tiene el Onboarding en Ayuda", async ({ page, context }) => {
@@ -23,12 +23,24 @@ test("el Coordinador también tiene el Onboarding en Ayuda", async ({ page, cont
   await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
 });
 
-test("el propietario no tiene Onboarding en Ayuda", async ({ page, context }) => {
+test("el propietario tiene su Onboarding en Ayuda, junto al recorrido guiado", async ({ page, context }) => {
   await loginAs(context, "u-prop-1", "PROPIETARIO");
   await page.goto("/propietario");
   await page.getByRole("button", { name: "Ayuda" }).click();
   await expect(page.getByRole("menuitem", { name: /Recorrido guiado/ })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveAttribute("href", "/propietario/onboarding");
+  await page.goto("/propietario/onboarding");
+  await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
+});
+
+test("el Gerente y el Supervisor también tienen su Onboarding", async ({ page, context }) => {
+  await loginAs(context, "u-gerente", "GERENTE");
+  await page.goto("/gerencia/onboarding");
+  await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
+  await loginAs(context, "u-sup-centro", "SUPERVISOR");
+  await page.goto("/supervisor");
+  await page.getByRole("button", { name: "Ayuda" }).click();
+  await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveAttribute("href", "/supervisor/onboarding");
 });
 
 test("la lista de Usuarios del Coordinador tiene la columna de avance del Onboarding", async ({ page, context }) => {
