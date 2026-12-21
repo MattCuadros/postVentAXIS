@@ -1,9 +1,16 @@
 {
-  "programado": [],
+  "programado": [
+    {
+      "rama": "claude/postventaxis-app-chat-ajkfwa",
+      "titulo": "Mejoras de seguridad",
+      "inicio": "2026-12-19T07:00:00.000Z",
+      "duracionMinutos": 30
+    }
+  ],
   "ultimo": {
-    "completadoEn": "2026-12-18T17:00:30.899Z",
+    "completadoEn": "2026-12-18T17:16:03.438Z",
     "novedades": [
-      "Avance del Onboarding en Usuarios"
+      "Instalar PostventAXIS en el escritorio"
     ]
   }
 }
