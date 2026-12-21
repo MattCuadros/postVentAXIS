@@ -72,6 +72,11 @@ export function pendientes(datos, ahora = new Date()) {
   return datos.programado.filter((item) => new Date(item.inicio) <= ahora).map((item) => item.rama);
 }
 
+/** Todas las ramas agendadas (llegó o no su hora), salvo `excluir`: se despliegan antes de agendar o desplegar otra. */
+export function agendadas(datos, excluir = "") {
+  return datos.programado.filter((item) => item.rama !== excluir).map((item) => item.rama);
+}
+
 export function completar(datos, ramas, ahora = new Date()) {
   const hechas = datos.programado.filter((item) => ramas.includes(item.rama));
   return {
@@ -98,6 +103,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(siguiente.programado.find((item) => item.rama === args[0]).inicio);
   } else if (comando === "pendientes") {
     for (const rama of pendientes(datos)) console.log(rama);
+  } else if (comando === "agendadas") {
+    for (const rama of agendadas(datos, args[0] ?? "")) console.log(rama);
   } else if (comando === "completar" && args.length > 0) {
     guardar(completar(datos, args));
   } else if (comando === "quitar" && args[0]) {
@@ -105,7 +112,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } else if (comando === "registrar" && args[0]) {
     guardar(registrar(datos, args[0]));
   } else {
-    console.error("Uso: anunciar <rama> <título> | pendientes | completar <rama…> | quitar <rama> | registrar <título>");
+    console.error("Uso: anunciar <rama> <título> | pendientes | agendadas [excluir] | completar <rama…> | quitar <rama> | registrar <título>");
     process.exit(1);
   }
 }
