@@ -33,9 +33,31 @@ export function remoteIndexOf(snapshot: RemoteSnapshot): RemoteIndex {
   return index;
 }
 
+type SyncErrorReason =
+  | "SIN_PERMISO"
+  | "CORREO_DUPLICADO"
+  | "CODIGO_OBRA_DUPLICADO"
+  | "UNIDAD_DUPLICADA"
+  | "DUPLICADO"
+  | "REFERENCIA_EJEMPLO"
+  | "ARCHIVO"
+  | "ERROR";
+
+/**
+ * Qué dato repetido rechazó la base de datos (error 23505), según la restricción que nombra el
+ * mensaje. El código de obra es único en todas las zonas: un Jefe PostVenta no ve las obras de
+ * otras zonas, así que solo el servidor detecta ese choque.
+ */
+export function duplicateReason(message: string): SyncErrorReason {
+  if (message.includes("projects_code_key")) return "CODIGO_OBRA_DUPLICADO";
+  if (message.includes("units_project_id_tower_floor_number_key")) return "UNIDAD_DUPLICADA";
+  if (message.startsWith("CORREO_DUPLICADO") || /users_email/.test(message)) return "CORREO_DUPLICADO";
+  return "DUPLICADO";
+}
+
 export class RemoteSyncError extends Error {
   constructor(
-    readonly reason: "SIN_PERMISO" | "CORREO_DUPLICADO" | "REFERENCIA_EJEMPLO" | "ARCHIVO" | "ERROR",
+    readonly reason: SyncErrorReason,
     detail?: string,
   ) {
     super(detail ? `${reason}: ${detail}` : reason);
@@ -50,6 +72,12 @@ export function remoteSyncMessage(error: unknown): string | null {
       return "No tienes permiso para guardar este cambio.";
     case "CORREO_DUPLICADO":
       return "Ese correo ya está registrado.";
+    case "CODIGO_OBRA_DUPLICADO":
+      return "Ese código ya lo usa otra obra (puede ser de otra zona). Elige otro código.";
+    case "UNIDAD_DUPLICADA":
+      return "Esa unidad ya existe en la obra (misma torre, piso y número).";
+    case "DUPLICADO":
+      return "Ya existe un registro con esos datos. Revisa que no esté repetido.";
     case "REFERENCIA_EJEMPLO":
       return "Este registro real no puede usar datos de ejemplo (por ejemplo, un equipo o una obra de ejemplo). Elige uno real.";
     case "ARCHIVO":
@@ -173,7 +201,7 @@ export function planSync(prev: DataState, next: DataState): PendingSync | null {
       const before = prevMaps.tickets.get(ticket.id) as Ticket | undefined;
       const knownDocs = new Set(isRemote("tickets", ticket.id) ? (before?.documents ?? []).map((doc) => doc.id) : []);
       for (const doc of ticket.documents) {
-        if (!knownDocs.has(doc.id)) uploads.push({ path: `documentos/${doc.id}`, load: () => loadDocumentFile(doc.id), contentType: "application/pdf" });
+        if (!knownDocs.has(doc.id)) uploads.push({ path: `documentos/${doc.id}`, load: () => loadDocumentFile(doc.id).then((file) => (file && !file.type ? new Blob([file], { type: "application/pdf" }) : file)) });
       }
       const media = ticket.media.map((item): TicketMedia => {
         if (item.url.startsWith(STORAGE_PREFIX)) return item;
@@ -209,7 +237,7 @@ export async function pushSync(pending: PendingSync): Promise<void> {
   const { error } = await supabase.rpc("sync_entities", { p: pending.payload });
   if (error) {
     if (error.code === "42501" || error.message.startsWith("SIN_PERMISO")) throw new RemoteSyncError("SIN_PERMISO", error.message);
-    if (error.code === "23505" || error.message.startsWith("CORREO_DUPLICADO")) throw new RemoteSyncError("CORREO_DUPLICADO", error.message);
+    if (error.code === "23505" || error.message.startsWith("CORREO_DUPLICADO")) throw new RemoteSyncError(duplicateReason(error.message), error.message);
     throw new RemoteSyncError("ERROR", error.message);
   }
 }

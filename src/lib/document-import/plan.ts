@@ -15,6 +15,8 @@ export const DOCUMENT_PATH: Record<DocumentKind, TicketStatus[]> = {
   OT: ["INGRESADO", "EN_REVISION", "VISITA_INSPECTIVA", "ASIGNADO", "PROGRAMADO"],
   OI_FIRMADA: ["INGRESADO", "EN_REVISION", "VISITA_INSPECTIVA", "CERRADO"],
   INFORME_AXIS: ["INGRESADO", "EN_REVISION", "VISITA_INSPECTIVA", "ASIGNADO", "PROGRAMADO", "EN_EJECUCION", "EN_RECEPCION", "CERRADO"],
+  // No se carga desde "Cargar documento": se adjunta al registrar la conformidad en el detalle.
+  ACTA_RECEPCION: ["CERRADO"],
 };
 
 export interface ImportRowData {

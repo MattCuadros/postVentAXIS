@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planSync, RemoteSyncError, type RemoteSnapshot } from "@/data/remote";
+import { duplicateReason, planSync, remoteSyncMessage, RemoteSyncError, type RemoteSnapshot } from "@/data/remote";
 import { createSeedState, localPart, mergeRemote, reducer, type DataState } from "@/data/store";
 import type { Project, Ticket, Unit, User } from "@/types/domain";
 
@@ -95,5 +95,21 @@ describe("qué cambios van a Supabase", () => {
     const prev = mergeRemote(createSeedState(), { ...snapshot, unitResponsibles: [responsible] });
     const next = { ...prev, unitResponsibles: prev.unitResponsibles.filter((item) => item.id !== "r-resp") };
     expect(planSync(prev, next)?.payload.deleted).toEqual({ unitResponsibles: ["r-resp"] });
+  });
+});
+
+describe("datos repetidos que rechaza Supabase", () => {
+  it("distingue el código de obra, la unidad y el correo", () => {
+    expect(duplicateReason('duplicate key value violates unique constraint "projects_code_key"')).toBe("CODIGO_OBRA_DUPLICADO");
+    expect(duplicateReason('duplicate key value violates unique constraint "units_project_id_tower_floor_number_key"')).toBe("UNIDAD_DUPLICADA");
+    expect(duplicateReason('duplicate key value violates unique constraint "users_email_lower_uq"')).toBe("CORREO_DUPLICADO");
+    expect(duplicateReason("CORREO_DUPLICADO: ana@demo.cl")).toBe("CORREO_DUPLICADO");
+    expect(duplicateReason('duplicate key value violates unique constraint "tickets_folio_key"')).toBe("DUPLICADO");
+  });
+
+  it("un código de obra repetido no se informa como correo", () => {
+    const message = remoteSyncMessage(new RemoteSyncError("CODIGO_OBRA_DUPLICADO"));
+    expect(message).toContain("código");
+    expect(message).not.toContain("correo");
   });
 });
