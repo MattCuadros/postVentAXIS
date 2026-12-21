@@ -69,7 +69,7 @@ export interface ProjectRepresentative {
 export interface Project {
   id: string;
   name: string;
-  /** Sigla única de 2 a 4 letras usada en el folio. */
+  /** Sigla única de 2 a 4 caracteres (letras y números, empieza con letra; ej. CDL2) usada en el folio. */
   code: string;
   type: ProjectType;
   zoneId: string;

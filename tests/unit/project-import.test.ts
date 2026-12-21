@@ -101,6 +101,14 @@ describe("plantilla de obra nueva", () => {
     expect(parsed.location).toEqual({ lat: -33.45, lng: -70.66 });
   });
 
+  it("acepta números en el código para distinguir etapas (CDL2), siempre empezando con letra", () => {
+    const stage = parseProjectSheet(sheet({ ...COMPLETE, "Código de obra": "cdl2" }), zones, [{ code: "CDL" }]);
+    expect(stage.errors).toEqual([]);
+    expect(stage.values.code).toBe("CDL2");
+    expect(parseProjectSheet(sheet({ ...COMPLETE, "Código de obra": "2CDL" }), zones, []).errors[0]).toMatch(/no válido/);
+    expect(parseProjectSheet(sheet({ ...COMPLETE, "Código de obra": "CDL22" }), zones, []).errors[0]).toMatch(/no válido/);
+  });
+
   it("informa los datos faltantes o equivocados y el código repetido", () => {
     const parsed = parseProjectSheet(sheet({ ...COMPLETE, "Código de obra": "MIR", "Tipo de obra": "Castillo", Zona: "Norte", Comuna: "", "Fecha Recepción Provisoria": "32-13-2026" }), zones, [{ code: "MIR" }]);
     expect(parsed.errors).toEqual(expect.arrayContaining([

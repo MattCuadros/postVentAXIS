@@ -3,6 +3,13 @@ import { z } from "zod";
 import { parseCoordinates } from "@/lib/geo";
 import { PROJECT_TYPES } from "@/lib/project-types";
 
+/**
+ * Código de obra (va en el folio): 2 a 4 caracteres, empieza con letra y admite números para
+ * distinguir etapas (CDL, CDL2). La base de datos exige 2 a 4 caracteres en mayúsculas y único.
+ */
+export const PROJECT_CODE_PATTERN = /^[A-Z][A-Z0-9]{1,3}$/;
+export const PROJECT_CODE_RULE = "El código debe tener de 2 a 4 caracteres: letras mayúsculas y números, empezando con letra (ej.: CDL o CDL2).";
+
 /** Esquemas de validación de los formularios de administración (y del importador de usuarios). */
 
 const requiredText = (label: string) => z.string().trim().min(1, `${label} es obligatorio.`);
@@ -10,7 +17,7 @@ const requiredText = (label: string) => z.string().trim().min(1, `${label} es ob
 export const projectSchema = z.object({
   type: z.enum(PROJECT_TYPES, { message: "Elige el tipo de obra." }),
   name: requiredText("El nombre"),
-  code: z.string().trim().regex(/^[A-Z]{2,4}$/, "El código debe tener entre 2 y 4 letras mayúsculas."),
+  code: z.string().trim().regex(PROJECT_CODE_PATTERN, PROJECT_CODE_RULE),
   zoneId: z.string().min(1, "Elige la zona."),
   address: requiredText("La dirección"),
   commune: requiredText("La comuna"),
