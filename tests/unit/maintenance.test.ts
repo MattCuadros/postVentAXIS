@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bannerState, parseMaintenanceFile } from "@/lib/maintenance";
-import { anunciar, completar, pendientes, proximaVentana, quitar, registrar, vacio } from "../../scripts/mantenimiento.mjs";
+import { agendadas, anunciar, completar, pendientes, proximaVentana, quitar, registrar, vacio } from "../../scripts/mantenimiento.mjs";
 
 describe("proximaVentana (04:00 hora de Chile)", () => {
   it("en horario de verano (UTC-3) son las 07:00 UTC", () => {
@@ -33,6 +33,15 @@ describe("agenda de mantenimiento", () => {
     const hecho = completar(datos, ["programado/estadisticas"], new Date("2026-11-11T07:20:00Z"));
     expect(hecho.programado).toEqual([]);
     expect(hecho.ultimo).toEqual({ completadoEn: "2026-11-11T07:20:00.000Z", novedades: ["Estadísticas del encargado"] });
+  });
+
+  it("agendadas lista todo lo agendado (aunque no llegue su hora), salvo la rama nueva", () => {
+    const now = new Date("2026-11-10T15:00:00Z");
+    let datos = anunciar(vacio(), "feat/a", "A", now);
+    datos = anunciar(datos, "feat/b", "B", now);
+    expect(agendadas(datos)).toEqual(["feat/a", "feat/b"]);
+    expect(agendadas(datos, "feat/b")).toEqual(["feat/a"]);
+    expect(agendadas(vacio(), "feat/a")).toEqual([]);
   });
 
   it("quitar saca la rama sin registrar novedades", () => {

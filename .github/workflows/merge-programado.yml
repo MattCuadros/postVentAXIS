@@ -9,6 +9,9 @@ name: Merge programado (04:00 Chile)
 #   publica el aviso en el banner de inmediato (el código de la rama se fusiona más tarde).
 # - "Instantáneo" (workflow_dispatch, instant=true): corre las pruebas y, si pasan, fusiona de
 #   inmediato. Para cuando Matías pide desplegar al instante.
+# - Regla (desde 2026-12-21): si ya hay otra rama agendada, al agendar o desplegar una nueva primero
+#   se despliega lo agendado (mismas pruebas; scripts/fusionar-ramas.sh) y recién después se agenda
+#   o despliega la nueva. Así un despliegue no queda atrás y no choca con lo que entre después.
 # - Cada 15 minutos (cron) revisa qué ramas agendadas ya llegaron a su hora, corre las pruebas
 #   sobre cada una y fusiona solo las que pasan; las que fallan quedan agendadas para reintentar.
 on:
@@ -45,30 +48,46 @@ jobs:
   anunciar:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.instant == 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RAMA: ${{ github.event.inputs.branch }}
+      TITULO: ${{ github.event.inputs.titulo }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: master
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Desplegar antes lo que ya estaba agendado
+        run: |
+          mapfile -t previas < <(node scripts/mantenimiento.mjs agendadas "$RAMA")
+          if [ ${#previas[@]} -eq 0 ]; then echo "No había otros despliegues agendados."; exit 0; fi
+          printf 'Agendadas antes: %s\n' "${previas[@]}"
+          bash scripts/fusionar-ramas.sh "${previas[@]}"
+          git push origin master
       - name: Agendar y publicar el banner
         run: |
-          node scripts/mantenimiento.mjs anunciar "${{ github.event.inputs.branch }}" "${{ github.event.inputs.titulo }}"
+          node scripts/mantenimiento.mjs anunciar "$RAMA" "$TITULO"
           git add public/mantenimiento.json
           git diff --cached --quiet && echo "Sin cambios (ya estaba agendada para la misma hora)." || {
-            git commit -m "Anuncia mantenimiento programado: ${{ github.event.inputs.titulo }}"
+            git commit -m "Anuncia mantenimiento programado: $TITULO"
             git push origin master
           }
 
   instantaneo:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.instant == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    env:
+      RAMA: ${{ github.event.inputs.branch }}
+      TITULO: ${{ github.event.inputs.titulo }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.branch }}
+          ref: master
           # Historial completo: sin él el checkout es superficial y `git merge` con master falla
           # con "refusing to merge unrelated histories" (así falló el primer uso real de este modo).
           fetch-depth: 0
@@ -76,22 +95,34 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Desplegar antes lo que ya estaba agendado
+        run: |
+          mapfile -t previas < <(node scripts/mantenimiento.mjs agendadas "$RAMA")
+          if [ ${#previas[@]} -eq 0 ]; then echo "No había otros despliegues agendados."; exit 0; fi
+          printf 'Agendadas antes: %s\n' "${previas[@]}"
+          bash scripts/fusionar-ramas.sh "${previas[@]}"
+          git push origin master
+      - name: Probar la rama
+        run: |
+          git fetch origin "$RAMA"
+          git checkout -B nueva "origin/$RAMA"
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm run test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e
       - name: Fusionar a master y registrar la novedad
         run: |
-          git fetch origin master "${{ github.event.inputs.branch }}"
-          git checkout master
-          git merge --no-ff "origin/${{ github.event.inputs.branch }}" -m "Merge ${{ github.event.inputs.branch }} (despliegue inmediato solicitado)"
-          node scripts/mantenimiento.mjs quitar "${{ github.event.inputs.branch }}"
-          node scripts/mantenimiento.mjs registrar "${{ github.event.inputs.titulo }}"
+          git fetch origin master
+          git checkout -f master
+          git reset --hard origin/master
+          git merge --no-ff "origin/$RAMA" -m "Merge $RAMA (despliegue inmediato solicitado)"
+          node scripts/mantenimiento.mjs quitar "$RAMA"
+          node scripts/mantenimiento.mjs registrar "$TITULO"
           git add public/mantenimiento.json
-          git commit -m "Registra despliegue inmediato: ${{ github.event.inputs.titulo }}" --allow-empty
+          git commit -m "Registra despliegue inmediato: $TITULO" --allow-empty
           git push origin master
 
   # --- Cada 15 minutos: fusiona lo que ya llegó a su hora ---
@@ -124,40 +155,7 @@ jobs:
 
       - name: Verificar y fusionar cada rama pendiente
         if: steps.pendientes.outputs.hay == 'true'
-        run: |
-          set -e
-          FUSIONADAS=()
-          for rama in ${{ steps.pendientes.outputs.ramas }}; do
-            echo "::group::$rama"
-            git fetch origin "$rama"
-            git checkout -B "ci-verify" "origin/$rama"
-            npm ci
-            if npm run typecheck && npm run lint && npm run test && npm run build \
-              && npx playwright install --with-deps chromium && npm run test:e2e; then
-              git checkout master
-              if git merge --no-ff "origin/$rama" -m "Merge $rama (mantenimiento programado 04:00)"; then
-                FUSIONADAS+=("$rama")
-                echo "✅ $rama fusionada."
-              else
-                # Conflicto con master (otro cambio entró después de agendar): no se fusiona, no
-                # bloquea las demás ramas y queda agendada; hay que traer master a la rama y resolver.
-                git merge --abort
-                echo "::error title=Conflicto con master::$rama choca con master. Trae master a la rama, resuelve el conflicto y vuelve a subirla; sigue agendada."
-              fi
-              git branch -D ci-verify
-            else
-              git checkout master
-              git branch -D ci-verify
-              echo "⚠️ $rama no pasó las pruebas; queda agendada para reintentar."
-            fi
-            echo "::endgroup::"
-          done
-
-          if [ ${#FUSIONADAS[@]} -gt 0 ]; then
-            node scripts/mantenimiento.mjs completar "${FUSIONADAS[@]}"
-            git add public/mantenimiento.json
-            git commit -m "Registra mantenimiento completado: ${FUSIONADAS[*]}"
-          fi
+        run: bash scripts/fusionar-ramas.sh ${{ steps.pendientes.outputs.ramas }}
 
       - name: Publicar
         if: steps.pendientes.outputs.hay == 'true'
