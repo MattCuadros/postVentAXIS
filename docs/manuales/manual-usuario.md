@@ -207,6 +207,8 @@ En **Solicitudes** ves a las personas que crearon su cuenta y esperan acceso. Pu
 
 En **Obras y unidades** ves las obras de tus zonas. Puedes **crear una obra** (a mano o con **Cargar obra desde plantilla**), pero queda **pendiente de validación del Coordinador**: mientras tanto puedes cargarle unidades, pero no recibe requerimientos y solo la ven tú y el Coordinador. Si el Coordinador la rechaza, verás el motivo en la obra; corrígela con **Corregir y reenviar** y vuelve a quedar pendiente. Las **unidades** de cualquier obra de tu zona las creas, editas e importas siempre sin validación. Una obra ya aprobada solo la edita el Coordinador.
 
+Arriba puedes filtrar por **Tipo de obra** y, si ves obras de más de una zona, marcar una o varias **zonas** (sin marcar, se ven todas). Cada tarjeta cuenta por separado las unidades (departamentos, casas, locales…), los espacios comunes y las bodegas.
+
 ## Equipos de trabajo
 
 En **Equipos de trabajo** registras los equipos internos y subcontratos de tu zona y las obras que atienden.
