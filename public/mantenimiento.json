@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Sixa se viste según la época del año",
-      "inicio": "2026-12-23T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-22T13:05:12.263Z",
+    "completadoEn": "2026-12-22T13:36:15.601Z",
     "novedades": [
-      "Sixa te saluda cada día"
+      "Sixa se viste según la época del año"
     ]
   }
 }
