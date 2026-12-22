@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Sixa te saluda cada día",
-      "inicio": "2026-12-23T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-22T12:26:40.904Z",
+    "completadoEn": "2026-12-22T13:05:12.263Z",
     "novedades": [
-      "Resumen de Requerimientos por zona"
+      "Sixa te saluda cada día"
     ]
   }
 }
