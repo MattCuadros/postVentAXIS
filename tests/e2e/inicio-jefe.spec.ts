@@ -24,3 +24,31 @@ test("el Coordinador no ve el resumen en su bandeja", async ({ page, context }) 
   await expect(page.getByRole("heading", { name: "Requerimientos", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Resumen" })).toHaveCount(0);
 });
+
+test("el resumen respeta la zona elegida en el filtro", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  await page.addInitScript(() => localStorage.setItem("postventaxis:incluir-ejemplos", "1"));
+  await page.goto("/admin");
+  await page.getByLabel("Ver como", { exact: true }).selectOption("ENCARGADO");
+  await expect(page).toHaveURL(/\/encargado$/);
+
+  const summary = page.getByRole("region", { name: "Resumen" });
+  // Sin filtro, como Jefe de todas las zonas, ve ingresos de Centro.
+  await expect(summary.getByText(/-C$/).first()).toBeVisible();
+
+  await page.getByLabel("Zona").selectOption({ label: "Postventa Sur" });
+  await expect(page.getByText(/abiertos? en Postventa Sur/)).toBeVisible();
+  await expect(summary.getByText(/^[A-Z0-9]{2,4}-\d{4}-S$/).first()).toBeVisible();
+  // Ningún folio de otra zona en los paneles del resumen.
+  await expect(summary.getByText(/^[A-Z0-9]{2,4}-\d{4}-[CA]$/)).toHaveCount(0);
+});
+
+test("el Jefe PostVenta de una zona solo ve ingresos de su zona en el resumen", async ({ page, context }) => {
+  await loginAs(context, "u-enc-centro", "ENCARGADO");
+  await page.addInitScript(() => localStorage.setItem("postventaxis:incluir-ejemplos", "1"));
+  await page.goto("/encargado");
+
+  const summary = page.getByRole("region", { name: "Resumen" });
+  await expect(summary.getByText(/^[A-Z0-9]{2,4}-\d{4}-C$/).first()).toBeVisible();
+  await expect(summary.getByText(/^[A-Z0-9]{2,4}-\d{4}-[SA]$/)).toHaveCount(0);
+});
