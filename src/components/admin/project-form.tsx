@@ -129,7 +129,7 @@ export function ProjectForm({ project: editing, onCreated, onCancel }: { project
         {PROJECT_TYPES.map((type) => <option key={type} value={type}>{PROJECT_TYPE_LABEL[type]}</option>)}
       </Select>
       {typeLocked && <p className="-mt-2 text-xs text-ink-meta">La obra ya tiene unidades: su tipo no se puede cambiar.</p>}
-      <Input label="Código de obra" name="project-code" placeholder="Ej.: MIR" value={values.code} error={errors.code} maxLength={4} onChange={(event) => set("code", event.target.value.toUpperCase())} />
+      <Input label="Código de obra" name="project-code" placeholder="Ej.: MIR o MIR2" value={values.code} error={errors.code} maxLength={4} onChange={(event) => set("code", event.target.value.toUpperCase())} />
       <Select label="Zona" name="project-zone" value={values.zoneId} error={errors.zoneId} onChange={(event) => set("zoneId", event.target.value)}>
         <option value="" disabled>Selecciona la zona</option>
         {zones?.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}

@@ -1,6 +1,6 @@
 import { looksLikeMapsShortLink, parseCoordinates } from "@/lib/geo";
 import { PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
-import { representativeSchema } from "@/lib/schemas";
+import { PROJECT_CODE_PATTERN, representativeSchema } from "@/lib/schemas";
 import { normalize, parseSheetDate } from "@/lib/sheet";
 import type { GeoPoint, Project, ProjectRepresentative, ProjectType, Zone } from "@/types/domain";
 
@@ -98,7 +98,7 @@ export function parseProjectSheet(rows: unknown[][], zones: Zone[], projects: Pi
   const locationText = get("location");
 
   if (name.length < 2) errors.push("Falta el nombre de la obra.");
-  if (!/^[A-Z]{2,4}$/.test(code)) errors.push(code ? `Código "${code}" no válido: usa 2 a 4 letras mayúsculas.` : "Falta el código de obra.");
+  if (!PROJECT_CODE_PATTERN.test(code)) errors.push(code ? `Código "${code}" no válido: usa 2 a 4 letras mayúsculas o números, empezando con letra (ej.: CDL2).` : "Falta el código de obra.");
   else if (projects.some((project) => project.code === code)) errors.push(`El código ${code} ya lo usa otra obra.`);
   if (type === null) errors.push(typeText ? `Tipo de obra "${typeText}" no válido.` : "Falta el tipo de obra.");
   if (!zoneId) errors.push(zoneText ? `Zona "${zoneText}" no encontrada.` : "Falta la zona.");

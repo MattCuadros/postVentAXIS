@@ -46,3 +46,22 @@ test("obra Retail solo ofrece unidades Local y permite agregar Local 3", async (
   await page.goto("/admin/requerimientos/t-3");
   await expect(page.getByRole("heading", { name: "Administrador", exact: true })).toBeVisible();
 });
+
+test("el código de obra admite números para una segunda etapa (MIR2)", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  await page.goto("/admin/obras");
+  await page.getByRole("button", { name: "Nueva obra" }).click();
+  const dialog = page.locator("dialog[open]");
+  await dialog.getByLabel("Nombre de la obra").fill("Edificio Mirador Central etapa 2");
+  await dialog.getByLabel("Código de obra").fill("2MI");
+  await dialog.getByLabel("Tipo de obra").selectOption("HABITACIONAL_ALTURA");
+  await dialog.getByLabel("Zona").selectOption({ index: 1 });
+  await dialog.getByLabel("Dirección").fill("Av. Ejemplo 1236");
+  await dialog.getByLabel("Comuna").fill("Santiago");
+  await dialog.getByLabel("Ubicación").fill("-33.44, -70.66");
+  await dialog.getByRole("button", { name: "Crear obra" }).click();
+  await expect(dialog.getByText(/empezando con letra/)).toBeVisible();
+  await dialog.getByLabel("Código de obra").fill("mir2");
+  await dialog.getByRole("button", { name: "Crear obra" }).click();
+  await expect(page.getByRole("link", { name: /Edificio Mirador Central etapa 2 · MIR2/ })).toBeVisible();
+});
