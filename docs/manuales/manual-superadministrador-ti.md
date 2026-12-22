@@ -216,5 +216,5 @@ En Authentication, URL Configuration: Site URL https://post-vent-axis.vercel.app
 - La regla de quién entra y qué puede escribir vive en la base de datos (RLS y funciones security definer con search_path fijo), no solo en la interfaz.
 - Las contraseñas nunca se guardan, registran ni salen de src/data/auth.ts.
 - El administrador de obra nunca recibe nombres, correos ni teléfonos de propietarios.
-- No se suben datos reales de clientes al repositorio (examples/textos está anonimizado).
+- No se suben datos reales de clientes al repositorio (la carpeta examples/ queda solo en el equipo local, excluida con .gitignore).
 - Los enlaces de Maps y la geocodificación no son proxies abiertos: hosts permitidos, redirecciones revalidadas y límites de tiempo.

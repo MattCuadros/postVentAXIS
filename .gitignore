@@ -46,3 +46,6 @@ next-env.d.ts
 # Resultados de Playwright
 /test-results/
 /playwright-report/
+
+# Documentos reales de clientes: solo en el equipo de cada persona, nunca en GitHub (el repo es público)
+/examples/
