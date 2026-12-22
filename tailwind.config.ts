@@ -44,10 +44,13 @@ const config: Config = {
         "backdrop-in": { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
         "pop-in": { "0%": { opacity: "0", transform: "scale(.92) translateY(12px)" }, "100%": { opacity: "1", transform: "scale(1) translateY(0)" } },
         "sixa-float": { "0%, 100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-8px)" } },
+        // La capa mide el doble del fondo y repite su contenido: baja una mitad y vuelve sin corte.
+        "sixa-fall": { "0%": { transform: "translateY(0)" }, "100%": { transform: "translateY(50%)" } },
       },
       animation: { "menu-in": "menu-in 150ms cubic-bezier(0.22, 1, 0.36, 1)", "dialog-in": "dialog-in 200ms cubic-bezier(0.22, 1, 0.36, 1)",
         "pop-in": "pop-in 420ms cubic-bezier(0.22, 1, 0.36, 1)",
         "sixa-float": "sixa-float 3.2s ease-in-out infinite",
+        "sixa-fall": "sixa-fall var(--sixa-fall, 12s) linear infinite",
       },
     },
   },

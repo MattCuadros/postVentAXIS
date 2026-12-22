@@ -87,6 +87,20 @@ El botón **Ayuda** (arriba, junto a tu nombre) tiene tres opciones:
 
 Si eres parte del equipo Axis, Sixa te saluda al ingresar con un mensaje distinto cada día, inspirado en el propósito de Axis. Si dejas la sesión abierta, aparece la primera vez que usas la aplicación cada día. Mientras te queden cápsulas del Onboarding por ver, en su lugar aparece la invitación a continuarlas. Los propietarios no ven este saludo.
 
+Sixa también celebra las fechas del año: según la época, su ventana cambia de fondo y ella de accesorios.
+
+| Campaña | Fechas |
+|---|---|
+| Navidad | 22 de noviembre al 25 de diciembre |
+| Año Nuevo | 26 de diciembre al 15 de enero |
+| Vacaciones de playa | 16 de enero al último día de febrero |
+| Vuelta al colegio | 1 al 16 de marzo |
+| Pascua | 17 de marzo al 17 de abril |
+| Otoño | 18 de abril al 20 de junio |
+| Invierno | 21 de junio al 31 de agosto |
+| Fiestas Patrias | 1 al 30 de septiembre |
+| Halloween | 1 al 31 de octubre |
+
 ## Cerrar sesión
 
 Abre el menú con tu nombre (arriba a la derecha) y elige **Salir**.
