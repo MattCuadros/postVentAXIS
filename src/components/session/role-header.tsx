@@ -10,7 +10,9 @@ import { UserAvatar } from "@/components/session/user-avatar";
 import { ViewAsBanner, ViewAsSelect } from "@/components/session/view-as";
 import { HelpMenu } from "@/components/session/help-menu";
 import { OnboardingTour } from "@/components/session/onboarding-tour";
-import { OnboardingWelcome } from "@/components/session/onboarding-welcome";
+import { DailyGreeting } from "@/components/session/daily-greeting";
+import { forgetOnboardingDismissed, OnboardingWelcome } from "@/components/session/onboarding-welcome";
+import { forgetGreeted } from "@/data/daily-greeting";
 import { useDataContext } from "@/data/store-context";
 import { useCoordinatorExamples } from "@/data/use-show-examples";
 import { unitLabel } from "@/lib/format";
@@ -75,6 +77,12 @@ export function RoleHeader() {
     router.replace("/login");
   }, [user, setUser, router]);
 
+  /** En el próximo ingreso, Sixa vuelve a aparecer. */
+  function forgetSixa() {
+    forgetGreeted();
+    forgetOnboardingDismissed();
+  }
+
   function handleReset() {
     const confirmed = window.confirm(
       "Se borrarán todos los cambios guardados en este navegador (usuarios, obras, unidades, equipos y requerimientos) y se cargarán los datos de ejemplo. ¿Continuar?",
@@ -82,6 +90,7 @@ export function RoleHeader() {
     if (!confirmed) return;
     setMenuOpen(false);
     resetData();
+    forgetSixa();
     void signOutGoogle();
     setUser(null);
     router.replace("/login");
@@ -108,6 +117,7 @@ export function RoleHeader() {
     // Sin sesión real, los datos reales dejan de estar en memoria.
     await refreshRemote();
     setUser(null);
+    forgetSixa();
     router.replace("/login");
   }
 
@@ -223,6 +233,7 @@ export function RoleHeader() {
       )}
     </header>
     <OnboardingWelcome />
+    <DailyGreeting />
     {/* Fuera del encabezado: su desenfoque de fondo encerraría al panel fijo. */}
     <OnboardingTour />
     </>
