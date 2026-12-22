@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "El propósito de Axis en el saludo de Sixa",
-      "inicio": "2026-12-23T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-22T13:36:15.601Z",
+    "completadoEn": "2026-12-22T15:18:19.990Z",
     "novedades": [
-      "Sixa se viste según la época del año"
+      "El propósito de Axis en el saludo de Sixa"
     ]
   }
 }
