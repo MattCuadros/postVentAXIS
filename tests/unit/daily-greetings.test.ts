@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { GREETINGS, greetingFor, greetingText, hasDailyGreeting, PURPOSE } from "@/lib/daily-greetings";
+import { GREETINGS, greetingFor, greetingText, hasDailyGreeting } from "@/lib/daily-greetings";
 
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 const isWeekend = (iso: string) => [0, 6].includes(new Date(`${iso}T00:00:00Z`).getUTCDay());
 
 describe("saludo diario de Sixa", () => {
-  it("tiene 100 mensajes distintos, todos con nombre y con un tema del propósito", () => {
+  it("tiene 100 mensajes distintos, todos con nombre", () => {
     expect(new Set(GREETINGS.map((item) => item.text)).size).toBe(100);
     for (const { text, theme } of GREETINGS) {
       expect(text).toContain("{nombre}");
       expect(greetingText({ text, theme }, "Ana Soto", "2026-12-22")).not.toMatch(/[{}]/);
-      expect(PURPOSE.some((part) => part.theme === theme)).toBe(true);
     }
-    expect(PURPOSE.map((part) => part.text).join("")).toBe("Construimos cambios que trascienden para el futuro sostenible de nuestra sociedad.");
   });
 
   it("usa el primer nombre y el día de la semana de la fecha", () => {

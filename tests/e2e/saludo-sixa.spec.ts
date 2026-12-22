@@ -11,7 +11,7 @@ test("Sixa saluda al ingresar, una vez al día, y de nuevo tras salir de la sesi
   await page.goto("/admin");
   const greeting = page.getByRole("dialog").filter({ hasText: "El saludo de Sixa" });
   await expect(greeting).toBeVisible();
-  await expect(greeting.getByText(/Construimos cambios que trascienden/).last()).toBeVisible();
+  await expect(greeting.getByRole("img", { name: /Construimos cambios que trascienden/ })).toBeVisible();
   await greeting.getByRole("button", { name: "¡Gracias, Sixa!" }).click();
   await expect(greeting).toHaveCount(0);
 

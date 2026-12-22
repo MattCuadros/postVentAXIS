@@ -2,13 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
+import { PurposeImage } from "@/components/brand/purpose-image";
 import { SixaDialog } from "@/components/session/sixa-dialog";
 import { Button } from "@/components/ui/button";
 import { markGreeted, wasGreeted } from "@/data/daily-greeting";
 import { useOnboardingCapsules } from "@/data/use-onboarding-capsules";
 import { useSession } from "@/data/session-context";
 import { ONBOARDING_HREF } from "@/lib/capsules";
-import { greetingFor, greetingText, hasDailyGreeting, PURPOSE } from "@/lib/daily-greetings";
+import { greetingFor, greetingText, hasDailyGreeting } from "@/lib/daily-greetings";
 import { todayIso } from "@/lib/format";
 
 const noop = () => () => {};
@@ -49,13 +50,9 @@ export function DailyGreeting() {
   return (
     <SixaDialog labelledBy={titleId} badge="El saludo de Sixa" image="saludo" onClose={close}>
       <h2 id={titleId} className="text-lg leading-snug">{greetingText(greeting, realUser.name, today)}</h2>
-      <p className="mt-4 border-t border-line-soft pt-4 text-sm text-ink-secondary">
-        {PURPOSE.map((part, index) =>
-          part.theme === greeting.theme
-            ? <strong key={index} className="text-accent">{part.text}</strong>
-            : <span key={index}>{part.text}</span>,
-        )}
-      </p>
+      <div className="mt-4 border-t border-line-soft pt-5">
+        <PurposeImage />
+      </div>
       <Button size="lg" fullWidth className="mt-6" onClick={close}>¡Gracias, Sixa!</Button>
     </SixaDialog>
   );
