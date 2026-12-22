@@ -12,22 +12,6 @@ export interface Greeting {
   text: string;
 }
 
-/** Propósito de Axis en tramos: el que tiene `theme` se destaca cuando el mensaje es de ese tema. */
-export const PURPOSE: readonly { text: string; theme?: GreetingTheme }[] = [
-  { text: "Construimos", theme: "CONSTRUIMOS" },
-  { text: " " },
-  { text: "cambios", theme: "CAMBIOS" },
-  { text: " que " },
-  { text: "trascienden", theme: "TRASCIENDEN" },
-  { text: " para el " },
-  { text: "futuro", theme: "FUTURO" },
-  { text: " " },
-  { text: "sostenible", theme: "SOSTENIBLE" },
-  { text: " de nuestra " },
-  { text: "sociedad", theme: "SOCIEDAD" },
-  { text: "." },
-];
-
 export const GREETINGS: readonly Greeting[] = [
   // Construimos: el trabajo bien hecho y en equipo
   { theme: "CONSTRUIMOS", text: "¡Hola {nombre}! Espero que hoy tengas un maravilloso {dia}. Recuerda sonreír y todo será mejor." },
