@@ -6,6 +6,7 @@ test("bienvenida y recorrido guiado por capítulos del Jefe PostVenta", async ({
   await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   await loginAs(context, "u-enc-centro", "ENCARGADO");
   await page.goto("/encargado");
+  await page.getByRole("button", { name: "¡Gracias, Sixa!" }).click();
 
   const welcome = page.getByRole("region", { name: "Bienvenida" });
   await expect(welcome.getByText(/te damos la bienvenida a PostventAXIS/)).toBeVisible();
