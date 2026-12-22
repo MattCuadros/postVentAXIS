@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Código de obra con números para etapas (ej. CDL2)",
-      "inicio": "2026-12-22T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-21T15:02:12.570Z",
+    "completadoEn": "2026-12-22T08:36:12.125Z",
     "novedades": [
-      "Onboarding de Propietario, Gerente y Supervisor"
+      "Código de obra con números para etapas (ej. CDL2)"
     ]
   }
 }
