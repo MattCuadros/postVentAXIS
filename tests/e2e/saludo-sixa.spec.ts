@@ -29,6 +29,22 @@ test("Sixa saluda al ingresar, una vez al día, y de nuevo tras salir de la sesi
   await expect(greeting).toHaveCount(0);
 });
 
+test("Sixa lleva la decoración de la campaña de la fecha", async ({ page, context }) => {
+  await loginAs(context, "u-admin", "ADMIN");
+  const scene = page.locator("dialog [data-campana]");
+  await page.clock.setFixedTime(new Date("2026-12-24T15:00:00Z"));
+  await page.goto("/admin");
+  await expect(scene).toHaveAttribute("data-campana", "NAVIDAD");
+  // Otro día, otra campaña; del 1 al 21 de noviembre no hay ninguna.
+  await page.clock.setFixedTime(new Date("2027-09-18T15:00:00Z"));
+  await page.reload();
+  await expect(scene).toHaveAttribute("data-campana", "FIESTAS_PATRIAS");
+  await page.clock.setFixedTime(new Date("2027-11-10T15:00:00Z"));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "¡Gracias, Sixa!" })).toBeVisible();
+  await expect(scene).toHaveCount(0);
+});
+
 test("el propietario no ve el saludo", async ({ page, context }) => {
   await loginAs(context, "u-prop-1", "PROPIETARIO");
   await page.goto("/propietario");
