@@ -104,35 +104,48 @@ export function StaffInbox({ basePath, allZones = false, summary }: StaffInboxPr
     });
   }, [tickets, units, projects, categories, crews, users]);
 
-  const filtered = useMemo(() => {
-    if (!rows) return undefined;
-    const term = search.trim().toLocaleLowerCase("es");
-    return rows.filter((row) => {
-      if (status === OPEN && isClosed(row.ticket.status)) return false;
-      if (status === SPECIAL && row.ticket.specialCase === null) return false;
-      if (status !== OPEN && status !== ALL && row.ticket.status !== status) return false;
-      if (zone && row.zoneId !== zone) return false;
+  // Filas de la zona elegida: el encabezado cuenta sobre ellas.
+  const zoneRows = useMemo(() => (rows && zone ? rows.filter((row) => row.zoneId === zone) : rows), [rows, zone]);
+
+  // Alcance del resumen: zona, origen, tipo de obra, fecha de ingreso y datos de ejemplo.
+  // Estado y búsqueda no se aplican: el resumen ya separa por estado y la búsqueda es para ubicar un folio.
+  const scopeRows = useMemo(() => {
+    if (!zoneRows) return undefined;
+    return zoneRows.filter((row) => {
       if (category && row.categoryId !== category) return false;
       if (projectType && row.projectType !== projectType) return false;
       if (!createdOnOrAfter(row.ticket.createdAt, from)) return false;
       if (hideExamples && isExampleTicket(row.ticket)) return false;
+      return true;
+    });
+  }, [zoneRows, category, projectType, from, hideExamples, isExampleTicket]);
+
+  const filtered = useMemo(() => {
+    if (!scopeRows) return undefined;
+    const term = search.trim().toLocaleLowerCase("es");
+    return scopeRows.filter((row) => {
+      if (status === OPEN && isClosed(row.ticket.status)) return false;
+      if (status === SPECIAL && row.ticket.specialCase === null) return false;
+      if (status !== OPEN && status !== ALL && row.ticket.status !== status) return false;
       if (!term) return true;
       return [row.ticket.folio, row.place, row.unit, row.owner].some((value) => value.toLocaleLowerCase("es").includes(term));
     });
-  }, [rows, search, status, zone, category, projectType, from, hideExamples, isExampleTicket]);
+  }, [scopeRows, search, status]);
   const extraFilters = [
     from && { key: "from", label: `Ingresados desde el ${from.split("-").reverse().join("-")}`, clear: () => setFrom("") },
     projectType && { key: "type", label: `Tipo de obra: ${PROJECT_TYPE_LABEL[projectType as ProjectType] ?? projectType}`, clear: () => setProjectType("") },
     hideExamples && { key: "examples", label: "Sin datos de ejemplo", clear: () => setHideExamples(false) },
   ].filter((item): item is { key: string; label: string; clear: () => void } => Boolean(item));
 
-  const statsTickets = useMemo(() => (tickets ? ticketsForStats(tickets, includeExamples) : undefined), [tickets, ticketsForStats, includeExamples]);
+  const scopeTickets = useMemo(() => scopeRows?.map((row) => row.ticket), [scopeRows]);
+  const statsTickets = useMemo(() => (scopeTickets ? ticketsForStats(scopeTickets, includeExamples) : undefined), [scopeTickets, ticketsForStats, includeExamples]);
 
-  const openCount = rows?.filter((row) => !isClosed(row.ticket.status)).length ?? 0;
-  const newCount = rows?.filter((row) => row.ticket.status === "INGRESADO").length ?? 0;
-  const receptionCount = rows?.filter((row) => row.ticket.status === "EN_RECEPCION").length ?? 0;
+  const openCount = zoneRows?.filter((row) => !isClosed(row.ticket.status)).length ?? 0;
+  const newCount = zoneRows?.filter((row) => row.ticket.status === "INGRESADO").length ?? 0;
+  const receptionCount = zoneRows?.filter((row) => row.ticket.status === "EN_RECEPCION").length ?? 0;
   const myZones = zones?.filter((item) => allZones || zoneIds?.includes(item.id)) ?? [];
-  const scopeLabel = allZones ? "en todas las zonas" : "en tus zonas";
+  const zoneName = zone ? zones?.find((item) => item.id === zone)?.name : undefined;
+  const scopeLabel = zoneName ? `en ${zoneName}` : allZones ? "en todas las zonas" : "en tus zonas";
 
   return (
     <div className="pb-8">
@@ -196,16 +209,16 @@ export function StaffInbox({ basePath, allZones = false, summary }: StaffInboxPr
         )}
       </div>
 
-      {summary && tickets && statsTickets && units && projects && categories && (
+      {summary && scopeTickets && statsTickets && units && projects && categories && (
         <StaffSummary
           statsTickets={statsTickets}
-          agendaTickets={tickets}
+          agendaTickets={scopeTickets}
           units={units}
           projects={projects}
           categories={categories}
           basePath={basePath}
           calendarHref={summary.calendarHref}
-          examplesLeftOut={statsTickets.length < tickets.length}
+          examplesLeftOut={statsTickets.length < scopeTickets.length}
         />
       )}
 
