@@ -1,16 +1,9 @@
 {
-  "programado": [
-    {
-      "rama": "claude/postventaxis-app-chat-ajkfwa",
-      "titulo": "Mejora interna de seguridad",
-      "inicio": "2026-12-23T07:00:00.000Z",
-      "duracionMinutos": 30
-    }
-  ],
+  "programado": [],
   "ultimo": {
-    "completadoEn": "2026-12-22T15:18:19.990Z",
+    "completadoEn": "2026-12-23T07:55:46.586Z",
     "novedades": [
-      "El propósito de Axis en el saludo de Sixa"
+      "Mejora interna de seguridad"
     ]
   }
 }
