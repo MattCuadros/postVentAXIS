@@ -43,6 +43,15 @@ test("el Gerente y el Supervisor también tienen su Onboarding", async ({ page, 
   await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveAttribute("href", "/supervisor/onboarding");
 });
 
+test("el Administrador de obra tiene su Onboarding en Ayuda", async ({ page, context }) => {
+  await loginAs(context, "u-admin-obra", "ADMIN_OBRA");
+  await page.goto("/admin-obra");
+  await page.getByRole("button", { name: "Ayuda" }).click();
+  await expect(page.getByRole("menuitem", { name: /Onboarding/ })).toHaveAttribute("href", "/admin-obra/onboarding");
+  await page.goto("/admin-obra/onboarding");
+  await expect(page.getByRole("heading", { name: "Onboarding" })).toBeVisible();
+});
+
 test("la lista de Usuarios del Coordinador tiene la columna de avance del Onboarding", async ({ page, context }) => {
   await loginAs(context, "u-admin", "ADMIN");
   await page.goto("/admin/usuarios");
