@@ -131,7 +131,7 @@ Las claves públicas (URL y clave publicable) están en src/lib/supabase/config.
 | REPORT_SMTP_HOST, REPORT_SMTP_PORT, REPORT_SMTP_SECURE, REPORT_SMTP_USER, REPORT_SMTP_PASS, REPORT_FROM | Envío del informe de estadísticas por correo. Sin ellas, la app descarga el PDF y abre un correo para enviarlo a mano. | Sin configurar |
 | REPORT_ALLOWED_DOMAINS | Dominios a los que se puede enviar el informe. | axisdc.cl |
 | SUPABASE_SERVICE_ROLE_KEY | Clave de servidor de Supabase (Settings → API). La usan solo las rutas de verificación por código; nunca con NEXT_PUBLIC_. Junto con SMTP activa la verificación de correo y teléfono. | Sin configurar |
-| ACCESS_NOTIFY_EMAILS | Quién recibe el aviso de nuevas solicitudes de acceso (separados por coma). Los avisos usan la misma cuenta SMTP del informe. | mcuadros@axisdc.cl |
+| ACCESS_NOTIFY_EMAILS | Quién recibe el aviso de nuevas solicitudes de acceso (separados por coma). Si se define, reemplaza la lista por defecto. Los avisos usan la misma cuenta SMTP del informe. | mcuadros@axisdc.cl, cplaza@axisdc.cl |
 
 Las variables NEXT_PUBLIC_ se fijan al compilar: después de cambiarlas hay que volver a desplegar.
 
