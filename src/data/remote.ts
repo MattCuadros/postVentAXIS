@@ -176,19 +176,26 @@ export function planSync(prev: DataState, next: DataState): PendingSync | null {
   }
   if (count === 0) return null;
 
-  // Toda referencia de un registro real debe apuntar a algo real (no a datos de ejemplo).
+  // Toda referencia de un registro real debe apuntar a algo real (no a datos de ejemplo). Las que ya
+  // venían de Supabase y no cambian son reales aunque el perfil no pueda ver a esa persona o equipo
+  // (por ejemplo, el Jefe PostVenta no lee al Coordinador que ingresó el requerimiento).
+  const kept = <T extends Entity>(key: RemoteCollection, entity: T, field: keyof T) =>
+    isRemote(key, entity.id) && (prevMaps[key].get(entity.id) as T | undefined)?.[field] === entity[field];
   const knownUsers = (id: string | null) => id === null || realUsers.has(id);
   for (const ticket of (payload.tickets ?? []) as Ticket[]) {
-    if (!realUnits.has(ticket.unitId) || !knownUsers(ticket.createdById) || !knownUsers(ticket.encargadoId)
-      || (ticket.crewId !== null && !realCrews.has(ticket.crewId))) {
+    if (!realUnits.has(ticket.unitId)
+      || (!knownUsers(ticket.createdById) && !kept("tickets", ticket, "createdById"))
+      || (!knownUsers(ticket.encargadoId) && !kept("tickets", ticket, "encargadoId"))
+      || (ticket.crewId !== null && !realCrews.has(ticket.crewId) && !kept("tickets", ticket, "crewId"))) {
       throw new RemoteSyncError("REFERENCIA_EJEMPLO", ticket.folio);
     }
   }
   for (const unit of (payload.units ?? []) as DataState["units"]) {
-    if (!realProjects.has(unit.projectId) || !knownUsers(unit.ownerId)) throw new RemoteSyncError("REFERENCIA_EJEMPLO", unit.id);
+    if (!realProjects.has(unit.projectId) || (!knownUsers(unit.ownerId) && !kept("units", unit, "ownerId"))) throw new RemoteSyncError("REFERENCIA_EJEMPLO", unit.id);
   }
   for (const item of (payload.unitResponsibles ?? []) as DataState["unitResponsibles"]) {
-    if (!knownUsers(item.userId) || !knownUsers(item.createdById)) throw new RemoteSyncError("REFERENCIA_EJEMPLO", item.id);
+    if ((!knownUsers(item.userId) && !kept("unitResponsibles", item, "userId"))
+      || (!knownUsers(item.createdById) && !kept("unitResponsibles", item, "createdById"))) throw new RemoteSyncError("REFERENCIA_EJEMPLO", item.id);
   }
   for (const entry of (payload.statusHistory ?? []) as DataState["statusHistory"]) {
     if (!knownUsers(entry.changedById)) throw new RemoteSyncError("REFERENCIA_EJEMPLO", entry.id);
