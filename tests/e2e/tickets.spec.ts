@@ -29,6 +29,11 @@ test("el propietario ingresa un requerimiento con foto y recibe folio por obra",
 
 test("el encargado registra la visita antes de asignar equipo; un video largo se rechaza", async ({ page, context }) => {
   test.setTimeout(120_000);
+  // Los videos de prueba duran 2 y 7 s: se informan 10 veces más largos para no grabar más de un minuto.
+  await page.addInitScript(() => {
+    const original = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "duration")!;
+    Object.defineProperty(HTMLMediaElement.prototype, "duration", { ...original, get() { return (original.get!.call(this) as number) * 10; } });
+  });
   await loginAs(context, "u-enc-centro", "ENCARGADO");
   await page.goto("/encargado");
   const state = await savedState(page);
@@ -45,7 +50,7 @@ test("el encargado registra la visita antes de asignar equipo; un video largo se
     { name: "largo.webm", mimeType: "video/webm", buffer: long },
   ]);
   await expect(dialog.getByText(/2 de 5 archivos/)).toBeVisible({ timeout: 45_000 });
-  await expect(dialog.getByRole("alert")).toContainText("largo.webm: El video dura 7 segundos; el máximo es 5.");
+  await expect(dialog.getByRole("alert")).toContainText(/largo\.webm: El video dura \d+ segundos; el máximo es 60\./);
 
   await dialog.getByLabel("Diagnóstico").fill("Cerámica suelta por falta de adhesivo; se debe reinstalar.");
   await dialog.getByRole("button", { name: "Registrar visita" }).click();
@@ -55,6 +60,21 @@ test("el encargado registra la visita antes de asignar equipo; un video largo se
   expect(after.status).toBe("VISITA_INSPECTIVA");
   expect(after.media.map((item: { type: string; stage: string }) => `${item.type}:${item.stage}`)).toEqual(["IMAGE:VISITA", "VIDEO:VISITA"]);
   await expect(page.locator("main video")).toHaveCount(1);
+
+  // El video se reproduce en un popup, sin salir de la página.
+  await page.getByRole("button", { name: /^Ver Visita inspectiva, video/ }).click();
+  const viewer = page.locator("dialog[open]");
+  await expect(viewer.locator("video[controls]")).toBeVisible();
+  await expect.poll(() => viewer.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThanOrEqual(2);
+  await viewer.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+
+  // Y se pueden sumar archivos al problema reportado después de ingresado.
+  await page.getByRole("button", { name: "Agregar fotos o video" }).last().click();
+  await page.locator("dialog[open]").getByTestId("media-input").setInputFiles({ name: "extra.png", mimeType: "image/png", buffer: PNG_1PX });
+  await page.locator("dialog[open]").getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Archivos agregados al requerimiento.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Ver Problema reportado, foto/ }).last()).toBeVisible();
 
   await page.getByRole("button", { name: "Asignar equipo" }).first().click();
   const assign = page.locator("dialog[open]");

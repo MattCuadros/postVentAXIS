@@ -12,6 +12,7 @@ import { loadDocumentFile } from "@/data/document-store";
 import { LOCAL_MEDIA_PREFIX, loadLocalMedia } from "@/data/media-upload";
 import type { DataState } from "@/data/store";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import type { DiscardedTicket } from "@/lib/discarded-tickets";
 import type { Ticket, TicketMedia } from "@/types/domain";
 
 /** Colecciones que se guardan en Supabase (zonas y categorías son de referencia y se leen). */
@@ -249,6 +250,35 @@ export async function pushSync(pending: PendingSync): Promise<void> {
   }
 }
 
+/** Llama a una función de requerimientos mal ingresados. Lanza `RemoteSyncError` si no se guardó. */
+async function callDiscard(name: "discard_ticket" | "restore_ticket", args: Record<string, string>): Promise<void> {
+  const { data, error } = await supabaseBrowser().rpc(name, args);
+  if (error) throw new RemoteSyncError(error.code === "42501" ? "SIN_PERMISO" : "ERROR", error.message);
+  const status = (data as { status?: string } | null)?.status;
+  if (status !== "OK") throw new RemoteSyncError("ERROR", status);
+}
+
+export const discardRemoteTicket = (ticketId: string, folio: string, reason: string) =>
+  callDiscard("discard_ticket", { p_ticket: ticketId, p_folio: folio, p_reason: reason });
+
+export const restoreRemoteTicket = (ticketId: string) => callDiscard("restore_ticket", { p_ticket: ticketId });
+
+/** Requerimientos reales eliminados por mal ingreso (la base de datos solo los entrega al Coordinador). */
+export async function loadDiscardedTickets(): Promise<DiscardedTicket[]> {
+  const { data, error } = await supabaseBrowser().rpc("discarded_tickets");
+  if (error || !Array.isArray(data)) throw new RemoteSyncError("ERROR", error?.message);
+  return data as DiscardedTicket[];
+}
+
+/**
+ * Correlativos con que quedaron guardados: el servidor asigna el siguiente libre si el propuesto ya
+ * existía en un requerimiento que esta persona no ve (eliminado o de otra unidad).
+ */
+export async function savedFolios(ticketIds: string[]): Promise<Map<string, string>> {
+  const { data } = await supabaseBrowser().from("tickets").select("id, folio").in("id", ticketIds);
+  return new Map((data ?? []).map((row: { id: string; folio: string }) => [row.id, row.folio]));
+}
+
 /** URL temporal (1 hora) de un archivo guardado en Supabase Storage ("sb:<ruta>"). */
 export async function signedStorageUrl(reference: string): Promise<string | null> {
   // "?v=…" solo distingue versiones (foto de perfil reemplazada); no es parte de la ruta.
@@ -297,7 +327,7 @@ export function planPromotion(state: DataState, projectId: string): { pending: P
   const promotedUsers = new Set([...owners, ...keptResponsibles.map((item) => item.userId).filter((id) => !isRemote("users", id))]);
   const isKnown = (id: string | null) => id === null || isRemote("users", id) || promotedUsers.has(id);
 
-  const projectTickets = state.tickets.filter((ticket) => unitIds.has(ticket.unitId) && !isRemote("tickets", ticket.id));
+  const projectTickets = state.tickets.filter((ticket) => !ticket.discarded && unitIds.has(ticket.unitId) && !isRemote("tickets", ticket.id));
   const historyOf = (ticketId: string) => state.statusHistory.filter((entry) => entry.ticketId === ticketId);
   const promotedTickets = new Set(projectTickets
     .filter((ticket) => isKnown(ticket.createdById) && isKnown(ticket.encargadoId)

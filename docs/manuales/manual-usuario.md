@@ -121,7 +121,7 @@ Al entrar ves la lista de requerimientos de tus unidades, con su folio, fecha y 
 
 1. **¿Dónde está el problema?** Elige la unidad.
 2. **¿Qué tipo de problema es?** Elige el origen de la falla (sanitarias, artefactos sanitarios, sistema eléctrico, cielo falso, muebles de cocina, ventanas, etc.).
-3. **Cuéntanos qué pasa.** Indica el recinto, describe el problema y agrega fotos o un video corto (máximo 5 segundos).
+3. **Cuéntanos qué pasa.** Indica el recinto, describe el problema y agrega fotos o un video corto (máximo 60 segundos y 15 MB).
 4. **Revisa y envía.** Confirma los datos. Recibirás el folio del requerimiento.
 
 ## Estados que verás
@@ -152,6 +152,8 @@ Si la unidad tiene varios responsables (por ejemplo, familiares o el administrad
 ## Bandeja de requerimientos
 
 En **Requerimientos** ves los casos de tu zona con su folio, obra y unidad, origen, estado, días abiertos y equipo. Puedes filtrarlos y abrir cada uno.
+
+En el detalle, presiona una foto o un video para verlo en grande sin salir de la página. Con **Agregar fotos o video** sumas archivos a un requerimiento ya ingresado (videos de hasta 60 segundos y 15 MB); quedan en «Problema reportado» y también los ve el propietario.
 
 ## Atender un requerimiento
 
@@ -288,6 +290,7 @@ El Coordinador ve todas las zonas y **también es Jefe PostVenta de todas ellas*
 | Indicadores | Resumen general por período y tipo de obra, con exportación a Excel. |
 | Estadísticas por zona | El mismo tablero del Jefe PostVenta, para todas las zonas o una en particular (muestra su Jefe PostVenta). |
 | Requerimientos | Todos los requerimientos, con su detalle. |
+| Mal ingresados | Los requerimientos que eliminaste del registro, con su motivo, quién los eliminó y cuándo. Desde aquí también puedes eliminar otro o restaurarlos. |
 | Usuarios | Alta, edición, desactivación e importación desde Excel. Asigna perfil, zonas (Jefe PostVenta o Supervisor) u obras (administrador de obra). |
 | Obras y unidades | **Cargar obra desde plantilla** crea una obra completa desde Excel (ver abajo). Crea obras (tipo, zona, dirección y ubicación) y sus unidades, también por importación CSV, con sus tres fechas de entrega. En cada obra, **Fechas de la obra** aplica la recepción provisoria y la final municipal a todas sus unidades de una vez, y **Representante de la obra** guarda el contacto del edificio, condominio o comunidad (nombre, cargo, teléfono y correo). |
 | Equipos de trabajo | Equipos internos y subcontratos de todas las zonas. |
@@ -298,6 +301,12 @@ El Coordinador ve todas las zonas y **también es Jefe PostVenta de todas ellas*
 | Cierre de obra | Avance del checklist de cierre de cada obra. En cada obra **apruebas** u **observas** (con comentario) los documentos (enlaces a Google Drive), importas el registro de subcontratos a Equipos de trabajo y, en **Documentos que se piden**, agregas, editas o desactivas documentos de la lista (la misma para todas las obras). También se abre desde el detalle de la obra con **Cierre de obra**. |
 
 En el detalle de un requerimiento tienes las mismas acciones del Jefe PostVenta (revisión, visita, equipo, programación, ejecución, recepción, caso especial y responsables).
+
+## Eliminar un requerimiento mal ingresado
+
+Si un requerimiento se ingresó por error (duplicado, unidad equivocada…), ábrelo y presiona **Eliminar requerimiento**, o usa **Eliminar un requerimiento** en **Mal ingresados**. Escribe su correlativo completo (por ejemplo, MIR-0012-C) y el motivo, revisa los datos y confirma. Solo el Coordinador puede hacerlo.
+
+El requerimiento deja de verse para todos, incluido el propietario, y no suma en indicadores, estadísticas ni informes. No se borra: queda en **Mal ingresados** y con **Restaurar** vuelve a la bandeja en el mismo estado. Su correlativo no se vuelve a usar.
 
 ## Cargar una obra desde la plantilla
 

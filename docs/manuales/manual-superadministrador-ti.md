@@ -101,6 +101,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0027_bodegas | Tipo de unidad BODEGA (enum unit_type): bodegas con código (B-001 o 001), piso y torre opcional. |
 | 0028_recorrido_guiado | Columna users.onboarding (avance del recorrido guiado) y RPC my_onboarding / save_my_onboarding: cada persona lee y guarda solo el suyo. |
 | 0029_limites_envio_correo | Tabla mail_send_events y RPC take_mail_slot: máximo 10 propuestas de mejora y 10 informes por correo por persona y hora, contados en la base de datos. |
+| 0035_requerimientos_mal_ingresados | Columna tickets.discarded_at y tabla ticket_discards (quién, cuándo, motivo y restauración). La política tickets_read oculta los eliminados a todos los perfiles; se gestionan con discard_ticket, restore_ticket y discarded_tickets (solo ADMIN). El trigger tickets_free_folio asigna el siguiente correlativo libre si el propuesto ya existe. |
 | 0032_acta_conformidad | Tipo de documento ACTA_RECEPCION: el Jefe PostVenta cierra un requerimiento en «Esperando conformidad» adjuntando el acta firmada (PDF o imagen). |
 | 0015_encargado_solo_aprueba | El Jefe PostVenta puede aprobar solicitudes (como propietario); rechazar queda solo para el Coordinador. |
 | 0014_telefono_solo_con_codigo | Elimina update_my_phone(): el teléfono solo cambia confirmando un código enviado al correo registrado. |
