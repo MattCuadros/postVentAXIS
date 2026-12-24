@@ -129,6 +129,11 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             <span className="text-sm text-ink-meta">
               {days} {days === 1 ? "día" : "días"} {ticket.status === "CERRADO" || ticket.status === "NO_PROCEDE" ? "en total" : "abierto"}
             </span>
+            {/* De qué unidad viene: se ve sin bajar al panel de la vivienda. */}
+            <span data-testid="ticket-unit" className="inline-flex items-center rounded-sm border border-line-soft bg-surface px-3 py-1 text-sm">
+              <span className="font-bold text-ink">{unitLabel(unit)}</span>
+              <span className="text-ink-secondary">&nbsp;· {project.name}</span>
+            </span>
           </>
         }
       />
