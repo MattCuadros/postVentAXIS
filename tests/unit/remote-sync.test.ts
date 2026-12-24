@@ -81,6 +81,29 @@ describe("qué cambios van a Supabase", () => {
     expect(() => planSync(next, assigned)).toThrow(RemoteSyncError);
   });
 
+  it("el Jefe PostVenta avanza un requerimiento ingresado por alguien que su perfil no puede ver", () => {
+    // load_state no le entrega al Coordinador (r-admin): solo se ve a sí mismo y a los propietarios de su zona.
+    const prev = mergeRemote(createSeedState(), { ...snapshot, users: [encargado], tickets: [{ ...ticket, createdById: "r-admin", encargadoId: null }] });
+    const next = reducer(prev, { type: "TRANSITION_TICKET", ticketId: "r-t", to: "EN_REVISION", changedById: "r-enc", changedAt: "2026-12-02T10:00:00.000Z", historyId: "h1", changes: { encargadoId: "r-enc" } });
+    expect(planSync(prev, next)?.payload.tickets).toMatchObject([{ id: "r-t", status: "EN_REVISION", createdById: "r-admin", encargadoId: "r-enc" }]);
+  });
+
+  it("el propietario da su conformidad aunque no vea al encargado ni al equipo", () => {
+    const owner: User = { ...admin, id: "r-own", role: "PROPIETARIO" };
+    const prev = mergeRemote(createSeedState(), {
+      ...snapshot, users: [owner], units: [{ ...unit, ownerId: "r-own" }],
+      tickets: [{ ...ticket, status: "EN_RECEPCION", createdById: "r-admin", encargadoId: "r-enc", crewId: "r-crew" }],
+    });
+    const next = reducer(prev, { type: "TRANSITION_TICKET", ticketId: "r-t", to: "CERRADO", changedById: "r-own", changedAt: "2026-12-02T10:00:00.000Z", historyId: "h1" });
+    expect(planSync(prev, next)?.payload.tickets).toMatchObject([{ id: "r-t", status: "CERRADO" }]);
+  });
+
+  it("cambiar el encargado a una persona de ejemplo se sigue rechazando", () => {
+    const prev = withRemote();
+    const next = reducer(prev, { type: "TRANSITION_TICKET", ticketId: "r-t", to: "EN_REVISION", changedById: "r-enc", changedAt: "2026-12-02T10:00:00.000Z", historyId: "h1", changes: { encargadoId: "u-enc-centro" } });
+    expect(() => planSync(prev, next)).toThrow(RemoteSyncError);
+  });
+
   it("las fotos locales se suben y quedan referenciadas en Supabase Storage", () => {
     const prev = withRemote();
     const photo = { id: "m-1", url: "data:image/jpeg;base64,AAAA", type: "IMAGE" as const, durationSeconds: null, stage: "VISITA" as const, uploadedById: "r-enc", createdAt: "2026-12-02T10:00:00.000Z" };
