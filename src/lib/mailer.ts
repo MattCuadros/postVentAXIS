@@ -12,7 +12,7 @@ export function isMailConfigured(): boolean {
 
 /** Destinatarios de los avisos de nuevas solicitudes (separados por coma). */
 export function accessNotifyEmails(): string[] {
-  return (process.env.ACCESS_NOTIFY_EMAILS ?? "mcuadros@axisdc.cl").split(",").map((item) => item.trim()).filter(Boolean);
+  return (process.env.ACCESS_NOTIFY_EMAILS ?? "mcuadros@axisdc.cl,cplaza@axisdc.cl").split(",").map((item) => item.trim()).filter(Boolean);
 }
 
 export interface MailMessage {
