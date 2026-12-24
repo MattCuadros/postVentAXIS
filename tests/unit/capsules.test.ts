@@ -35,7 +35,8 @@ describe("cápsulas del Onboarding", () => {
     expect(stageLabel(3)).toBe("Etapa 3 · Propietario o administrador");
     expect(stageLabel(4)).toBe("Etapa 4 · Gerente");
     expect(stageLabel(5)).toBe("Etapa 5 · Encargado de postventa");
-    expect(stageLabel(6)).toBe("Etapa 6");
+    expect(stageLabel(6)).toBe("Etapa 6 · Administrador de obra");
+    expect(stageLabel(7)).toBe("Etapa 7");
   });
 
   it("muestra la duración en minutos y segundos", () => {
@@ -66,9 +67,9 @@ describe("cápsulas del Onboarding", () => {
     expect(ONBOARDING_HREF.PROPIETARIO).toBe("/propietario/onboarding");
     expect(ONBOARDING_HREF.GERENTE).toBe("/gerencia/onboarding");
     expect(ONBOARDING_HREF.SUPERVISOR).toBe("/supervisor/onboarding");
-    // El Administrador de obra no tiene cápsulas.
-    expect(ONBOARDING_HREF.ADMIN_OBRA).toBeUndefined();
-    expect(CAPSULE_ROLES).not.toContain("ADMIN_OBRA");
+    // Desde 2026-12-24 el Administrador de obra tiene su etapa 6.
+    expect(ONBOARDING_HREF.ADMIN_OBRA).toBe("/admin-obra/onboarding");
+    expect(CAPSULE_ROLES).toContain("ADMIN_OBRA");
   });
 });
 

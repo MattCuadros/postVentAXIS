@@ -16,7 +16,7 @@ export interface TrainingCapsule {
 }
 
 /** Perfiles que tienen Onboarding con cápsulas (todos menos el Administrador de obra). */
-export const CAPSULE_ROLES: readonly Role[] = ["ADMIN", "ENCARGADO", "PROPIETARIO", "GERENTE", "SUPERVISOR"];
+export const CAPSULE_ROLES: readonly Role[] = ["ADMIN", "ENCARGADO", "PROPIETARIO", "GERENTE", "SUPERVISOR", "ADMIN_OBRA"];
 
 export const STAGE_LABEL: Record<number, string> = {
   1: "Etapa 1 · Jefe PostVenta",
@@ -24,6 +24,7 @@ export const STAGE_LABEL: Record<number, string> = {
   3: "Etapa 3 · Propietario o administrador",
   4: "Etapa 4 · Gerente",
   5: "Etapa 5 · Encargado de postventa",
+  6: "Etapa 6 · Administrador de obra",
 };
 
 export function stageLabel(stage: number): string {
@@ -102,6 +103,7 @@ export const ONBOARDING_HREF: Partial<Record<Role, string>> = {
   PROPIETARIO: "/propietario/onboarding",
   GERENTE: "/gerencia/onboarding",
   SUPERVISOR: "/supervisor/onboarding",
+  ADMIN_OBRA: "/admin-obra/onboarding",
 };
 
 /** Avance del Onboarding de una persona según la base (lista de Usuarios del Coordinador). */
