@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MediaViewer } from "@/components/tickets/media-viewer";
 import { PlayIcon } from "@/components/ui/icons";
 import { LOCAL_MEDIA_PREFIX, loadLocalMedia } from "@/data/media-upload";
 import { signedStorageUrl, STORAGE_PREFIX } from "@/data/remote";
@@ -46,7 +47,7 @@ interface MediaThumbProps {
   type: TicketMediaType;
   label: string;
   durationSeconds?: number | null;
-  /** Abre el archivo en otra pestaña al tocarlo. */
+  /** Al tocarlo abre la foto o el reproductor en un popup (MediaViewer). */
   linked?: boolean;
   className?: string;
 }
@@ -54,6 +55,7 @@ interface MediaThumbProps {
 /** Miniatura cuadrada de una foto o video corto. */
 export function MediaThumb({ url, type, label, durationSeconds, linked = false, className }: MediaThumbProps) {
   const src = useMediaSrc(url);
+  const [viewing, setViewing] = useState(false);
   const box = cn("relative block h-24 w-24 shrink-0 overflow-hidden rounded-md bg-accent-soft", className);
 
   if (src === null) {
@@ -83,7 +85,10 @@ export function MediaThumb({ url, type, label, durationSeconds, linked = false, 
   );
 
   return linked ? (
-    <a href={src} target="_blank" rel="noopener noreferrer" className={box}>{content}</a>
+    <>
+      <button type="button" aria-label={`Ver ${label}`} className={cn(box, "cursor-pointer focus-visible:ring-2 focus-visible:ring-accent")} onClick={() => setViewing(true)}>{content}</button>
+      {viewing && <MediaViewer src={src} type={type} label={label} onClose={() => setViewing(false)} />}
+    </>
   ) : (
     <div className={box}>{content}</div>
   );

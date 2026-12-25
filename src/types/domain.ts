@@ -143,7 +143,7 @@ export interface SubcontractEvaluation {
 }
 
 /** Límites de captura, validados en el cliente antes de subir (y luego en el backend). */
-export const MAX_VIDEO_SECONDS = 5;
+export const MAX_VIDEO_SECONDS = 60;
 export const MAX_IMAGE_MB = 3;
 export const MAX_VIDEO_MB = 15;
 
@@ -164,6 +164,12 @@ export interface TicketMedia {
   stage: TicketMediaStage;
   uploadedById: string;
   createdAt: string;
+}
+
+export interface TicketDiscard {
+  reason: string;
+  byId: string;
+  at: string;
 }
 
 export interface Ticket {
@@ -200,6 +206,11 @@ export interface Ticket {
   documents: TicketDocument[];
   /** Atención excepcional fuera de garantía, visible solo para el equipo Axis. */
   specialCase: { reason: string; markedById: string; markedAt: string } | null;
+  /**
+   * Eliminado por el Coordinador por estar mal ingresado (solo en datos de ejemplo: los reales
+   * eliminados no llegan en la lectura de Supabase). No se muestra ni suma en ninguna parte.
+   */
+  discarded?: TicketDiscard | null;
   createdAt: string;
   updatedAt: string;
 }

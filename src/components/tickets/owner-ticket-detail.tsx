@@ -115,7 +115,7 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
                 type={item.type}
                 durationSeconds={item.durationSeconds}
                 label={`${item.type === "VIDEO" ? "Video" : "Foto"} ${index + 1} del requerimiento`}
-                linked={item.type === "VIDEO"}
+                linked
               />
             ))}
           </div>

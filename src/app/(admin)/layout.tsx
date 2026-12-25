@@ -7,6 +7,7 @@ const NAVIGATION = [
   { href: "/admin", label: "Indicadores" },
   { href: "/admin/estadisticas", label: "Estadísticas por zona" },
   { href: "/admin/requerimientos", label: "Requerimientos" },
+  { href: "/admin/mal-ingresados", label: "Mal ingresados" },
   { href: "/admin/nuevo-requerimiento", label: "Ingresar requerimiento" },
   { href: "/admin/calendario", label: "Calendario" },
   { href: "/admin/documentos", label: "Cargar documento" },

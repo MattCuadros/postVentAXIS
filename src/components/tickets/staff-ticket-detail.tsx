@@ -2,13 +2,17 @@
 
 import { RepresentativeContact } from "@/components/admin/project-representative";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState, type ReactNode } from "react";
 import { UnitResponsibles } from "@/components/admin/unit-responsibles";
+import { DiscardTicketDialog } from "@/components/tickets/discard-ticket-dialog";
+import { AddMediaDialog } from "@/components/tickets/add-media-dialog";
 import { AssignOwnerDialog } from "@/components/tickets/assign-owner-dialog";
 import { MediaThumb } from "@/components/tickets/media-thumb";
 import { StaffActions } from "@/components/tickets/staff-actions";
 import { TicketHistory } from "@/components/tickets/ticket-history";
 import { TicketCardPdf } from "@/components/tickets/ticket-card-pdf";
+import { Button } from "@/components/ui/button";
 import { AlertIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
@@ -21,6 +25,7 @@ import { useSession } from "@/data/session-context";
 import { useQuery } from "@/data/use-query";
 import { daysOpen, formatDateAndTime, formatLongDate, unitLabel } from "@/lib/format";
 import { mapsUrl } from "@/lib/geo";
+import { canDiscardTickets } from "@/lib/discarded-tickets";
 import { DOCUMENT_LABEL } from "@/lib/document-import/types";
 import { STATUS_LABEL, type Transition } from "@/lib/ticket-status";
 import { isCommonArea, someoneCanSign } from "@/lib/unit-access";
@@ -61,6 +66,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
   const api = useDataApi();
   const [notice, setNotice] = useState<string | null>(null);
   const [assigningOwner, setAssigningOwner] = useState(false);
+  const [addingMedia, setAddingMedia] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const router = useRouter();
 
   const { data: ticket, loading } = useQuery(useCallback(() => api.getTicket(ticketId), [api, ticketId]));
   const { data: history } = useQuery(useCallback(() => api.getTicketHistory(ticketId), [api, ticketId]));
@@ -253,6 +261,15 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             <InfoRow label="Visita inspectiva" value={ticket.visitDate ? formatDateAndTime(ticket.visitDate, ticket.visitTime) : "—"} />
             <InfoRow label="Trabajo programado" value={ticket.scheduledDate ? formatDateAndTime(ticket.scheduledDate, ticket.scheduledTime) : "—"} />
           </Panel>
+
+          {canDiscardTickets(user) && (
+            <Panel title="¿Está mal ingresado?">
+              <p className="text-sm text-ink-secondary">
+                Elimínalo del registro: deja de aparecer y de sumar en indicadores y estadísticas, y queda en «Mal ingresados».
+              </p>
+              <Button variant="danger" fullWidth className="mt-3" onClick={() => setDiscarding(true)}>Eliminar requerimiento</Button>
+            </Panel>
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4 lg:order-1">
@@ -288,6 +305,9 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
             {MEDIA_STAGES.map(({ stage, title }) => (
               <MediaStrip key={stage} title={title} items={ticket.media.filter((item) => item.stage === stage)} />
             ))}
+            {!readOnly && (
+              <Button variant="secondary" className="mt-4" onClick={() => setAddingMedia(true)}>Agregar fotos o video</Button>
+            )}
           </Panel>
 
           {ticket.documents.length > 0 && (
@@ -305,6 +325,25 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
           </Panel>
         </div>
       </div>
+
+      {addingMedia && (
+        <AddMediaDialog
+          ticketId={ticket.id}
+          onClose={() => setAddingMedia(false)}
+          onAdded={() => {
+            setAddingMedia(false);
+            setNotice("Archivos agregados al requerimiento.");
+          }}
+        />
+      )}
+
+      {discarding && (
+        <DiscardTicketDialog
+          ticket={ticket}
+          onClose={() => setDiscarding(false)}
+          onDiscarded={(folio) => router.replace(`/admin/mal-ingresados?eliminado=${encodeURIComponent(folio)}`)}
+        />
+      )}
 
       <AssignOwnerDialog
         open={assigningOwner}

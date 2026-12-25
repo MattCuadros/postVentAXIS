@@ -1,11 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { isRemoteSession, planPromotion, planSync, pushSync, RemoteSyncError, type PromotionSummary } from "@/data/remote";
+import {
+  discardRemoteTicket, isRemoteSession, loadDiscardedTickets, planPromotion, planSync, pushSync, RemoteSyncError, restoreRemoteTicket, savedFolios,
+  type PromotionSummary,
+} from "@/data/remote";
 import { applyTransition, reducer, type DataAction } from "@/data/store";
 import { useDataContext } from "@/data/store-context";
 import { delay } from "@/lib/delay";
 import { findTicketByRefs, planImport, type ImportPlan, type ImportRowData } from "@/lib/document-import/plan";
+import { folioMatches, type DiscardedTicket } from "@/lib/discarded-tickets";
 import { nextFolio } from "@/lib/folio";
 import { todayIso } from "@/lib/format";
 import { allowedUnitTypes } from "@/lib/project-types";
@@ -77,7 +81,7 @@ function simulatedLatency(): Promise<void> {
 export function useDataApi() {
   const { state, dispatch, refreshRemote } = useDataContext();
   // Lecturas: sin los datos de ejemplo cuando corresponde (ver useVisibleState). Escrituras: estado completo.
-  const { state: view } = useVisibleState();
+  const { state: view, examplesVisible } = useVisibleState();
   // Estado más reciente: dos escrituras seguidas no deben calcularse sobre una versión vieja.
   const latest = useRef(state);
   useEffect(() => {
@@ -88,7 +92,7 @@ export function useDataApi() {
    * Aplica un cambio. Si toca datos reales (y hay sesión real), primero lo guarda en Supabase
    * —que valida permisos— y luego relee lo real; si el servidor lo rechaza, no se aplica nada.
    */
-  const commit = useCallback(async (action: DataAction): Promise<void> => {
+  const commit = useCallback(async (action: DataAction): Promise<boolean> => {
     const prev = latest.current;
     const next = reducer(prev, action);
     const pending = isRemoteSession(prev) ? planSync(prev, next) : null;
@@ -96,7 +100,15 @@ export function useDataApi() {
     dispatch(action);
     latest.current = reducer(latest.current, action);
     if (pending) await refreshRemote();
+    return pending !== null;
   }, [dispatch, refreshRemote]);
+
+  /** El requerimiento con el correlativo definitivo, que en datos reales confirma el servidor. */
+  const withSavedFolios = useCallback(async (saved: boolean, tickets: Ticket[]): Promise<Ticket[]> => {
+    if (!saved) return tickets;
+    const folios = await savedFolios(tickets.map((ticket) => ticket.id)).catch(() => new Map<string, string>());
+    return tickets.map((ticket) => ({ ...ticket, folio: folios.get(ticket.id) ?? ticket.folio }));
+  }, []);
 
   const getTickets = useCallback(async (): Promise<Ticket[]> => {
     await simulatedLatency();
@@ -164,9 +176,55 @@ export function useDataApi() {
       updatedAt: now,
     };
 
-    await commit({ type: "CREATE_TICKET", ticket, historyId: crypto.randomUUID() });
-    return ticket;
-  }, [commit, state.projects, state.tickets, state.units, state.zones]);
+    const saved = await commit({ type: "CREATE_TICKET", ticket, historyId: crypto.randomUUID() });
+    return (await withSavedFolios(saved, [ticket]))[0];
+  }, [commit, state.projects, state.tickets, state.units, state.zones, withSavedFolios]);
+
+  /** Suma fotos o videos a un requerimiento ya ingresado (personal Axis), sin cambiar su estado. */
+  const addTicketMedia = useCallback(async (ticketId: string, actorId: string, media: TicketMedia[]): Promise<void> => {
+    await simulatedLatency();
+    await commit({ type: "ADD_TICKET_MEDIA", ticketId, actorId, media, at: new Date().toISOString() });
+  }, [commit]);
+
+  /**
+   * Elimina del registro un requerimiento mal ingresado (solo el Coordinador, escribiendo su
+   * correlativo): deja de verse y de sumar en todas partes y pasa a la lista «Mal ingresados».
+   */
+  const discardTicket = useCallback(async (ticketId: string, folio: string, reason: string, actorId: string): Promise<void> => {
+    await simulatedLatency();
+    const current = latest.current;
+    const ticket = current.tickets.find((item) => item.id === ticketId);
+    if (!ticket || !folioMatches(folio, ticket.folio)) throw new Error("El correlativo no corresponde al requerimiento.");
+    const action: DataAction = { type: "DISCARD_TICKET", ticketId, actorId, reason, at: new Date().toISOString() };
+    reducer(current, action); // Valida permiso y motivo antes de llamar al servidor.
+    const real = (current.remote?.tickets ?? []).includes(ticketId);
+    if (real) await discardRemoteTicket(ticketId, folio, reason);
+    dispatch(action);
+    if (real) await refreshRemote();
+  }, [dispatch, refreshRemote]);
+
+  /** Devuelve al registro un requerimiento eliminado, tal como estaba. */
+  const restoreTicket = useCallback(async (ticketId: string, actorId: string): Promise<void> => {
+    await simulatedLatency();
+    const current = latest.current;
+    const local = current.tickets.some((item) => item.id === ticketId) && !(current.remote?.tickets ?? []).includes(ticketId);
+    if (local) {
+      dispatch({ type: "RESTORE_TICKET", ticketId, actorId });
+      return;
+    }
+    await restoreRemoteTicket(ticketId);
+    await refreshRemote();
+  }, [dispatch, refreshRemote]);
+
+  /** Requerimientos mal ingresados: los reales y, si se están mostrando, los de ejemplo. */
+  const getDiscardedTickets = useCallback(async (): Promise<DiscardedTicket[]> => {
+    const remoteIds = new Set(state.remote?.tickets ?? []);
+    const examples = examplesVisible
+      ? state.tickets.filter((ticket): ticket is Ticket & DiscardedTicket => Boolean(ticket.discarded) && !remoteIds.has(ticket.id))
+      : [];
+    const real = isRemoteSession(state) ? await loadDiscardedTickets() : [];
+    return [...real, ...examples].toSorted((a, b) => b.discarded.at.localeCompare(a.discarded.at));
+  }, [examplesVisible, state]);
 
   const markSpecialCase = useCallback(async (ticketId: string, markedById: string, reason: string): Promise<Ticket> => {
     await simulatedLatency();
@@ -317,7 +375,7 @@ export function useDataApi() {
         ...state.tickets.map((ticket) => tickets.find(({ id }) => id === ticket.id) ?? ticket),
         ...tickets.filter((ticket) => !state.tickets.some(({ id }) => id === ticket.id)),
       ];
-      const existing = findTicketByRefs(allTickets, requirement.row.externalRefs);
+      const existing = findTicketByRefs(allTickets.filter((ticket) => !ticket.discarded), requirement.row.externalRefs);
       const plan = planImport(requirement.row, existing, today);
       const lastAt = plan.steps.at(-1)?.at ?? new Date().toISOString();
       const scheduleChanges = {
@@ -399,9 +457,10 @@ export function useDataApi() {
     }
 
     const units = [...changedUnitIds].map((id) => unitsById.get(id)!);
-    await commit({ type: "IMPORT_DOCUMENT", users: newUsers, units, tickets, history });
-    return results;
-  }, [commit, state.projects, state.tickets, state.units, state.users, state.zones]);
+    const saved = await commit({ type: "IMPORT_DOCUMENT", users: newUsers, units, tickets, history });
+    const final = await withSavedFolios(saved, results.map((result) => result.ticket));
+    return results.map((result, index) => ({ ...result, ticket: final[index] }));
+  }, [commit, state.projects, state.tickets, state.units, state.users, state.zones, withSavedFolios]);
 
   /** Unidades donde la persona es titular o responsable. */
   const getUnitsForUser = useCallback(async (userId: string): Promise<Unit[]> => {
@@ -643,6 +702,10 @@ export function useDataApi() {
     createTicket,
     transitionTicket,
     markSpecialCase,
+    addTicketMedia,
+    discardTicket,
+    restoreTicket,
+    getDiscardedTickets,
     scheduleVisit,
     importDocument,
     getUnitsForUser,
@@ -704,6 +767,10 @@ export function useDataApi() {
     getZones,
     transitionTicket,
     markSpecialCase,
+    addTicketMedia,
+    discardTicket,
+    restoreTicket,
+    getDiscardedTickets,
     scheduleVisit,
     importDocument,
     updateUser,

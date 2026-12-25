@@ -1,5 +1,6 @@
 import { emptyRemoteIndex, REMOTE_COLLECTIONS, remoteIndexOf, type RemoteIndex, type RemoteSnapshot } from "@/data/remote";
 import { actorCapacityFor, canManageResponsibles, hasAccessToUnit, isCommonArea, relationAllowedForUnit } from "@/lib/unit-access";
+import { canDiscardTickets, MIN_DISCARD_REASON } from "@/lib/discarded-tickets";
 import { canTransition, MAIN_FLOW } from "@/lib/ticket-status";
 import {
   categories,
@@ -17,6 +18,7 @@ import type {
   Project,
   Ticket,
   TicketChanges,
+  TicketMedia,
   TicketStatus,
   TicketStatusHistory,
   Unit,
@@ -72,6 +74,11 @@ export function createSeedState(): DataState {
 
 export type DataAction =
   | { type: "CREATE_TICKET"; ticket: Ticket; historyId: string }
+  /** El Coordinador elimina un requerimiento mal ingresado (o lo restaura). No se borra: se oculta. */
+  | { type: "DISCARD_TICKET"; ticketId: string; actorId: string; reason: string; at: string }
+  | { type: "RESTORE_TICKET"; ticketId: string; actorId: string }
+  /** El personal Axis suma fotos o videos a un requerimiento ya ingresado, sin cambiar su estado. */
+  | { type: "ADD_TICKET_MEDIA"; ticketId: string; actorId: string; media: TicketMedia[]; at: string }
   | { type: "MARK_SPECIAL_CASE"; ticketId: string; markedById: string; reason: string; markedAt: string; historyId: string }
   | {
       /**
@@ -177,7 +184,7 @@ export function reducer(state: DataState, action: DataAction): DataState {
 
     case "TRANSITION_TICKET": {
       const ticket = state.tickets.find(({ id }) => id === action.ticketId);
-      if (ticket === undefined) {
+      if (ticket === undefined || ticket.discarded) {
         throw new Error(`Ticket not found: ${action.ticketId}`);
       }
 
@@ -209,6 +216,27 @@ export function reducer(state: DataState, action: DataAction): DataState {
         ),
         statusHistory: [...state.statusHistory, historyEntry],
       };
+    }
+
+    case "ADD_TICKET_MEDIA": {
+      const ticket = state.tickets.find(({ id }) => id === action.ticketId);
+      const actor = state.users.find(({ id }) => id === action.actorId);
+      if (!ticket || ticket.discarded || !actor || !["ADMIN", "ENCARGADO", "SUPERVISOR"].includes(actor.role)) throw new Error("Not authorized to add media");
+      return {
+        ...state,
+        tickets: state.tickets.map((item) => (item.id === ticket.id ? { ...item, media: [...item.media, ...action.media], updatedAt: action.at } : item)),
+      };
+    }
+
+    case "DISCARD_TICKET":
+    case "RESTORE_TICKET": {
+      const discarding = action.type === "DISCARD_TICKET";
+      const ticket = state.tickets.find(({ id }) => id === action.ticketId);
+      if (!ticket || Boolean(ticket.discarded) === discarding) throw new Error(`Ticket not found: ${action.ticketId}`);
+      if (!canDiscardTickets(state.users.find(({ id }) => id === action.actorId))) throw new Error("Only the coordinator can discard tickets");
+      if (discarding && action.reason.trim().length < MIN_DISCARD_REASON) throw new Error("Discard reason is too short");
+      const discarded = discarding ? { reason: action.reason.trim(), byId: action.actorId, at: action.at } : null;
+      return { ...state, tickets: state.tickets.map((item) => (item.id === ticket.id ? { ...item, discarded } : item)) };
     }
 
     case "MARK_SPECIAL_CASE": {
