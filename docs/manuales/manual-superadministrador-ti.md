@@ -101,6 +101,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0027_bodegas | Tipo de unidad BODEGA (enum unit_type): bodegas con código (B-001 o 001), piso y torre opcional. |
 | 0028_recorrido_guiado | Columna users.onboarding (avance del recorrido guiado) y RPC my_onboarding / save_my_onboarding: cada persona lee y guarda solo el suyo. |
 | 0029_limites_envio_correo | Tabla mail_send_events y RPC take_mail_slot: máximo 10 propuestas de mejora y 10 informes por correo por persona y hora, contados en la base de datos. |
+| 0037_respaldo_diario | Respaldo diario: backup_export (datos y estructura), backup_files y backup_check_key, solo para service_role, y la tabla backup_keys con la huella de la clave. Las usa la Edge Function respaldo. |
 | 0036_unidades_propias_por_indice | Reescribe my_accessible_unit_ids para buscar las unidades de la persona por índice. Misma regla de acceso; más rápida cuando muchos propietarios abren la app a la vez. |
 | 0035_requerimientos_mal_ingresados | Columna tickets.discarded_at y tabla ticket_discards (quién, cuándo, motivo y restauración). La política tickets_read oculta los eliminados a todos los perfiles; se gestionan con discard_ticket, restore_ticket y discarded_tickets (solo ADMIN). El trigger tickets_free_folio asigna el siguiente correlativo libre si el propuesto ya existe. |
 | 0032_acta_conformidad | Tipo de documento ACTA_RECEPCION: el Jefe PostVenta cierra un requerimiento en «Esperando conformidad» adjuntando el acta firmada (PDF o imagen). |
@@ -182,6 +183,34 @@ Desde Usuarios, editar a la persona y cambiar su perfil a Coordinador. Si no hay
 ## Proyecto Supabase pausado
 
 El plan gratuito pausa el proyecto tras días sin uso. Mientras esté pausado, el botón de Google no aparece y el resto de la app sigue en modo pruebas. Se reactiva desde el panel de Supabase (Restore project). Para producción se recomienda el plan Pro, que no se pausa.
+
+## Respaldo diario en Google Drive
+
+Todos los días cerca de las 12:00 (hora de Chile), un programa de Google Apps Script en la cuenta del Coordinador guarda una copia en su Drive, en la carpeta privada «Respaldo PostventAXIS». Corre en los servidores de Google: no depende de que un equipo esté encendido.
+
+| Carpeta | Contenido | Se conserva |
+| --- | --- | --- |
+| Datos | postventaxis-AAAA-MM-DD.json.gz: todas las tablas y la estructura de la base | 30 días, y la primera copia de cada mes por 12 meses |
+| Archivos | Fotos, videos, documentos y cápsulas; cada día solo lo nuevo o cambiado | Siempre |
+
+- **Instalar:** en script.google.com crear un proyecto, pegar scripts/respaldo/respaldo-drive.gs, ejecutar instalar y vincular el código que muestra: insert into backup_keys (key_hash, label) values ('código', 'Drive del Coordinador'). Luego ejecutar respaldar para hacer la primera copia.
+- **Anular el acceso:** borrar la fila de backup_keys. La clave vive solo en la cuenta de Google; en la base queda su huella.
+- **Avisos:** llega un correo si una copia falla y otro el primer día de cada mes confirmando que funciona.
+- **No se copia:** contraseñas ni cuentas de ingreso, códigos de verificación ni claves del servidor. La carpeta contiene datos personales: no compartirla.
+
+## Recuperar desde un respaldo
+
+scripts/respaldo/restaurar.mjs convierte la copia en SQL para revisarlo antes de ejecutarlo. Todo va en una transacción: si algo quedara sin su referencia, se cancela completo. Antes de recuperar, ejecutar respaldar para conservar el estado actual.
+
+| Caso | Comando |
+| --- | --- |
+| Ver qué trae la copia | node scripts/respaldo/restaurar.mjs copia.json.gz resumen |
+| Reponer algo borrado | … faltantes --tablas tickets,ticket_status_history --ids id,folio |
+| Deshacer un cambio | … reemplazar --tablas tickets --ids id |
+| Volver toda la base a ese día | … completo (se pierde lo hecho después) |
+| Proyecto de Supabase nuevo | … nuevo (crea la estructura y carga los datos) |
+
+Los archivos se vuelven a subir a su bucket con la ruta original: en Drive, los dobles guiones bajos (__) del nombre son las barras de la ruta. En un proyecto nuevo hay que configurar otra vez Auth, SMTP, las variables de Vercel y la Edge Function; las personas se vinculan por su correo al ingresar, y quienes usan contraseña crean una nueva.
 
 ## Salir de la etapa de pruebas
 

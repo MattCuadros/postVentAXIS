@@ -52,6 +52,12 @@ Store en memoria por `Context + useReducer`, sembrado desde `src/mocks/data.ts`:
 - **Pasar una obra a datos reales:** una obra que quedó solo en el navegador (creada o importada antes de la fase 1, o en pruebas) muestra en su detalle "Pasar a datos reales" (solo ADMIN con sesión real). `planPromotion` (`src/data/remote.ts`, probado en `tests/unit/promote-project.test.ts`) arma con `planSync` el envío de la obra, sus unidades, propietarios, responsables y requerimientos; no envía personal ni equipos de ejemplo (esos requerimientos y responsables quedan en el navegador). `api.promoteProject` lo envía y relee lo real.
 - Pruebas: `tests/unit/remote-sync.test.ts` (qué se envía y qué se rechaza). Recorrido con sesiones reales (Coordinador, Jefe PostVenta de la zona y de otra zona, propietario) verificado a mano contra Supabase.
 
+## Respaldo diario (migración 0037, desde 2026-12-28)
+
+- A las 12:00 de Chile, `scripts/respaldo/respaldo-drive.gs` (Apps Script en la cuenta de Google del Coordinador) pide la copia a la Edge Function `supabase/functions/respaldo` y la guarda en su Drive: datos y estructura en JSON comprimido, y archivos de Storage de forma incremental. La función usa `verify_jwt: false` porque valida su propia clave contra `backup_keys` (solo la huella SHA-256). Nunca guardar la clave en el repositorio ni dar `backup_*` a `authenticated` o `anon`.
+- Recuperación: `scripts/respaldo/restaurar.mjs` (`resumen`, `faltantes`, `reemplazar`, `completo`, `nuevo`) genera SQL transaccional que comprueba las referencias. Probado de ida y vuelta en Postgres 17; pruebas en `tests/unit/respaldo-restaurar.test.ts`. Una tabla nueva en `public` entra sola al respaldo.
+- El repositorio no tiene las migraciones 0001–0004: para reconstruir la base desde cero se usa la copia (`nuevo`), no `supabase/migrations`.
+
 ## Sesión y roles
 
 - `/login` es la landing: ingreso con correo y contraseña (`zod` `loginSchema`; errores bajo cada campo; mensajes genéricos) o con Google. **Correo y contraseña = Supabase Auth** (fase 2, migraciones 0012 y 0015): `src/data/auth.ts` es el único punto que recibe la contraseña (`signInWithPassword`, `signUpWithPassword`, `requestPasswordReset`, `updatePassword`; `continueSignedIn` decide el destino con `link_google_user`: `/auth/listo`, `/solicitud` o el motivo). Regla: la contraseña nunca se guarda, registra ni viaja fuera de ese adaptador; no crear claves de demo.
