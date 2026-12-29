@@ -9,6 +9,7 @@ import { remoteSyncMessage } from "@/data/remote";
 import { useQuery } from "@/data/use-query";
 import { formatCoordinates } from "@/lib/geo";
 import { parseProjectSheet, PROJECT_TEMPLATE_FILENAME, PROJECT_TEMPLATE_URL, type ParsedProject } from "@/lib/project-import";
+import { MAX_GENERATED_UNITS, resolveUnitRows, type ResolvedUnits } from "@/lib/project-units";
 import { ownerLabel, PROJECT_TYPE_LABEL } from "@/lib/project-types";
 import type { SheetRow } from "@/lib/sheet";
 import { validateUnitImport, type UnitImportRow } from "@/lib/unit-import";
@@ -23,14 +24,27 @@ interface Review {
   fileName: string;
   parsed: ParsedProject;
   units: UnitImportRow[];
+  /** De dónde salieron las unidades: la hoja «Unidades» o la configuración de «Obra». */
+  unitSource: ResolvedUnits["source"];
+  tooMany: boolean;
+  /** La planilla trae fórmulas con error (Excel anterior a Microsoft 365). */
+  formulaErrors: boolean;
   /** Ubicación final (leída o buscada); null si no se pudo resolver. */
   location: GeoPoint | null;
   locationLabel: string | null;
   locationError: string | null;
 }
 
+interface Workbook {
+  obra: unknown[][];
+  unidades: SheetRow[];
+  /** Lugar de cada fila en la hoja «Unidades» (0 = primera bajo el encabezado); las vacías no vienen. */
+  positions: number[];
+  formulaErrors: boolean;
+}
+
 /** Hoja «Obra» como filas (A = campo, B = valor) y hoja «Unidades» como objetos por encabezado. */
-async function readProjectWorkbook(file: File): Promise<{ obra: unknown[][]; unidades: SheetRow[] }> {
+async function readProjectWorkbook(file: File): Promise<Workbook> {
   const XLSX = await import("xlsx");
   const book = XLSX.read(await file.arrayBuffer(), { cellDates: true });
   const find = (name: string, fallback: number) =>
@@ -38,9 +52,12 @@ async function readProjectWorkbook(file: File): Promise<{ obra: unknown[][]; uni
   const obra = find("obra", 0);
   const unidades = find("unidades", 1);
   if (!obra) throw new Error("Sin hoja Obra");
+  const rows = unidades ? XLSX.utils.sheet_to_json<SheetRow & { __rowNum__?: number }>(unidades, { defval: "", raw: true }) : [];
   return {
     obra: XLSX.utils.sheet_to_json<unknown[]>(obra, { header: 1, defval: "", raw: true }),
-    unidades: unidades ? XLSX.utils.sheet_to_json<SheetRow>(unidades, { defval: "", raw: true }) : [],
+    unidades: rows,
+    positions: rows.map((row, index) => (row.__rowNum__ ?? index + 1) - 1),
+    formulaErrors: [obra, unidades].some((sheet) => sheet && Object.values(sheet).some((cell) => (cell as { t?: string } | null)?.t === "e")),
   };
 }
 
@@ -85,18 +102,19 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
     }
     setReading(true);
     try {
-      const { obra, unidades } = await readProjectWorkbook(file);
+      const { obra, unidades, positions, formulaErrors } = await readProjectWorkbook(file);
+      const resolved = resolveUnitRows(obra, unidades, positions);
       const parsed = parseProjectSheet(obra, zones, projects);
       if (byChief && parsed.values.zoneId && !user?.zoneIds.includes(parsed.values.zoneId)) parsed.errors.push("Solo puedes crear obras en tus zonas.");
       const type = parsed.values.type;
-      const units = type ? validateUnitImport(unidades, [], users, type, ownerLabel(type)) : [];
+      const units = type ? validateUnitImport(resolved.rows, [], users, type, ownerLabel(type)) : [];
       const found = parsed.errors.length === 0 ? await locate(parsed) : { point: parsed.location, label: null };
       const locationError = parsed.errors.length === 0 && found.point === null
         ? parsed.locate === "LINK"
           ? "No pudimos leer el enlace de Google Maps. Pega las coordenadas o el enlace largo en «Ubicación»."
           : "No encontramos la dirección. Pega las coordenadas o un enlace de Google Maps en «Ubicación»."
         : null;
-      setReview({ fileName: file.name, parsed, units, location: found.point, locationLabel: found.label, locationError });
+      setReview({ fileName: file.name, parsed, units, unitSource: resolved.source, tooMany: resolved.tooMany, formulaErrors, location: found.point, locationLabel: found.label, locationError });
     } catch {
       setError("No pudimos leer el archivo. Usa la plantilla de obra nueva (.xlsx) con sus hojas «Obra» y «Unidades».");
     } finally {
@@ -158,7 +176,7 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
     <div className="flex flex-col gap-5">
       <ol className="flex flex-col gap-2 text-sm text-ink-secondary">
         <li>
-          1. Descarga la plantilla y ábrela en Excel. Completa la hoja <strong className="text-ink">Obra</strong>: los datos de la obra y, según el tipo, la configuración (torres, pisos, casas o el detalle de recintos y espacios comunes). La hoja <strong className="text-ink">Unidades</strong> se genera sola; ahí puedes agregar fechas y datos de cada propietario.{" "}
+          1. Descarga la plantilla y ábrela en Excel. Completa la hoja <strong className="text-ink">Obra</strong>: los datos de la obra y, según el tipo, la configuración (torres, pisos, casas o el detalle de recintos y espacios comunes). La hoja <strong className="text-ink">Unidades</strong> se genera sola en Microsoft 365; ahí puedes agregar fechas y datos de cada propietario. En un Excel anterior esa hoja muestra un error: completa igual la hoja Obra y las unidades se arman al cargarla.{" "}
           <a href={PROJECT_TEMPLATE_URL} download={PROJECT_TEMPLATE_FILENAME} className="font-bold text-accent hover:underline">Descargar plantilla</a>
         </li>
         <li>2. Guárdala y cárgala aquí. Verás un resumen antes de crear nada.</li>
@@ -175,7 +193,7 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
           aria-label="Plantilla de obra nueva"
           onChange={(event) => void handleFile(event.target.files?.[0])}
         />
-        <Button variant="secondary" disabled={reading || !zones || !users} onClick={() => inputRef.current?.click()}>
+        <Button variant="secondary" disabled={reading || !zones || !projects || !users} onClick={() => inputRef.current?.click()}>
           {reading ? "Leyendo…" : review ? "Cargar otra planilla" : "Cargar plantilla completada"}
         </Button>
       </div>
@@ -205,6 +223,16 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
             </dl>
           )}
 
+          {review.formulaErrors && (
+            <Notice tone="warning">
+              {review.unitSource === "OBRA"
+                ? "Esta planilla se guardó en un Excel que no tiene las funciones de la hoja «Unidades» (muestra #¿NOMBRE?). Armamos las unidades con la configuración de la hoja «Obra»: revisa la lista antes de crear."
+                : review.units.length > 0
+                  ? "La planilla trae celdas con error (#¿NOMBRE?). Usamos las filas escritas en la hoja «Unidades»; las celdas con error no se leyeron. Revisa que no falte ninguna unidad."
+                  : "Esta planilla se guardó en un Excel que no tiene las funciones de la hoja «Unidades» (muestra #¿NOMBRE?), y la configuración de la hoja «Obra» no alcanza para armar las unidades."}
+            </Notice>
+          )}
+
           <div className="text-sm">
             <p className="text-ink">
               <strong>{validUnits.length}</strong> {validUnits.length === 1 ? "unidad lista" : "unidades listas"} para crear
@@ -212,8 +240,19 @@ export function ProjectTemplateImporter({ onDone, onCancel }: Props) {
             </p>
             {review.units.length === 0 && review.parsed.errors.length === 0 && (
               <p className="mt-1 text-ink-secondary">
-                La hoja «Unidades» llegó vacía. Revisa la configuración en la hoja «Obra» y guarda el archivo en Excel (las unidades se calculan al abrirlo). Si creas la obra así, las unidades se agregan después desde su detalle.
+                {review.tooMany
+                  ? `La configuración de la hoja «Obra» pide más de ${MAX_GENERATED_UNITS.toLocaleString("es-CL")} unidades. Revisa las cantidades.`
+                  : "No encontramos unidades. Revisa la configuración en la hoja «Obra» (torres, pisos, departamentos por piso, casas o recintos)."}{" "}
+                Si creas la obra así, las unidades se agregan después desde su detalle.
               </p>
+            )}
+            {validUnits.length > 0 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer font-bold text-accent">Ver unidades</summary>
+                <ul aria-label="Unidades por crear" className="mt-2 grid max-h-60 gap-x-4 overflow-y-auto text-ink-secondary sm:grid-cols-2">
+                  {validUnits.map((row) => <li key={row.line}>{row.label}</li>)}
+                </ul>
+              </details>
             )}
             {invalidUnits > 0 && (
               <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5 text-ink-secondary">
