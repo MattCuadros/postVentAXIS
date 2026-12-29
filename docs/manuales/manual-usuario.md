@@ -170,6 +170,8 @@ Dentro del requerimiento, los botones muestran solo los pasos permitidos según 
 | Esperando conformidad | Registrar acta de conformidad firmada (solo Jefe PostVenta) | Cerrado |
 | En revisión o Visita inspectiva | Marcar como no procede (con motivo) | No procede |
 
+**Programar trabajo con fecha pasada:** si el trabajo se hizo antes de registrarlo, el Jefe PostVenta y el Coordinador pueden indicar la fecha y hora en que fue. El formulario avisa que es una fecha pasada.
+
 Notas:
 
 - La visita inspectiva se registra antes de asignar el equipo; el diagnóstico queda visible en el detalle.
