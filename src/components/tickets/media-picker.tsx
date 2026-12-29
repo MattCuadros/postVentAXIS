@@ -13,14 +13,23 @@ export interface PickedMedia {
   durationSeconds: number | null;
 }
 
+/** PDF elegido junto a las fotos; se guarda como documento del requerimiento, no como foto. */
+export interface PickedPdf {
+  id: string;
+  file: File;
+}
+
 interface MediaPickerProps {
   items: PickedMedia[];
   max: number;
   onAdd: (items: PickedMedia[]) => void;
   onRemove: (id: string) => void;
+  /** Con esto el selector también acepta PDF; cuentan dentro de `max`. */
+  pdf?: { items: PickedPdf[]; onAdd: (items: PickedPdf[]) => void; onRemove: (id: string) => void };
 }
 
 const MB = 1024 * 1024;
+const MAX_PDF_MB = 15;
 /** Tolerancia para la duración que reportan los navegadores (ej. 5,02 s en un video de 5 s). */
 const DURATION_TOLERANCE = 0.25;
 
@@ -125,6 +134,8 @@ function readVideoDuration(file: File): Promise<number | null> {
 
 class MediaError extends Error {}
 
+const isPdf = (file: File) => file.type === "application/pdf" || (file.type === "" && /\.pdf$/i.test(file.name));
+
 async function prepare(file: File): Promise<PickedMedia> {
   const id = crypto.randomUUID();
   if (file.type.startsWith("video/")) {
@@ -145,22 +156,31 @@ async function prepare(file: File): Promise<PickedMedia> {
  * Selector de fotos (comprimidas para el almacenamiento local) y videos cortos. Valida en el
  * cliente la duración y el peso antes de "subir" (ver src/data/media-upload.ts).
  */
-export function MediaPicker({ items, max, onAdd, onRemove }: MediaPickerProps) {
+export function MediaPicker({ items, max, onAdd, onRemove, pdf }: MediaPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [processing, setProcessing] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
-  const remaining = max - items.length;
+  const total = items.length + (pdf?.items.length ?? 0);
+  const remaining = max - total;
+  const addLabel = pdf ? "Agregar fotos, video o PDF" : "Agregar fotos o video";
 
   async function handleFiles(files: FileList | null) {
     if (files === null) return;
-    const selected = Array.from(files)
-      .filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/"))
+    const accepted = Array.from(files)
+      .filter((file) => file.type.startsWith("image/") || file.type.startsWith("video/") || (pdf !== undefined && isPdf(file)))
       .slice(0, remaining);
+    const pdfs = accepted.filter(isPdf);
+    const selected = accepted.filter((file) => !isPdf(file));
     if (inputRef.current) inputRef.current.value = "";
 
+    if (accepted.length === 0) return;
+    const heavy = pdfs.filter((file) => file.size > MAX_PDF_MB * MB);
+    const pdfErrors = heavy.map((file) => `${file.name}: El PDF pesa más de ${MAX_PDF_MB} MB.`);
+    const validPdfs = pdfs.filter((file) => !heavy.includes(file));
+    if (validPdfs.length > 0) pdf?.onAdd(validPdfs.map((file) => ({ id: crypto.randomUUID(), file })));
+    setErrors(pdfErrors);
     if (selected.length === 0) return;
     setProcessing(true);
-    setErrors([]);
     try {
       const results = await Promise.allSettled(selected.map(prepare));
       const added = results
@@ -172,7 +192,7 @@ export function MediaPicker({ items, max, onAdd, onRemove }: MediaPickerProps) {
         const reason = result.reason instanceof MediaError ? result.reason.message : "No se pudo procesar el archivo.";
         return [`${selected[index].name}: ${reason}`];
       });
-      setErrors(failed);
+      setErrors([...pdfErrors, ...failed]);
     } finally {
       setProcessing(false);
     }
@@ -202,6 +222,20 @@ export function MediaPicker({ items, max, onAdd, onRemove }: MediaPickerProps) {
             </div>
           );
         })}
+        {pdf?.items.map((item) => (
+          <div key={item.id} className="relative flex h-24 w-24 flex-col justify-end rounded-md border border-line-soft bg-surface-secondary p-2">
+            <span className="text-xs font-bold text-accent">PDF</span>
+            <span className="line-clamp-2 break-all text-xs text-ink" title={item.file.name}>{item.file.name}</span>
+            <button
+              type="button"
+              aria-label={`Quitar ${item.file.name}`}
+              className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-ink/70 text-white hover:bg-ink"
+              onClick={() => pdf.onRemove(item.id)}
+            >
+              <CloseIcon className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
         {remaining > 0 && (
           <button
             type="button"
@@ -210,14 +244,14 @@ export function MediaPicker({ items, max, onAdd, onRemove }: MediaPickerProps) {
             onClick={() => inputRef.current?.click()}
           >
             <PlusIcon className="h-7 w-7" />
-            <span className="sr-only">Agregar fotos o video</span>
+            <span className="sr-only">{addLabel}</span>
           </button>
         )}
       </div>
       <input
         ref={inputRef}
         type="file"
-        accept="image/*,video/*"
+        accept={pdf ? "image/*,video/*,application/pdf" : "image/*,video/*"}
         multiple
         className="sr-only"
         tabIndex={-1}
@@ -226,7 +260,7 @@ export function MediaPicker({ items, max, onAdd, onRemove }: MediaPickerProps) {
         onChange={(event) => handleFiles(event.target.files)}
       />
       <p className="mt-2 text-xs text-ink-meta">
-        {processing ? "Procesando…" : `${items.length} de ${max} archivos · fotos o video de hasta ${MAX_VIDEO_SECONDS} segundos`}
+        {processing ? "Procesando…" : `${total} de ${max} archivos · fotos o video de hasta ${MAX_VIDEO_SECONDS} segundos${pdf ? ` · PDF de hasta ${MAX_PDF_MB} MB` : ""}`}
       </p>
       {errors.length > 0 && (
         <div className="mt-1 text-xs text-danger" role="alert">

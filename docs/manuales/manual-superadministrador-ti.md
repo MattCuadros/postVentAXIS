@@ -101,6 +101,7 @@ PostventAXIS es una aplicación web (Next.js) publicada en Vercel, con autentica
 | 0027_bodegas | Tipo de unidad BODEGA (enum unit_type): bodegas con código (B-001 o 001), piso y torre opcional. |
 | 0028_recorrido_guiado | Columna users.onboarding (avance del recorrido guiado) y RPC my_onboarding / save_my_onboarding: cada persona lee y guarda solo el suyo. |
 | 0029_limites_envio_correo | Tabla mail_send_events y RPC take_mail_slot: máximo 10 propuestas de mejora y 10 informes por correo por persona y hora, contados en la base de datos. |
+| 0038_respaldo_trabajo_pdf | Tipo de documento RESPALDO_TRABAJO: PDF adjunto al solicitar la recepción, visible también para el propietario. |
 | 0037_respaldo_diario | Respaldo diario: backup_export (datos y estructura), backup_files y backup_check_key, solo para service_role, y la tabla backup_keys con la huella de la clave. Las usa la Edge Function respaldo. |
 | 0036_unidades_propias_por_indice | Reescribe my_accessible_unit_ids para buscar las unidades de la persona por índice. Misma regla de acceso; más rápida cuando muchos propietarios abren la app a la vez. |
 | 0035_requerimientos_mal_ingresados | Columna tickets.discarded_at y tabla ticket_discards (quién, cuándo, motivo y restauración). La política tickets_read oculta los eliminados a todos los perfiles; se gestionan con discard_ticket, restore_ticket y discarded_tickets (solo ADMIN). El trigger tickets_free_folio asigna el siguiente correlativo libre si el propuesto ya existe. |

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { z } from "zod";
-import { MediaPicker, type PickedMedia } from "@/components/tickets/media-picker";
+import { MediaPicker, type PickedMedia, type PickedPdf } from "@/components/tickets/media-picker";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { useDataApi } from "@/data/api";
 import { saveDocumentFile } from "@/data/document-store";
 import { useQuery } from "@/data/use-query";
 import { cn } from "@/lib/cn";
+import { groupCrewsBySpecialty } from "@/lib/crew-groups";
 import { formatDateAndTime, isValidTime, todayIso } from "@/lib/format";
 import { availableTransitions, type Transition } from "@/lib/ticket-status";
 import type { Role, Ticket, TicketChanges, TicketMediaStage, TicketStatus, WorkCrew, WorkCrewType } from "@/types/domain";
@@ -39,6 +40,8 @@ interface FormSpec {
   comment: { label: string; required: boolean; placeholder?: string };
   /** Etapa con que se guardan las fotos/videos de terreno; sin ella no se piden. */
   media?: TicketMediaStage;
+  /** Junto a las fotos también se aceptan PDF; quedan en Documentos y los ve el propietario. */
+  pdf?: boolean;
   category?: boolean;
   rejection?: boolean;
   /** Acta de conformidad firmada (PDF o imagen): "required" la exige, "optional" la ofrece. */
@@ -90,6 +93,7 @@ const FORMS: Partial<Record<TicketStatus, FormSpec>> = {
     description: "El propietario verá el aviso para dar su conformidad.",
     comment: { label: "Trabajo realizado", required: true, placeholder: "Qué se hizo y con qué materiales." },
     media: "SOLUCION",
+    pdf: true,
     submitLabel: "Solicitar recepción",
   },
   NO_PROCEDE: {
@@ -403,12 +407,18 @@ function TransitionForm({
   const [time, setTime] = useState(initial.time);
   const [comment, setComment] = useState("");
   const [media, setMedia] = useState<PickedMedia[]>([]);
+  const [pdfs, setPdfs] = useState<PickedPdf[]>([]);
   const [categoryId, setCategoryId] = useState(ticket.categoryId);
   const [acta, setActa] = useState<File | null>(null);
-  const [savingActa, setSavingActa] = useState(false);
+  const [savingFiles, setSavingFiles] = useState(false);
   const [errors, setErrors] = useState<
-    Partial<Record<"crew" | "date" | "time" | "comment" | "category" | "acta", string>>
+    Partial<Record<"crew" | "date" | "time" | "comment" | "category" | "acta" | "pdf", string>>
   >({});
+
+  function selectCrew(id: string) {
+    setCrewId(id);
+    setErrors((current) => ({ ...current, crew: undefined }));
+  }
 
   function buildSchema() {
     const commentField = spec.comment.required
@@ -488,18 +498,30 @@ function TransitionForm({
     if (spec.acta && acta) {
       // El archivo queda en este navegador y, si el requerimiento es real, se sube a Storage al sincronizar.
       const id = crypto.randomUUID();
-      setSavingActa(true);
+      setSavingFiles(true);
       try {
         await saveDocumentFile(id, acta);
       } catch {
         setErrors({ acta: "No se pudo leer el archivo. Intenta de nuevo." });
         return;
       } finally {
-        setSavingActa(false);
+        setSavingFiles(false);
       }
       changes.documents = [{ id, kind: "ACTA_RECEPCION", fileName: acta.name, size: acta.size, uploadedById: userId, uploadedAt: now }];
       onSubmit([text, "Acta de conformidad firmada adjunta: " + acta.name].filter(Boolean).join(" · "), changes);
       return;
+    }
+    if (spec.pdf && pdfs.length > 0) {
+      setSavingFiles(true);
+      try {
+        await Promise.all(pdfs.map(({ id, file }) => saveDocumentFile(id, file)));
+      } catch {
+        setErrors({ pdf: "No se pudo leer el PDF. Quítalo y vuelve a agregarlo." });
+        return;
+      } finally {
+        setSavingFiles(false);
+      }
+      changes.documents = pdfs.map(({ id, file }) => ({ id, kind: "RESPALDO_TRABAJO", fileName: file.name, size: file.size, uploadedById: userId, uploadedAt: now }));
     }
     onSubmit(text, changes);
   }
@@ -520,34 +542,8 @@ function TransitionForm({
             <p className="text-sm text-ink-secondary">No hay equipos registrados en esta zona.</p>
           ) : (
             <div className="flex flex-col gap-2">
-              {projectCrews.length > 0 && (
-                <p className="text-xs font-bold text-ink-secondary">Equipos de esta obra</p>
-              )}
-              {projectCrews.map((crew) => (
-                <CrewOption
-                  key={crew.id}
-                  crew={crew}
-                  checked={crewId === crew.id}
-                  onChange={() => {
-                    setCrewId(crew.id);
-                    setErrors((current) => ({ ...current, crew: undefined }));
-                  }}
-                />
-              ))}
-              {otherCrews.length > 0 && (
-                <p className="pt-2 text-xs font-bold text-ink-secondary">Otros equipos de la zona</p>
-              )}
-              {otherCrews.map((crew) => (
-                <CrewOption
-                  key={crew.id}
-                  crew={crew}
-                  checked={crewId === crew.id}
-                  onChange={() => {
-                    setCrewId(crew.id);
-                    setErrors((current) => ({ ...current, crew: undefined }));
-                  }}
-                />
-              ))}
+              <CrewOptions title="Equipos de esta obra" crews={projectCrews} selectedId={crewId} onSelect={selectCrew} />
+              <CrewOptions title="Otros equipos de la zona" crews={otherCrews} selectedId={crewId} onSelect={selectCrew} />
             </div>
           )}
           {errors.crew && <p className="mt-2 text-sm text-danger" role="alert">{errors.crew}</p>}
@@ -644,13 +640,20 @@ function TransitionForm({
 
       {spec.media && (
         <div>
-          <p className="mb-2 text-sm font-bold text-ink">Fotos o video de terreno (opcional)</p>
+          <p className="mb-2 text-sm font-bold text-ink">{spec.pdf ? "Fotos, video o PDF del trabajo (opcional)" : "Fotos o video de terreno (opcional)"}</p>
           <MediaPicker
             items={media}
             max={MAX_MEDIA}
             onAdd={(added) => setMedia((current) => [...current, ...added])}
             onRemove={(id) => setMedia((current) => current.filter((item) => item.id !== id))}
+            pdf={spec.pdf ? {
+              items: pdfs,
+              onAdd: (added) => setPdfs((current) => [...current, ...added]),
+              onRemove: (id) => setPdfs((current) => current.filter((item) => item.id !== id)),
+            } : undefined}
           />
+          {spec.pdf && <p className="mt-1 text-xs text-ink-meta">{replacePersonLabel("El propietario podrá ver estos archivos.", personLabel)}</p>}
+          {errors.pdf && <p className="mt-1 text-sm text-danger" role="alert">{errors.pdf}</p>}
         </div>
       )}
 
@@ -660,10 +663,10 @@ function TransitionForm({
         <Button variant="secondary" disabled={busy} onClick={onCancel}>Cancelar</Button>
         <Button
           variant={spec.rejection ? "danger" : "primary"}
-          disabled={busy || savingActa}
+          disabled={busy || savingFiles}
           onClick={() => void handleSubmit()}
         >
-          {busy || savingActa ? "Guardando…" : spec.submitLabel}
+          {busy || savingFiles ? "Guardando…" : spec.submitLabel}
         </Button>
       </div>
     </div>
@@ -771,6 +774,24 @@ function initialSchedule(spec: FormSpec, ticket: Ticket, today: string): { date:
     return { date: ticket.scheduledDate, time: ticket.scheduledTime ?? "" };
   }
   return { date: "", time: "" };
+}
+
+/** Equipos agrupados por especialidad, en el mismo orden que el filtro de Estadísticas. */
+function CrewOptions({ title, crews, selectedId, onSelect }: { title: string; crews: WorkCrew[]; selectedId: string; onSelect: (id: string) => void }) {
+  if (crews.length === 0) return null;
+  return (
+    <section aria-label={title} className="flex flex-col gap-2 [&:not(:first-child)]:pt-4">
+      <p className="text-sm font-bold text-accent">{title}</p>
+      {groupCrewsBySpecialty(crews).map((group) => (
+        <div key={group.label} role="group" aria-label={group.label} className="flex flex-col gap-2">
+          <p className="pt-1 text-xs font-bold text-ink-secondary">{group.label}</p>
+          {group.crews.map((crew) => (
+            <CrewOption key={crew.id} crew={crew} checked={selectedId === crew.id} onChange={() => onSelect(crew.id)} />
+          ))}
+        </div>
+      ))}
+    </section>
+  );
 }
 
 function CrewOption({
