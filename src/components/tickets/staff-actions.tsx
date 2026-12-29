@@ -127,9 +127,17 @@ const SIGNED_ACTA_FORM: FormSpec = {
   submitLabel: "Registrar conformidad",
 };
 
+/** El Jefe PostVenta y el Coordinador pueden registrar un trabajo con fecha pasada (se hizo antes de anotarlo). */
+const PAST_WORK_FORM: FormSpec = {
+  ...FORMS.PROGRAMADO!,
+  description: "Agenda la fecha con el propietario antes de registrarla. Si el trabajo ya se hizo, indica la fecha en que fue.",
+  date: { label: "Fecha del trabajo", field: "scheduledDate" },
+};
+
 /** Formulario de una transición: depende del estado de origen, del de destino y de quién actúa. */
 function formFor(from: TicketStatus, to: TicketStatus, role: Role): FormSpec | undefined {
   if (from === "EN_RECEPCION" && to === "CERRADO" && role === "ENCARGADO") return SIGNED_ACTA_FORM;
+  if (from !== "EN_RECEPCION" && to === "PROGRAMADO" && (role === "ENCARGADO" || role === "ADMIN")) return PAST_WORK_FORM;
   return from === "EN_RECEPCION" ? OWNER_RESPONSE_FORMS[to] : FORMS[to];
 }
 
@@ -576,6 +584,9 @@ function TransitionForm({
             />
           )}
         </div>
+      )}
+      {spec.date?.field === "scheduledDate" && !spec.date.notBeforeToday && date !== "" && date < today && (
+        <p className="-mt-2 text-sm text-ink-secondary" role="status">Es una fecha pasada: quedará registrada así en el historial.</p>
       )}
 
       {spec.category && (
