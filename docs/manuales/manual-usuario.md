@@ -140,7 +140,7 @@ Al entrar ves la lista de requerimientos de tus unidades, con su folio, fecha y 
 
 ## Dar la conformidad
 
-Cuando el estado es **Esperando conformidad**, entra al requerimiento y elige:
+Cuando el estado es **Esperando conformidad**, entra al requerimiento, revisa las fotos y los **Documentos del trabajo** (si los hay) y elige:
 
 - **Recibir conforme:** cierra el requerimiento.
 - **No estoy conforme:** escribe el motivo; el requerimiento vuelve a programarse.
@@ -178,6 +178,8 @@ Notas:
 - En la visita puedes confirmar o reclasificar el origen de la falla.
 - Puedes marcar un requerimiento como **caso especial** indicando el motivo.
 - No se puede solicitar la recepción si nadie de la unidad tiene permiso de firma; primero asigna un propietario o un responsable.
+- Los equipos para asignar aparecen agrupados por especialidad y en orden alfabético: primero los de la obra y después los demás de la zona.
+- Al **solicitar la recepción** puedes adjuntar fotos, video y PDF (hasta 15 MB cada uno) que respalden el trabajo realizado, hasta 5 archivos en total. El propietario también los ve.
 - Si el propietario firmó el **acta de recepción** en papel, el Jefe PostVenta usa **Registrar acta de conformidad firmada**: adjunta el acta como PDF o foto (hasta 15 MB), y el requerimiento se cierra con el acta en sus documentos. Sin acta no se puede cerrar desde aquí; la conformidad por correo o llamada la registra el Coordinador.
 - **Tarjeta del requerimiento:** en el detalle, **Descargar PDF** genera una hoja con el folio, la obra y la unidad, la dirección con su comuna, un enlace **Ver obra en Google Maps**, la descripción, el diagnóstico de la visita y hasta 4 fotos del problema, lista para enviar por correo o WhatsApp. En el teléfono aparece también **Compartir**, que la manda directo a WhatsApp u otra aplicación. Marca **Incluir datos del propietario y responsables** solo si quien la recibe debe contactarlos.
 

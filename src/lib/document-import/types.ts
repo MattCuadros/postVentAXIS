@@ -10,6 +10,7 @@ export const DOCUMENT_LABEL: Record<DocumentKind, string> = {
   OT: "Orden de trabajo (OT)",
   INFORME_AXIS: "Informe de trabajo realizado AXIS",
   ACTA_RECEPCION: "Acta de conformidad firmada",
+  RESPALDO_TRABAJO: "Respaldo del trabajo realizado",
 };
 
 /** Fecha (YYYY-MM-DD) y hora opcional (HH:mm). */

@@ -8,6 +8,7 @@ import { UnitResponsibles } from "@/components/admin/unit-responsibles";
 import { DiscardTicketDialog } from "@/components/tickets/discard-ticket-dialog";
 import { AddMediaDialog } from "@/components/tickets/add-media-dialog";
 import { AssignOwnerDialog } from "@/components/tickets/assign-owner-dialog";
+import { DocumentList } from "@/components/tickets/document-list";
 import { MediaThumb } from "@/components/tickets/media-thumb";
 import { StaffActions } from "@/components/tickets/staff-actions";
 import { TicketHistory } from "@/components/tickets/ticket-history";
@@ -19,18 +20,15 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ContentSkeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useDataApi } from "@/data/api";
-import { loadDocumentFile } from "@/data/document-store";
-import { downloadStorageFile } from "@/data/remote";
 import { useSession } from "@/data/session-context";
 import { useQuery } from "@/data/use-query";
 import { daysOpen, formatDateAndTime, formatLongDate, unitLabel } from "@/lib/format";
 import { mapsUrl } from "@/lib/geo";
 import { canDiscardTickets } from "@/lib/discarded-tickets";
-import { DOCUMENT_LABEL } from "@/lib/document-import/types";
 import { STATUS_LABEL, type Transition } from "@/lib/ticket-status";
 import { isCommonArea, someoneCanSign } from "@/lib/unit-access";
 import { ownerLabel } from "@/lib/project-types";
-import type { Ticket, TicketDocument, TicketMedia, TicketMediaStage, TicketStatusHistory } from "@/types/domain";
+import type { Ticket, TicketMedia, TicketMediaStage, TicketStatusHistory } from "@/types/domain";
 import { ExampleBadge } from "@/components/ui/example-badge";
 import { useExampleData } from "@/data/use-example-data";
 
@@ -356,45 +354,6 @@ export function StaffTicketDetail({ ticketId, backHref }: StaffTicketDetailProps
         }}
       />
     </div>
-  );
-}
-
-/** PDFs cargados para el ticket; el archivo se abre desde IndexedDB de este navegador. */
-function DocumentList({ documents }: { documents: TicketDocument[] }) {
-  const [missing, setMissing] = useState<string | null>(null);
-
-  async function open(document: TicketDocument) {
-    setMissing(null);
-    // En el navegador donde se cargó, o desde Supabase Storage si el requerimiento es real.
-    const file = (await loadDocumentFile(document.id)) ?? (await downloadStorageFile(`documentos/${document.id}`));
-    if (!file) {
-      setMissing(document.id);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    window.open(url, "_blank", "noopener,noreferrer");
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  }
-
-  return (
-    <ul className="flex flex-col divide-y divide-line-soft">
-      {documents.map((document) => (
-        <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
-          <div className="min-w-0">
-            <p className="break-all text-sm font-bold text-ink">{document.fileName}</p>
-            <p className="text-xs text-ink-meta">
-              {DOCUMENT_LABEL[document.kind]} · {formatLongDate(document.uploadedAt)} · {Math.max(1, Math.round(document.size / 1024))} KB
-            </p>
-            {missing === document.id && (
-              <p className="text-xs text-warning">El archivo no está disponible en este navegador (se cargó desde otro equipo).</p>
-            )}
-          </div>
-          <button type="button" className="text-sm font-bold text-accent hover:underline" onClick={() => open(document)}>
-            Abrir
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

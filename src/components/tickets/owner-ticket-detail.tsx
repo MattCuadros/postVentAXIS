@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { DocumentList } from "@/components/tickets/document-list";
 import { MediaThumb } from "@/components/tickets/media-thumb";
 import { TransitionActions } from "@/components/tickets/transition-actions";
 import { BottomBar } from "@/components/ui/bottom-bar";
@@ -76,6 +77,8 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
   const crew = crews?.find((item) => item.id === ticket.crewId);
   // Solo se aclara la calidad cuando no es el titular: la mayoría de las veces no aporta nada nuevo.
   const capacity = capacityOf(user, unit, responsibles, units);
+  // Los demás documentos (correos, órdenes, actas) son internos.
+  const workDocuments = ticket.documents.filter((document) => document.kind === "RESPALDO_TRABAJO");
   const meta = [category?.name, ticket.room, unitLabel(unit), capacity !== "Titular" ? capacity : null, `Ingresado el ${formatLongDate(ticket.createdAt)}`]
     .filter(Boolean)
     .join(" · ");
@@ -118,6 +121,13 @@ export function OwnerTicketDetail({ ticketId, justCreated }: OwnerTicketDetailPr
                 linked
               />
             ))}
+          </div>
+        )}
+
+        {workDocuments.length > 0 && (
+          <div className="mt-5">
+            <h2 className="mb-2 text-base">Documentos del trabajo</h2>
+            <DocumentList documents={workDocuments} />
           </div>
         )}
 

@@ -29,7 +29,7 @@ const MAX_BYTES = 15 * 1024 * 1024;
 /** Fotos que se pueden agregar a mano en la revisión (por ejemplo, los adjuntos originales del correo). */
 const MAX_EXTRA_PHOTOS = 30;
 // El acta de conformidad se adjunta desde el detalle del requerimiento, no se carga aquí.
-const KINDS = (Object.keys(DOCUMENT_LABEL) as DocumentKind[]).filter((kind) => kind !== "ACTA_RECEPCION");
+const KINDS = (Object.keys(DOCUMENT_LABEL) as DocumentKind[]).filter((kind) => kind !== "ACTA_RECEPCION" && kind !== "RESPALDO_TRABAJO");
 
 type Step =
   | { name: "upload" }
