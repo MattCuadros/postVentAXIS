@@ -16,6 +16,7 @@ import { useDataApi } from "@/data/api";
 import { sendReportEmail, type SendReportEmailResult } from "@/data/email";
 import { useSession } from "@/data/session-context";
 import { useQuery } from "@/data/use-query";
+import { groupCrewsBySpecialty } from "@/lib/crew-groups";
 import { formatShortDate, unitLabel } from "@/lib/format";
 import type { CountRow } from "@/lib/metrics";
 import { ownerLabel, PROJECT_TYPES, PROJECT_TYPE_LABEL } from "@/lib/project-types";
@@ -113,6 +114,7 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
     () => (crews ?? []).filter((crew) => inScope(crew.zoneId) && (!filters.zoneId || crew.zoneId === filters.zoneId)),
     [crews, inScope, filters.zoneId],
   );
+  const crewGroups = useMemo(() => groupCrewsBySpecialty(myCrews), [myCrews]);
   const allZonesLabel = isAdmin ? "Todas las zonas" : "Mis zonas";
   const zoneEncargados = useMemo(() => {
     if (!isAdmin || !filters.zoneId) return "";
@@ -309,7 +311,11 @@ export function ZoneDashboard({ scope = "encargado" }: { scope?: "encargado" | "
           </Select>
           <Select label="Equipo" name="stats-crew" value={filters.crewId} onChange={(event) => set("crewId", event.target.value)}>
             <option value="">Todos los equipos</option>
-            {myCrews.map((crew) => <option key={crew.id} value={crew.id}>{crew.name}</option>)}
+            {crewGroups.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.crews.map((crew) => <option key={crew.id} value={crew.id}>{crew.name}</option>)}
+              </optgroup>
+            ))}
           </Select>
           <Select label="Estado" name="stats-status" value={filters.status} onChange={(event) => set("status", event.target.value as StatusGroup)}>
             {(Object.keys(STATUS_GROUP_LABEL) as StatusGroup[]).map((group) => <option key={group} value={group}>{STATUS_GROUP_LABEL[group]}</option>)}
